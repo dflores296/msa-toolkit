@@ -45,7 +45,7 @@
     return v === '' ? null : (isFinite(Number(v)) ? Number(v) : NaN);
   }
   function needSize() {
-    var bad = ['numOperators', 'numParts', 'numReplicates'].some(function (id) {
+    var bad = ['numOperators', 'numParts', 'numReplicates', 'numMeasurements'].some(function (id) {
       var el = $(id); return !el || el.value.trim() === '' || !el.checkValidity() || el.classList.contains('invalid');
     });
     return bad || $('generateBtn').disabled ? 'corrige el tamaño: cada campo, un entero dentro de su rango' : '';
@@ -91,8 +91,8 @@
       title: 'Nombre del estudio',
       text: 'Opcional. Da nombre al archivo exportado y encabeza el reporte impreso.' },
 
-    { id: 'tamano', target: '#numOperators, #numParts, #numReplicates', need: needSize,
-      fields: '#numOperators, #numParts, #numReplicates',
+    { id: 'tamano', target: '#numOperators, #numParts, #numReplicates, #capFormat', need: needSize,
+      fields: '#numOperators, #numParts, #numReplicates, #capFormat, #numMeasurements, #subgroupSize',
       title: 'Tamaño del estudio',
       text: {
         cruzado: 'Operadores, piezas y réplicas. AIAG sugiere 3 operadores, 10 piezas y 3 réplicas; ' +
@@ -101,9 +101,9 @@
           'lote. Sugerido: 3, 10 y 3.',
         atributos: 'Evaluadores, piezas y réplicas. AIAG sugiere unas 50 piezas, 3 evaluadores y ' +
           '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.',
-        capacidad: 'Elige si pegas las mediciones en una columna o capturas cada subgrupo en su renglón, ' +
-          'y el tamaño de subgrupo. Referencia usual: 25 subgrupos de 4 o 5, en el orden en que se ' +
-          'tomaron. Con tamaño 1 son mediciones individuales.'
+        capacidad: 'Con Una columna indicas cuántas mediciones son y el tamaño de subgrupo; abajo se ' +
+          'dice cuántos subgrupos salen. Con Tabla por subgrupos, cuántos subgrupos y de qué tamaño. ' +
+          'Referencia usual: 25 subgrupos de 4 o 5. Con tamaño 1 son mediciones individuales.'
       } },
 
     { id: 'categorias', methods: ['atributos'], target: '#categories', need: needCategories,
@@ -126,15 +126,7 @@
           'cartas de control.'
       } },
 
-    { id: 'columna', methods: ['capacidad'], when: columnMode, target: '#capColumn', milestone: captureDone,
-      fields: '#capColumn',
-      need: function () { return captureDone() ? '' : 'pega las mediciones y pulsa Repartir en subgrupos'; },
-      title: 'Pegar la columna',
-      text: 'Pega la columna de Excel o escribe una medición por renglón, en el orden en que se tomaron. ' +
-        'Abajo ves cuántos subgrupos salen; Repartir en subgrupos arma la tabla con ellos. Si sobran ' +
-        'mediciones al final, quedan fuera del estudio.' },
-
-    { id: 'tabla', when: gridMode, target: '#generateBtn', milestone: tableReady, doneOn: 'table',
+    { id: 'tabla', target: '#generateBtn', milestone: tableReady, doneOn: 'table',
       need: function () { return tableReady() ? '' : 'pulsa Generar tabla'; },
       title: 'Generar la tabla',
       text: 'Pulsa Generar tabla para armar la rejilla de captura con este tamaño y estos nombres. ' +
@@ -145,7 +137,7 @@
       text: 'Opcional. La clasificación correcta de cada pieza. Sin estándar solo se sabe si los ' +
         'evaluadores coinciden, no si aciertan.' },
 
-    { id: 'captura', when: gridMode, area: '#captureSection .capture-scroll', milestone: captureDone,
+    { id: 'captura', area: '#captureSection .capture-scroll', milestone: captureDone,
       fields: '#dataTable input, #dataTable select',
       need: function () {
         if (captureDone()) return '';
@@ -162,8 +154,9 @@
           'se reparte solo.',
         atributos: 'Elige la categoría de cada celda: lo que cada evaluador dijo de cada pieza en ' +
           'cada réplica.',
-        capacidad: 'Una medición por celda; cada renglón es un subgrupo, en orden de tiempo. Puedes ' +
-          'pegar un bloque desde Excel en la primera celda: se reparte solo.'
+        capacidad: 'Una medición por celda, en el orden en que se tomaron. Puedes pegar la columna de ' +
+          'Excel en la primera celda: se reparte sola, y si trae otro número de mediciones la tabla ' +
+          'se ajusta.'
       } },
 
     { id: 'especificacion', methods: ['cruzado', 'anidado'], target: '#lsl', need: needSpecs,

@@ -159,13 +159,14 @@ medición.
   carta X-barra y R, como el manual AIAG de SPC; o s-barra / c4 con carta
   X-barra y s, como JASP. Con individuales, MR-barra / 1.128. **σ total**:
   desviación estándar de todas las mediciones.
-- **Captura en una columna** (formato por omisión): las mediciones se pegan en
-  una caja, una por renglón, y el botón Repartir en subgrupos las reparte con el
-  tamaño elegido, en el orden en que vienen; antes de repartir la caja dice
-  cuántos subgrupos salen. También sirve pegar la columna en la primera celda de
-  la tabla, o importar un CSV con solo la columna medición. Lo que no completa
-  el último subgrupo queda fuera y se dice qué valores fueron. Con **Tabla por
-  subgrupos** se captura cada subgrupo en su renglón.
+- **Captura en una columna** (formato por omisión, como JASP): se indica el
+  número total de mediciones y el tamaño de subgrupo (desplegable), y la tabla
+  sale en una sola columna con el subgrupo de cada medición a un lado. La
+  configuración dice cuántos subgrupos salen y cuántas mediciones sobran (las
+  que no completan el último subgrupo no entran). Pegar en la primera celda una
+  columna de otro largo ajusta la tabla. Con **Tabla por subgrupos** cada
+  renglón es un subgrupo. Importar acepta también un CSV con solo la columna
+  medición.
 - **Estabilidad**: prueba 1 (un punto fuera de los límites) en las dos cartas
   y prueba 2 (9 puntos seguidos del mismo lado de la línea central) en la de
   posición, como las pruebas 1 y 2 de Minitab.

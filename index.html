@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206d">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206e">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -126,54 +126,42 @@
         3 evaluadores y 3 réplicas, con mitad buenas y mitad malas.</p>
       <p class="hint" data-methods="capacidad">Elige el tamaño de subgrupo: cuántas piezas se toman juntas en cada
         muestreo (1 si son mediciones individuales). Captura en el orden en que se tomaron: de ese orden salen la
-        carta de control y la estabilidad. Con <strong>Una columna</strong> pegas las mediciones tal como vienen
-        de Excel y se reparten solas: las primeras n son el subgrupo 1, las siguientes el 2, y así. Con
-        <strong>Tabla por subgrupos</strong> capturas cada subgrupo en su renglón. Referencia usual: 25 subgrupos de 4 o 5.</p>
+        carta de control y la estabilidad. Con <strong>Una columna</strong> indicas cuántas mediciones son y el
+        tamaño de subgrupo, y capturas en una sola columna. Con <strong>Tabla por subgrupos</strong> cada renglón es un
+        subgrupo. Referencia usual: 25 subgrupos de 4 o 5.</p>
 
       <div id="configMsg"></div>
 
       <label class="field study-name"><span>Nombre del estudio <span class="opt">(opcional)</span></span>
         <input type="text" id="studyName" maxlength="120" placeholder="Ej. Diámetro exterior, pieza XYZ"></label>
-      <p class="hint" data-methods="cruzado" style="margin-left:0">Importar acepta un CSV con las columnas
-        <strong>operador, pieza, réplica, medición</strong>: el mismo formato que exporta esta página.</p>
-      <p class="hint" data-methods="anidado" style="margin-left:0">Importar acepta un CSV con las columnas
-        <strong>operador, pieza (el lote), réplica (la muestra), medición</strong>: el mismo formato que exporta esta página.</p>
-      <p class="hint" data-methods="atributos" style="margin-left:0">Importar acepta un CSV con las columnas
-        <strong>operador, pieza, réplica, clasificación</strong> y, si lo hay, <strong>estándar</strong>: el mismo formato que exporta esta página.</p>
-      <p class="hint" data-methods="capacidad" style="margin-left:0">Importar acepta un CSV con las columnas
-        <strong>pieza (el subgrupo), réplica, medición</strong>, con los subgrupos en orden de tiempo: el mismo formato que exporta esta página.
-        También acepta una sola columna <strong>medición</strong>, que se reparte con el tamaño de subgrupo elegido.</p>
-
-      <div class="config-row" data-methods="capacidad">
-        <label class="field compact" title="Una columna: pegas las mediciones en orden de tiempo y se reparten solas en subgrupos del tamaño elegido, como en JASP. Tabla por subgrupos: capturas cada subgrupo en su renglón."><span>Formato de los datos</span>
+      <div class="config-row">
+        <label class="field compact" data-methods="capacidad" title="Una columna: indicas cuántas mediciones son y el tamaño de subgrupo, y la tabla sale en una sola columna, en orden de tiempo. Tabla por subgrupos: cada renglón es un subgrupo."><span>Formato de los datos</span>
           <select id="capFormat">
             <option value="column" selected>Una columna</option>
             <option value="grid">Tabla por subgrupos</option>
           </select></label>
-      </div>
-
-      <div class="config-row">
+        <label class="field compact cap-col" data-methods="capacidad"><span>Mediciones</span>
+          <input type="number" id="numMeasurements" min="2" max="5000" step="1" value="125"></label>
+        <label class="field compact cap-col" data-methods="capacidad"><span>Tamaño de subgrupo</span>
+          <select id="subgroupSize">
+            <option value="1">1 (individuales)</option>
+            <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            <option value="5" selected>5</option><option value="6">6</option><option value="7">7</option>
+            <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+            <option value="12">12</option><option value="15">15</option><option value="20">20</option>
+            <option value="25">25</option>
+          </select></label>
         <label class="field compact" data-methods="cruzado anidado atributos"><span>Operadores</span>
           <input type="number" id="numOperators" min="2" max="20" step="1" value="3"></label>
         <label class="field compact" id="numPartsField"><span id="numPartsLabel">Piezas</span>
           <input type="number" id="numParts" min="2" max="50" step="1" value="10"></label>
-        <label class="field compact"><span id="numReplicatesLabel">Réplicas</span>
+        <label class="field compact" id="numRepsField"><span id="numReplicatesLabel">Réplicas</span>
           <input type="number" id="numReplicates" min="2" max="25" step="1" value="3"></label>
         <span class="spacer"></span>
         <button class="primary" id="generateBtn">Generar tabla</button>
         <button class="danger" id="resetBtn">Reiniciar estudio</button>
       </div>
-
-      <div class="cap-column" id="capColumnBox" data-methods="capacidad">
-        <label class="field"><span>Mediciones, una por renglón, en el orden en que se tomaron</span>
-          <textarea id="capColumn" rows="8" spellcheck="false"
-                    placeholder="Pega aquí la columna de Excel o escribe una medición por renglón"></textarea></label>
-        <div class="cap-column-foot">
-          <span class="hint" id="capColumnCount" style="margin:0">Sin mediciones todavía.</span>
-          <span class="spacer"></span>
-          <button class="primary" id="capColumnBtn" disabled>Repartir en subgrupos</button>
-        </div>
-      </div>
+      <p class="hint cap-col" id="capDerived" data-methods="capacidad" style="margin:2px 0 14px"></p>
 
       <div class="grid cols-4" data-methods="atributos" style="margin-bottom:14px">
         <label class="field" title="Categorías separadas por coma. Con dos (pasa / no pasa) se calculan también efectividad, fuga y falsa alarma."><span>Categorías</span>
@@ -575,6 +563,15 @@
           <button type="button" class="primary" id="emptyDemoBtn">Cargar ejemplo</button>
           <button type="button" class="ghost" id="emptyImportBtn">Importar</button>
         </div>
+        <p class="empty-note" data-methods="cruzado">Importar acepta un CSV con las columnas
+          <strong>operador, pieza, réplica, medición</strong>: el mismo formato que exporta esta página.</p>
+        <p class="empty-note" data-methods="anidado">Importar acepta un CSV con las columnas
+          <strong>operador, pieza (el lote), réplica (la muestra), medición</strong>: el mismo formato que exporta esta página.</p>
+        <p class="empty-note" data-methods="atributos">Importar acepta un CSV con las columnas
+          <strong>operador, pieza, réplica, clasificación</strong> y, si lo hay, <strong>estándar</strong>: el mismo formato que exporta esta página.</p>
+        <p class="empty-note" data-methods="capacidad">Importar acepta un CSV con las columnas
+          <strong>pieza (el subgrupo), réplica, medición</strong>, en orden de tiempo: el mismo formato que exporta esta página.
+          También acepta solo la columna <strong>medición</strong>.</p>
       </div>
     </div>
   </div>
@@ -590,20 +587,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206d"></script>
-<script src="assets/js/design.js?v=20261206d"></script>
-<script src="assets/js/stats.js?v=20261206d"></script>
-<script src="assets/js/anova.js?v=20261206d"></script>
-<script src="assets/js/anova-nested.js?v=20261206d"></script>
-<script src="assets/js/attribute.js?v=20261206d"></script>
-<script src="assets/js/report.js?v=20261206d"></script>
-<script src="assets/js/mls.js?v=20261206d"></script>
-<script src="assets/js/interval.js?v=20261206d"></script>
-<script src="assets/js/normalidad.js?v=20261206d"></script>
-<script src="assets/js/capacidad.js?v=20261206d"></script>
-<script src="assets/js/paste.js?v=20261206d"></script>
-<script src="assets/js/charts.js?v=20261206d"></script>
-<script src="assets/js/guide.js?v=20261206d"></script>
-<script src="assets/js/app.js?v=20261206d"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206e"></script>
+<script src="assets/js/design.js?v=20261206e"></script>
+<script src="assets/js/stats.js?v=20261206e"></script>
+<script src="assets/js/anova.js?v=20261206e"></script>
+<script src="assets/js/anova-nested.js?v=20261206e"></script>
+<script src="assets/js/attribute.js?v=20261206e"></script>
+<script src="assets/js/report.js?v=20261206e"></script>
+<script src="assets/js/mls.js?v=20261206e"></script>
+<script src="assets/js/interval.js?v=20261206e"></script>
+<script src="assets/js/normalidad.js?v=20261206e"></script>
+<script src="assets/js/capacidad.js?v=20261206e"></script>
+<script src="assets/js/paste.js?v=20261206e"></script>
+<script src="assets/js/charts.js?v=20261206e"></script>
+<script src="assets/js/guide.js?v=20261206e"></script>
+<script src="assets/js/app.js?v=20261206e"></script>
 </body>
 </html>

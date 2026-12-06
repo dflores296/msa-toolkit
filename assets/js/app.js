@@ -173,6 +173,11 @@
     if (isUserAction) {
       $('numParts').value = L.partDefault;
       $('numReplicates').value = L.repDefault;
+      if (isCapability()) {
+        $('numMeasurements').value = L.partDefault * L.repDefault;
+        setSubgroupSize(L.repDefault);
+        capDerive(false);
+      }
     }
   }
 
@@ -574,6 +579,16 @@
 
   function configErrors() {
     var errs = [];
+    if (isCapability() && $('capFormat') && $('capFormat').value === 'column') {
+      var el = $('numMeasurements'), n = parseInt($('subgroupSize').value, 10) || 1;
+      var L = sizeLimits(), v = parseInt(el.value, 10);
+      var bad = !isFinite(v) || String(el.value).trim() === '' || Math.floor(v / n) < L.partMin || Math.floor(v / n) > L.partMax;
+      el.classList.toggle('invalid', bad);
+      el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad) errs.push('Mediciones: con subgrupos de ' + n + ', entre ' + (L.partMin * n) + ' y ' + (L.partMax * n) +
+        ' (de ' + L.partMin + ' a ' + L.partMax + ' subgrupos).');
+      return errs;
+    }
     CONFIG_FIELDS.forEach(function (f) {
       var el = $(f.id);
       var lo = parseInt(el.min, 10), hi = parseInt(el.max, 10);
@@ -769,7 +784,30 @@
     });
     body += '</tbody>';
 
+    if (cap && columnMode()) {
+      /* Una sola columna: renglon por medicion, el subgrupo a un lado. Las
+         celdas llevan los mismos data-* que en la rejilla y van en el mismo
+         orden, asi que leer, validar y calcular no cambian. */
+      var parts1 = partsOfOperator(0), idx = 0;
+      thead = '<thead><tr><th class="col-idx">#</th><th class="col-part">' + words.partWord +
+              '</th><th class="col-meas">Medición</th></tr></thead>';
+      body = '<tbody>';
+      parts1.forEach(function (pt, pi) {
+        for (var r = 0; r < state.replicates; r++) {
+          var key1 = 'Proceso\u0000' + pt + '\u0000' + r;
+          var v1 = previous[key1] === undefined ? '' : previous[key1];
+          idx++;
+          body += '<tr' + (r === 0 && pi > 0 ? ' class="group-start"' : '') + '><td class="col-idx">' + idx + '</td>' +
+            (r === 0 ? '<td class="col-part" rowspan="' + state.replicates + '">' + esc(pt) + '</td>' : '') +
+            '<td class="col-meas"><input type="text" inputmode="decimal" data-op="Proceso" data-part="' + esc(pt) +
+            '" data-rep="' + r + '" data-oi="0" data-pi="' + pi + '" aria-label="Medición ' + idx + ', ' + esc(pt) +
+            '" value="' + esc(v1) + '"></td></tr>';
+        }
+      });
+      body += '</tbody>';
+    }
     $('dataTable').innerHTML = thead + body;
+    $('dataTable').classList.toggle('cap-column-table', cap && columnMode());
     if (isAttribute()) buildStandardTable();
     $('captureSection').hidden = false;
     syncGenerateLabel();
@@ -868,6 +906,22 @@
            orden en que viene. */
         var colCells = MSAPaste.grid(text);
         var oneColumn = colCells.length > 1 && colCells.every(function (l) { return l.length === 1; });
+        if (columnMode() && oneColumn) {
+          /* Tabla en una columna: si se pega en la primera celda una columna
+             de otro largo, la tabla se ajusta a ella; si no, se llena hacia
+             abajo desde donde se pego. */
+          var cells = inputs(), at = cells.indexOf(inp);
+          if (at === 0 && colCells.length !== cells.length) {
+            try { loadCapabilityColumn(colCells.map(function (l) { return l[0]; }), 'pegada'); }
+            catch (e) { showMessages($('configMsg'), ['No se pudo acomodar la columna pegada: ' + e.message], []); }
+            return;
+          }
+          MSAPaste.values(text).cells.forEach(function (line, r) {
+            if (cells[at + r]) cells[at + r].value = line[0];
+          });
+          validateLive();
+          return;
+        }
         if (isCapability() && oneColumn && inputs().indexOf(inp) === 0 &&
             (state.replicates === 1 ? colCells.length !== state.parts.length : colCells.length > state.parts.length)) {
           try {
@@ -935,22 +989,43 @@
     }
     state.parts = [];
     loadPayload({ method: 'capacidad', data: rows }, notes);
+    if (columnMode()) { $('numMeasurements').value = vals.length; capDerive(false); }
   }
 
-  /* Cuantos subgrupos salen de lo que hay en la caja, antes de repartir. */
-  function capColumnPreview() {
-    var box = $('capColumn');
-    if (!box) return;
-    var vals = box.value.split(/[\r\n\t;]+/).map(function (v) { return v.trim(); }).filter(function (v) { return v !== ''; });
-    if (vals.length && !isFinite(Number(vals[0].replace(',', '.')))) vals.shift();
-    var n = parseInt($('numReplicates').value, 10) || 1;
-    var k = Math.floor(vals.length / n), extra = vals.length - k * n;
-    var msg = !vals.length ? 'Sin mediciones todavía.'
-      : vals.length + (vals.length === 1 ? ' medición' : ' mediciones') + ' → ' +
-        (n === 1 ? k + ' individuales' : k + (k === 1 ? ' subgrupo' : ' subgrupos') + ' de ' + n) +
-        (extra ? ' (sobra' + (extra === 1 ? ' 1' : 'n ' + extra) + ' al final)' : '');
-    $('capColumnCount').textContent = msg;
-    $('capColumnBtn').disabled = k < 2;
+  /* --- Capacidad en una columna --------------------------------------
+     Como en JASP: se dice cuantas mediciones son y de que tamano es cada
+     subgrupo (desplegable), y la tabla sale en UNA columna, en orden de
+     tiempo. Por dentro sigue siendo la rejilla subgrupo x medicion: los
+     campos ocultos numParts y numReplicates salen de estos dos. */
+  function columnMode() { return isCapability() && $('capFormat').value === 'column'; }
+  function syncCapFormat() {
+    document.documentElement.setAttribute('data-cap-format', $('capFormat').value);
+  }
+  function setSubgroupSize(n) {
+    var sel = $('subgroupSize');
+    if (![].some.call(sel.options, function (o) { return Number(o.value) === n; })) {
+      var o = document.createElement('option'); o.value = String(n); o.textContent = String(n);
+      sel.appendChild(o);
+    }
+    sel.value = String(n);
+  }
+  /** Rellena los campos ocultos y explica cuantos subgrupos salen. Con
+      `user` = true (lo cambio la persona) revalida y rehace los nombres. */
+  function capDerive(user) {
+    if (!isCapability()) return;
+    var box = $('capDerived');
+    if (!columnMode()) { box.textContent = ''; if (user) validateConfig(); return; }
+    var N = parseInt($('numMeasurements').value, 10), n = parseInt($('subgroupSize').value, 10) || 1;
+    var k = isFinite(N) ? Math.floor(N / n) : 0, extra = isFinite(N) ? N - k * n : 0;
+    $('numReplicates').value = n;
+    if (k >= 2) $('numParts').value = k;
+    box.textContent = !isFinite(N) || k < 2 ? ''
+      : (n === 1 ? N + ' mediciones individuales.'
+         : k + ' subgrupos de ' + n + ': las mediciones 1 a ' + n + ' son el subgrupo 1, las ' + (n + 1) +
+           ' a ' + (2 * n) + ' el subgrupo 2, y así.') +
+        (extra ? ' Sobra' + (extra === 1 ? ' 1 medición' : 'n ' + extra + ' mediciones') +
+                 ' para completar otro subgrupo: no entra' + (extra === 1 ? '' : 'n') + ' en la tabla.' : '');
+    if (user && validateConfig()) renderNameInputs();
   }
 
   function collectRows() {
@@ -2685,6 +2760,11 @@
     $('numOperators').value = isCapability() ? 1 : ops.length;
     $('numParts').value = isNested() ? perOp[0] : parts.length;
     $('numReplicates').value = maxRep;
+    if (isCapability()) {
+      $('numMeasurements').value = parts.length * maxRep;
+      setSubgroupSize(maxRep);
+      capDerive(false);
+    }
     renderNameInputs();
     if (!buildDataTable(false)) return;
 
@@ -3087,19 +3167,20 @@
     wireNamePaste($('partNames'), 'parts');
     $('generateBtn').addEventListener('click', function () { buildDataTable(true); });
     /* Capacidad en una columna: el formato elegido se refleja en <html> para
-       que el CSS esconda lo que no aplica, y la caja dice cuantos subgrupos
-       van a salir antes de repartir. */
-    var syncCapFormat = function () {
-      document.documentElement.setAttribute('data-cap-format', $('capFormat').value);
-      capColumnPreview();
-    };
-    $('capFormat').addEventListener('change', syncCapFormat);
-    $('capColumn').addEventListener('input', capColumnPreview);
-    $('numReplicates').addEventListener('input', capColumnPreview);
-    $('capColumnBtn').addEventListener('click', function () {
-      try { loadCapabilityColumn($('capColumn').value.split(/[\r\n\t;]+/), 'capturada'); }
-      catch (e) { showMessages($('configMsg'), ['No se pudo repartir la columna: ' + e.message], []); }
+       que el CSS esconda lo que no aplica. Mediciones y tamano de subgrupo
+       fijan cuantos subgrupos salen. */
+    $('capFormat').addEventListener('change', function () {
+      syncCapFormat();
+      if (columnMode()) {   // de la rejilla a una columna: mismo estudio, otra forma
+        var n0 = parseInt($('numReplicates').value, 10) || 1;
+        $('numMeasurements').value = (parseInt($('numParts').value, 10) || 0) * n0;
+        setSubgroupSize(n0);
+      }
+      capDerive(true);
+      if (!$('captureSection').hidden) buildDataTable(true);
     });
+    $('numMeasurements').addEventListener('input', function () { capDerive(true); });
+    $('subgroupSize').addEventListener('change', function () { capDerive(true); });
     syncCapFormat();
     $('calcBtn').addEventListener('click', function () {
       clearTimeout(attentionTimer); $('calcBtn').classList.remove('attention'); calculate();

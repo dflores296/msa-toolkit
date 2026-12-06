@@ -224,7 +224,7 @@ header.toolbar {
 }
 .dateline .badge { flex: none; }
 .dateline .sep { color: var(--ink-faint); }
-.dateline:has(#studyLabel:empty):has(#captureCount:empty) .sep { display: none; }
+.dateline:has(#studyLabel:empty) .sep { display: none; }
 /* La insignia cita el estudio: es una etiqueta, no una pastilla de color. */
 .badge { color: var(--ink-soft); font-size: 12px; font-weight: 500; }
 .vsep { width: 1px; height: 20px; background: var(--border); flex: none; }

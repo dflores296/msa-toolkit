@@ -429,11 +429,24 @@
       plugins: {
         legend: {
           position: 'bottom',
-          // usePointStyle:false para que las lineas de limite se dibujen en la
-          // leyenda con su patron de guiones y no como puntos.
-          labels: { boxWidth: 20, boxHeight: 2, font: { size: 10.5 }, padding: 10, usePointStyle: false, color: TICK(),
+          /* El simbolo de la leyenda es el de la serie: linea (con su guion)
+             para las lineas, punto para los puntos, cuadro para las barras. */
+          labels: { boxWidth: 20, boxHeight: 8, pointStyleWidth: 20, font: { size: 10.5 }, padding: 10,
+                    usePointStyle: true, color: TICK(), generateLabels: legendLabels,
                     // La banda inferior y la superior son una sola cosa en la leyenda.
-                    filter: function (item) { return !/\(superior\)$/.test(item.text); } }
+                    filter: function (item) { return !/\(superior\)$/.test(item.text); } },
+          /* Solo se ocultan las series marcadas con toggle (los operadores).
+             Las referencias -normal, cero, limites, promedios- no se quitan. */
+          onClick: function (e, item, legend) {
+            var ds = legend.chart.data.datasets[item.datasetIndex];
+            if (ds && ds.toggle) global.Chart.defaults.plugins.legend.onClick.call(this, e, item, legend);
+          },
+          onHover: function (e, item, legend) {
+            var ds = legend.chart.data.datasets[item.datasetIndex];
+            var t = e.native && e.native.target;
+            if (t) t.style.cursor = ds && ds.toggle ? 'pointer' : 'default';
+          },
+          onLeave: function (e) { var t = e.native && e.native.target; if (t) t.style.cursor = 'default'; }
         },
         tooltip: { titleFont: { size: 11 }, bodyFont: { size: 11 } }
       },
@@ -447,6 +460,53 @@
       }
     };
     return merge(o, extra || {});
+  }
+
+  /* Iconos de la leyenda. Chart.js dibuja el circulo de la leyenda estirado
+     al ancho de la linea, asi que cada simbolo es una imagen SVG propia: se
+     escala sin perder nitidez a cualquier DPR (pantalla 2, impresion 3). */
+  var ICONS = {};
+  function legendIcon(chart, kind, color, dash, lw, fill) {
+    var key = [kind, color, dash.join(','), lw, fill].join('|');
+    var img = ICONS[key];
+    if (!img) {
+      var w = kind === 'line' ? 20 : kind === 'rect' ? 12 : 8, h = 8, body;
+      if (kind === 'line') {
+        body = '<line x1="0" y1="4" x2="20" y2="4" stroke="' + color + '" stroke-width="' + lw + '"' +
+          (dash.length ? ' stroke-dasharray="' + dash.join(' ') + '"' : '') + '/>';
+      } else if (kind === 'rect') {
+        body = '<rect x="0.5" y="0.5" width="11" height="7" fill="' + fill + '" stroke="' + color + '" stroke-width="1"/>';
+      } else {
+        body = '<circle cx="4" cy="4" r="3.4" fill="' + color + '"/>';
+      }
+      img = new Image(w, h);
+      img.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>');
+      ICONS[key] = img;
+    }
+    if (!img.complete) img.addEventListener('load', function () { if (chart.ctx) chart.draw(); }, { once: true });
+    return img;
+  }
+
+  function legendLabels(chart) {
+    var items = global.Chart.defaults.plugins.legend.labels.generateLabels(chart);
+    var col = function (c) { return Array.isArray(c) ? c[0] : c; };
+    items.forEach(function (it) {
+      var ds = chart.data.datasets[it.datasetIndex];
+      if (!ds) return;
+      var t = ds.type || chart.config.type;
+      var isBar = t === 'bar';
+      var isLine = !isBar && (ds.showLine === true || (t === 'line' && ds.showLine !== false));
+      var c = col(ds.borderColor) || col(ds.backgroundColor) || '#57534e';
+      if (isLine) {
+        it.pointStyle = legendIcon(chart, 'line', c, ds.borderDash || [], Math.max(1.5, ds.borderWidth || 1.4), '');
+      } else if (isBar) {
+        it.pointStyle = legendIcon(chart, 'rect', c, [], 1, col(ds.backgroundColor) || c);
+      } else {
+        it.pointStyle = legendIcon(chart, 'circle', col(ds.backgroundColor) || c, [], 0, '');
+      }
+    });
+    return items;
   }
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -855,7 +915,7 @@
       var pAll = result.residuals.items.map(function (q) { return q.value; });
       var off = function (oi) { return (oi - (pOps.length - 1) / 2) * 0.14; };
       var bySets = pOps.map(function (op, oi) {
-        return { type: 'scatter', label: op, order: 1,
+        return { type: 'scatter', label: op, order: 1, toggle: true,
           data: result.residuals.items.filter(function (q) { return q.operator === op; })
             .map(function (q) { return { x: pParts.indexOf(q.part) + off(oi), y: q.value }; }),
           backgroundColor: opColor(oi), borderColor: opColor(oi), pointRadius: 2.4, pointHoverRadius: 4 };
@@ -867,7 +927,7 @@
         type: 'scatter',
         data: { datasets: bySets },
         options: baseOptions({
-          plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true } } },
+          plugins: { legend: { position: 'top', align: 'start' } },
           scales: {
             x: { type: 'linear', min: -0.5, max: pParts.length - 0.5, title: axisTitle('Pieza'),
                  afterBuildTicks: function (axis) { axis.ticks = pParts.map(function (_, i) { return { value: i }; }); },
@@ -919,13 +979,13 @@
         labels: shortPartLabels(ch.interaction.parts, ch.interaction.parts),
         datasets: ch.interaction.series.map(function (s, i) {
           var ds = pointSeries(s.operator, s.values, opColor(i));
-          ds.borderWidth = 1.6;
+          ds.borderWidth = 1.6; ds.toggle = true;
           return ds;
         })
       },
       options: baseOptions({
         plugins: {
-          legend: { position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'line' } },
+          legend: { position: 'top', align: 'start' },
           tooltip: { callbacks: { title: function (items) {
           return ch.interaction.parts[items[0].dataIndex]; } } } },
         scales: {
@@ -1132,7 +1192,7 @@
     var zMin = Math.min.apply(null, zs), zMax = Math.max.apply(null, zs);
     var qqSets = qqByOp.map(function (pts, i) {
       return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.theoretical, y: q.residual }; }),
-               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4 };
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4, toggle: true };
     });
     qqSets.push({ type: 'line', label: 'Normal de referencia',
       data: [{ x: zMin, y: d.line.intercept + d.line.slope * zMin }, { x: zMax, y: d.line.intercept + d.line.slope * zMax }],
@@ -1155,7 +1215,7 @@
     var fMin = Math.min.apply(null, fits), fMax = Math.max.apply(null, fits);
     var fitSets = fitByOp.map(function (pts, i) {
       return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.fitted, y: q.residual }; }),
-               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4 };
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4, toggle: true };
     });
     fitSets.push({ type: 'line', label: 'Cero', data: [{ x: fMin, y: 0 }, { x: fMax, y: 0 }],
       borderColor: CENTER_GRAY, borderWidth: 1.2, pointRadius: 0, fill: false });

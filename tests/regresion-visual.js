@@ -140,7 +140,6 @@ async function capture(browser, port, tag, outDir) {
     }),
     avisos: await txt('#resultMsg'),
     bloqueGrr: await txt('#grrSummary'),
-    conteoCaptura: await txt('#captureCount'),
     // El panel entero, no cada id: asi la comparacion sobrevive a que un
     // parrafo pase de estar escrito en el HTML a llenarse desde el JS.
     panelComponentes: await panel('componentes'),

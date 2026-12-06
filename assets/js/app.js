@@ -808,14 +808,6 @@
     if (isAttribute()) buildStandardTable();
     $('captureSection').hidden = false;
     syncGenerateLabel();
-    $('captureCount').textContent = cap
-      ? (state.replicates === 1 ? partsPerOperator() + ' mediciones individuales'
-         : partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
-           ' = ' + (partsPerOperator() * state.replicates) + ' mediciones')
-      : ops.length + (isAttribute() ? ' evaluadores × ' : ' operadores × ') +
-        partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
-        ' = ' + (ops.length * partsPerOperator() * state.replicates) +
-        (isAttribute() ? ' clasificaciones' : ' mediciones');
     wirePaste();
     notifyState('table');
     return true;

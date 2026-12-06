@@ -572,6 +572,9 @@ con sus colores fijos (seccion 3).
 
 ### Umbrales y referencias
 
+- Leyenda: el simbolo es el de la serie (linea con su guion, punto, cuadro de
+  barra). Con clic solo se ocultan los operadores; las referencias (normal,
+  cero, promedios, curvas) no se pueden quitar.
 - Un umbral **no es una serie**: no aparece en la leyenda. Se dibuja con un
   plugin, cruza toda el area de trazado y lleva su rotulo fuera, a la derecha.
 - Va con el color de su nivel (verde el 10 %, ambar el 30 %) y se traza **antes**

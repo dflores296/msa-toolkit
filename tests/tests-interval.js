@@ -372,7 +372,7 @@
     var g = maker(70707);
     var r = MSAAnova.compute(crossed(g, 10, 3, 3, 1, 0.05, 0.14),
                              { alpha: 0.25, interaction: 'auto' });
-    assert(r.warnings.some(function (w) { return /cubrir el rango/i.test(w); }),
+    assert(r.warnings.some(function (w) { return /cubren el rango/i.test(w); }),
       'el aviso de representatividad se emite siempre');
   });
 

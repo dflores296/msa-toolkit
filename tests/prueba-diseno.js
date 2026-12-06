@@ -168,7 +168,7 @@ function screenState(page) {
   page.on('dialog', function (d) { confirms.push(d.message()); d.accept(); });
 
   var NOTICE = 'se consideran objetos físicos distintos';
-  var HINT = 'utiliza el método cruzado';
+  var HINT = 'corresponde al método cruzado';
 
   /* ---------------------------------------------------------------------- */
   console.log('\n===== CAPTURA MANUAL, PIEZAS 1..5 POR OPERADOR =====');
@@ -320,7 +320,7 @@ function screenState(page) {
   var ani = await screenState(page);
   check('el anidado rechaza repetir un nombre dentro del mismo operador', ani.configError, ani.configMsg);
   check('y lo dice con esas palabras',
-    ani.configMsg.indexOf('dentro de un mismo operador') >= 0, ani.configMsg);
+    ani.configMsg.indexOf('en un mismo operador') >= 0, ani.configMsg);
 
   /* ---------------------------------------------------------------------- */
   console.log('\n===== F-06: PASA / NO PASA CODIFICADO COMO 0 / 1 =====');
@@ -546,8 +546,7 @@ function screenState(page) {
   check('el archivo declara la categoría de rechazo y se aplica',
         trasImportar.sel === 'No pasa', 'select = "' + trasImportar.sel + '"');
   check('y se dice que salió del archivo, no de una deducción',
-        trasImportar.aviso.indexOf('El archivo declara') >= 0 &&
-        trasImportar.aviso.indexOf('puedes ver y cambiar') >= 0,
+        trasImportar.aviso.indexOf('tomada del archivo') >= 0,
         trasImportar.aviso.slice(0, 200));
 
   await page.click('#calcBtn');
@@ -585,7 +584,7 @@ function screenState(page) {
              aviso: document.getElementById('configMsg').textContent };
   });
   check('sin campo declarado se sigue pidiendo, que es lo que F-04 exige',
-        sin.sel === '' && sin.aviso.indexOf('Elige arriba cuál significa pieza NO CONFORME') >= 0,
+        sin.sel === '' && sin.aviso.indexOf('Falta elegir la categoría de rechazo') >= 0,
         sin.aviso.slice(0, 200));
 
   /* ======================================================================

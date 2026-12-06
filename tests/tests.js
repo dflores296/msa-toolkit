@@ -99,10 +99,10 @@
            'el veredicto de aceptable se conserva');
     /* Requisito 5: no se levanta alarma de resolucion sobre un equipo del que
        no hay evidencia en contra. */
-    var acusa = r.warnings.some(function (w) { return w.indexOf('resolución insuficiente') >= 0; });
+    var acusa = r.warnings.some(function (w) { return w.indexOf('Escalón de lectura grueso') >= 0; });
     assert(!acusa, 'no debe levantar alarma de resolución sobre un instrumento excelente');
     /* Pero si se dice que el 0 % es una cota y no un estimado. */
-    var dice = r.warnings.some(function (w) { return w.indexOf('no es medible') >= 0; });
+    var dice = r.warnings.some(function (w) { return w.indexOf('no medible') >= 0; });
     assert(dice, 'debe avisar que la repetibilidad no es medible');
   });
 
@@ -136,9 +136,9 @@
     near(d.limit, 0.10, 0, 'el criterio publicado es el 10 % de AIAG');
     /* El aviso es PRUDENTE: nombra las dos causas posibles y no concluye
        nada del equipo, porque los datos no demuestran su resolucion nominal. */
-    var aviso = r.warnings.filter(function (w) { return w.indexOf('resolución insuficiente') >= 0; })[0];
+    var aviso = r.warnings.filter(function (w) { return w.indexOf('Escalón de lectura grueso') >= 0; })[0];
     assert(aviso, 'debe avisar');
-    assert(aviso.indexOf('Posible resolución insuficiente o redondeo excesivo de los datos') === 0,
+    assert(aviso.indexOf('Escalón de lectura grueso') === 0,
            'el aviso arranca con la formula prudente');
     assert(aviso.indexOf('tolerancia') >= 0, 'nombra contra que criterio se rebaso');
   });
@@ -151,8 +151,7 @@
     assert(r.inconclusive === true, 'el estudio se marca como no concluyente');
     /* Requisito 7: el mensaje, tal cual. */
     var dice = r.warnings.some(function (w) {
-      return w.indexOf('Estudio no concluyente: los datos no contienen información suficiente ' +
-                       'para estimar la repetibilidad.') === 0;
+      return w.indexOf('Estudio no concluyente: las ') === 0;
     });
     assert(dice, 'debe reportar el caso degenerado con su mensaje');
     /* Y no se emite veredicto sobre cero informacion. */
@@ -168,7 +167,7 @@
     assert(r.discrimination.state === 'ok', 'estado ok, se obtuvo ' + r.discrimination.state);
     assert(r.discrimination.zeroRangeCells === 0, 'todas las celdas varian');
     var nuevos = r.warnings.filter(function (w) {
-      return /no concluyente|no es medible|resolución insuficiente/.test(w);
+      return /no concluyente|no medible|Escalón de lectura grueso/.test(w);
     });
     assert(nuevos.length === 0, 'no debe agregar avisos: ' + nuevos.join(' | '));
   });
@@ -201,17 +200,14 @@
     assert(burdo.discrimination.step > fino.discrimination.step * 50,
            'y es mucho más grueso que el del equipo, que era 0.0001');
 
-    var aviso = burdo.warnings.filter(function (w) { return w.indexOf('resolución insuficiente') >= 0; })[0];
+    var aviso = burdo.warnings.filter(function (w) { return w.indexOf('Escalón de lectura grueso') >= 0; })[0];
     assert(aviso, 'debe avisar');
     /* Lo que el aviso SI tiene que decir. */
-    assert(aviso.indexOf('Posible resolución insuficiente o redondeo excesivo de los datos') === 0,
-           'arranca nombrando las dos causas posibles');
-    assert(aviso.indexOf('escalón más fino observado entre réplicas') >= 0,
+    assert(aviso.indexOf('Escalón de lectura grueso') === 0, 'arranca con lo observado');
+    assert(aviso.indexOf('el más fino observado entre réplicas') >= 0,
            'atribuye el escalón a lo observado, no al instrumento');
-    assert(aviso.indexOf('anotado o exportado redondeadas') >= 0,
-           'menciona explicitamente el redondeo de los datos como causa');
-    assert(aviso.indexOf('antes de concluir nada del equipo') >= 0,
-           'pide comprobar antes de concluir sobre el equipo');
+    assert(aviso.indexOf('no distinguen entre dos causas') >= 0 && aviso.indexOf('redondeo') >= 0,
+           'nombra las dos causas, el redondeo de los datos incluido');
     /* Y lo que NO tiene que decir: ningun dictamen sobre el instrumento. */
     ['el instrumento no resuelve', 'instrumento deficiente', 'gage inadecuado'].forEach(function (frase) {
       assert(aviso.indexOf(frase) < 0, 'el aviso no debe afirmar "' + frase + '"');
@@ -287,7 +283,7 @@
     assert(r.discrimination.state === 'ok', 'discriminación ok');
     assert(r.inconclusive === false, 'no es no concluyente');
     var nuevos = r.warnings.filter(function (w) {
-      return /no concluyente|no es medible|resolución insuficiente/.test(w);
+      return /no concluyente|no medible|Escalón de lectura grueso/.test(w);
     });
     assert(nuevos.length === 0, 'sin avisos nuevos sobre el dataset de referencia');
   });

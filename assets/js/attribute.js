@@ -170,15 +170,13 @@
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     stdConflict.forEach(function (pt) {
-      errors.push('La pieza "' + pt + '" trae dos estándares distintos. El estándar es el valor ' +
-                  'verdadero de la pieza: solo puede haber uno.');
+      errors.push('La pieza "' + pt + '" trae dos estándares distintos; cada pieza admite uno solo.');
     });
 
     if (operators.length < 1) errors.push('Se necesita al menos un evaluador.');
     if (parts.length < 2) errors.push('Se necesitan al menos 2 piezas.');
     if (cats.length < 2) {
-      errors.push('Todas las clasificaciones son "' + cats[0] + '". Sin al menos dos categorías ' +
-                  'distintas no hay nada que evaluar: el estudio necesita piezas buenas y malas.');
+      errors.push('Todas las clasificaciones son "' + cats[0] + '": se requieren al menos dos categorías distintas.');
     }
 
     /* Balanceado: mismo numero de replicas en cada celda. Igual que en los
@@ -193,34 +191,30 @@
       });
     });
     if (ragged.length) {
-      errors.push('El estudio está desbalanceado. Cada evaluador debe clasificar cada pieza el ' +
-                  'mismo número de veces. Revisa: ' + ragged.slice(0, 5).join(', ') +
+      errors.push('Estudio desbalanceado: cada evaluador debe clasificar cada pieza el mismo ' +
+                  'número de veces. No lo cumplen: ' + ragged.slice(0, 5).join(', ') +
                   (ragged.length > 5 ? ' y ' + (ragged.length - 5) + ' más.' : '.'));
     }
     if (reps !== null && reps < 2) {
-      warnings.push('Con una sola réplica por pieza no se puede medir si el evaluador se repite a ' +
-                    'sí mismo: la concordancia dentro del evaluador no se calcula.');
+      warnings.push('Con una sola réplica por pieza no se calcula la concordancia dentro del evaluador.');
     }
 
     var stdParts = Object.keys(standardOf);
     var hasStandard = stdParts.length > 0;
     if (hasStandard && stdParts.length !== parts.length) {
-      errors.push('Hay estándar para ' + stdParts.length + ' de ' + parts.length + ' piezas. ' +
-                  'O lo traen todas o no lo trae ninguna: un estudio a medias mezclaría dos ' +
-                  'análisis distintos.');
+      errors.push('Hay estándar para ' + stdParts.length + ' de ' + parts.length + ' piezas; ' +
+                  'el estándar va en todas las piezas o en ninguna.');
     }
 
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     /* Avisos que no bloquean. */
     if (!hasStandard) {
-      warnings.push('Sin estándar solo se mide si los evaluadores coinciden, no si aciertan. ' +
-                    'Pueden estar todos de acuerdo y todos equivocados.');
+      warnings.push('Sin estándar, el estudio mide si los evaluadores coinciden entre sí, no si aciertan.');
     }
     if (parts.length < 20) {
-      warnings.push('El estudio trae ' + parts.length + ' piezas. AIAG sugiere alrededor de 50 ' +
-                    'para atributos, porque cada pieza aporta un acierto o un fallo y con pocas ' +
-                    'el intervalo de confianza sale muy ancho.');
+      warnings.push(parts.length + ' piezas: los intervalos de confianza salen anchos ' +
+                    '(referencia AIAG para atributos: alrededor de 50).');
     }
     if (hasStandard) {
       var counts = {};
@@ -228,13 +222,12 @@
       var keys = Object.keys(counts), least = Infinity;
       keys.forEach(function (k) { least = Math.min(least, counts[k]); });
       if (keys.length < 2) {
-        warnings.push('Todas las piezas del estándar son "' + keys[0] + '". Un inspector que ' +
-                      'conteste siempre eso acierta el 100 % sin mirar: el estudio no puede ' +
-                      'distinguirlo de uno que sí inspecciona.');
+        warnings.push('Todas las piezas del estándar son "' + keys[0] + '": un evaluador que conteste ' +
+                      'siempre eso acierta el 100 %, y el estudio no lo distingue de uno que inspecciona.');
       } else if (least / parts.length < 0.2) {
-        warnings.push('El lote está muy desbalanceado (la categoría menos frecuente es ' + least +
-                      ' de ' + parts.length + ' piezas). AIAG sugiere una mezcla cercana a mitad ' +
-                      'y mitad, con piezas de la zona límite.');
+        warnings.push('Lote desbalanceado: la categoría menos frecuente tiene ' + least + ' de ' +
+                      parts.length + ' piezas (referencia AIAG: cerca de mitad y mitad, con piezas ' +
+                      'de la zona límite).');
       }
     }
     if (operators.length < 2) {
@@ -521,17 +514,12 @@
     var wanted = (o.rejectCategory === undefined || o.rejectCategory === null)
                ? '' : String(o.rejectCategory).trim();
     if (meta.hasStandard && cats.length === 2 && !wanted) {
-      warnings.push('No se indicó cuál de las dos categorías significa pieza NO CONFORME, así que ' +
-        'no se calculan la efectividad, el error de fuga ni la falsa alarma. No se elige por ti: ' +
-        'la fuga (dejar pasar una pieza mala) y la falsa alarma (rechazar una buena) tienen ' +
-        'umbrales distintos (2 % y 5 %) y consecuencias distintas, así que confundirlas invierte ' +
-        'el diagnóstico. Elige la categoría de rechazo y vuelve a calcular. El acuerdo y kappa ' +
-        'no dependen de esa elección y sí están abajo.');
+      warnings.push('Sin categoría de rechazo (pieza no conforme): no se calculan la efectividad, el ' +
+        'error de fuga ni la falsa alarma. El acuerdo y kappa no dependen de esa elección.');
     } else if (meta.hasStandard && cats.length === 2 && cats.indexOf(wanted) < 0) {
       warnings.push('La categoría de rechazo indicada ("' + wanted + '") no aparece en el estudio, ' +
-        'cuyas categorías son "' + cats.join('" y "') + '". No se calculan la efectividad, el ' +
-        'error de fuga ni la falsa alarma: sin saber cuál lado es el no conforme, los dos errores ' +
-        'saldrían intercambiados.');
+        'cuyas categorías son "' + cats.join('" y "') + '": no se calculan la efectividad, el ' +
+        'error de fuga ni la falsa alarma.');
     } else if (meta.hasStandard && cats.length === 2) {
       reject = wanted;
       accept = cats[0] === reject ? cats[1] : cats[0];
@@ -568,9 +556,9 @@
         };
       });
     } else if (meta.hasStandard) {
-      warnings.push('La escala tiene ' + cats.length + ' categorías. La efectividad, el error de ' +
-                    'fuga y la falsa alarma son cifras de decisión binaria (conforme / no ' +
-                    'conforme), así que no se calculan aquí; el acuerdo y kappa sí aplican.');
+      warnings.push('La escala tiene ' + cats.length + ' categorías: la efectividad, el error de ' +
+                    'fuga y la falsa alarma solo aplican a una decisión binaria (conforme / no ' +
+                    'conforme) y no se calculan; el acuerdo y kappa sí.');
     }
 
     /* --- Tarjetas de veredicto ------------------------------------------ */

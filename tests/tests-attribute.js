@@ -321,7 +321,7 @@
     rows.forEach(function (r) { if (r.part === 'P3') delete r.standard; });
     var v = A.validate(rows);
     assert(!v.ok, 'no debe pasar');
-    assert(/O lo traen todas o no lo trae ninguna/i.test(v.errors.join(' ')),
+    assert(/en todas las piezas o en ninguna/i.test(v.errors.join(' ')),
            'lo dice: ' + v.errors.join(' '));
   });
 
@@ -350,7 +350,7 @@
     assert(r.meta.hasStandard === false, 'no hay estándar');
     assert(r.vsStandard.length === 0 && r.allVsStandard === null, 'no se inventa el contraste');
     assert(r.effectiveness.length === 0, 'sin verdad no hay efectividad');
-    assert(/todos equivocados/i.test(r.warnings.join(' ')), 'lo avisa: ' + r.warnings.join(' '));
+    assert(/coinciden entre sí, no si aciertan/i.test(r.warnings.join(' ')), 'lo avisa: ' + r.warnings.join(' '));
     /* Lo que si se puede medir sin estandar sigue ahi. */
     near(r.betweenAppraisers.pct, 50, 1e-9, 'entre evaluadores se calcula igual');
   });
@@ -365,7 +365,7 @@
     }
     var r = A.compute(rows, CATS);
     var w = r.warnings.join(' ');
-    assert(/AIAG sugiere alrededor de 50/i.test(w), 'avisa que el estudio es chico');
+    assert(/alrededor de 50/i.test(w), 'avisa que el estudio es chico');
     assert(/desbalanceado/i.test(w), 'avisa que el lote esta desbalanceado');
     assert(/un solo evaluador/i.test(w), 'avisa que no hay con quien comparar');
   });
@@ -456,7 +456,7 @@
     assert(r.meta.acceptCategory === null, 'no elige una categoría conforme');
     assert(r.metrics.worstMiss === null && r.metrics.worstFalseAlarm === null,
            'no hay cifras de fuga ni de falsa alarma en el resumen');
-    var dijo = r.warnings.some(function (w) { return w.indexOf('NO CONFORME') >= 0; });
+    var dijo = r.warnings.some(function (w) { return w.indexOf('Sin categoría de rechazo') === 0; });
     assert(dijo, 'avisa por que faltan las tres cifras');
     /* Lo que NO depende de esa eleccion se sigue publicando. */
     near(r.betweenAppraisers.pct, 50, 1e-9, 'entre evaluadores se calcula igual');

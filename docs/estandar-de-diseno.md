@@ -651,8 +651,16 @@ una pantalla vacia se lee una vez y se ignora siempre.
 
 Aplica a avisos, errores, pies, rotulos y ayudas.
 
-1. **Hallazgo primero, accion despues.** `NDC = 4 (menor que 5): el sistema no
-   separa las piezas. Revisa la resolucion del instrumento y las piezas elegidas.`
+1. **Describir, no aconsejar.** El aviso dice lo que muestran los datos y su
+   consecuencia en el calculo; no dice al usuario que revisar ni que hacer.
+   `NDC = 4: menor que el minimo de 5 del criterio AIAG.` Las referencias de
+   tamano van entre parentesis: `(referencia AIAG: 3)`. Sin mayusculas de
+   enfasis ("LA MISMA", "NO CONFORME").
+   Excepcion: una instruccion de uso de la app (donde se elige algo) cabe en un
+   aviso de configuracion, nunca en uno del resultado.
+   Los avisos de configuracion (metodo cambiado, archivo importado, ejemplo
+   cargado) cuentan algo que acaba de pasar: llevan boton **Entendido** y se
+   cierran. Los errores y los avisos del resultado se quedan.
 2. **Sin tranquilizantes ni rodeos.** Fuera "es el comportamiento normal, no
    falta ningun dato", "antes de culpar al gage".
 3. **Un mensaje no supone orden de lectura.**

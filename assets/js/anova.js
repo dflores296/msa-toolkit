@@ -99,7 +99,7 @@
     if (!missing.length && uniq.length > 1) {
       errors.push('Diseño desbalanceado: el número de réplicas varía entre ' +
         Math.min.apply(null, counts) + ' y ' + Math.max.apply(null, counts) +
-        '. Este motor implementa ANOVA balanceado; corrige los datos o usa un método REML.');
+        '; el ANOVA de esta página requiere el mismo número en cada combinación operador-pieza.');
     }
     var nRep = counts[0] || 0;
     if (!missing.length && uniq.length === 1 && nRep < 2) {
@@ -108,12 +108,12 @@
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     if (!CTRL[nRep]) {
-      warnings.push('Sin constantes tabuladas para ' + nRep +
-        ' réplicas (la tabla cubre 2 a 25): se omiten las cartas R y X-barra.');
+      warnings.push('Sin constantes para ' + nRep +
+        ' réplicas (la tabla cubre 2 a 25): no se dibujan las cartas R y X-barra.');
     }
     if (nPart * nOp * nRep < 40) {
-      warnings.push('Solo ' + (nPart * nOp * nRep) + ' mediciones: por debajo de 40 el %GRR es ' +
-        'muy impreciso. AIAG sugiere 10 × 3 × 3 = 90.');
+      warnings.push((nPart * nOp * nRep) + ' mediciones: con menos de 40, el intervalo del %GRR es ' +
+        'amplio (referencia AIAG: 10 × 3 × 3 = 90).');
     }
     /* Avisos de suficiencia del diseno. Son INFORMATIVOS: ninguno bloquea el
        calculo ni el veredicto puntual. F-07 retiro el piso de 60 mediciones
@@ -121,15 +121,14 @@
        60 mediciones da un intervalo 2.7 veces mas ancho que un 3x10x2 de las
        mismas 60, y el piso los trataba igual. Cada dimension se avisa por
        separado, que es como se corrige un diseno. */
-    if (nPart < 10) warnings.push('Con ' + nPart + ' piezas el intervalo de confianza del componente pieza-a-pieza es amplio; AIAG sugiere 10.');
-    if (nOp < 3) warnings.push('Con ' + nOp + ' operadores la reproducibilidad se estima con poca precisión; AIAG sugiere 3.');
-    if (nRep < 3) warnings.push('Con ' + nRep + ' réplicas la repetibilidad se estima con pocos grados de libertad; AIAG sugiere 3.');
+    if (nPart < 10) warnings.push(nPart + ' piezas: el componente pieza a pieza se estima con poca precisión (referencia AIAG: 10).');
+    if (nOp < 3) warnings.push(nOp + ' operadores: la reproducibilidad se estima con poca precisión (referencia AIAG: 3).');
+    if (nRep < 3) warnings.push(nRep + ' réplicas: la repetibilidad se estima con poca precisión (referencia AIAG: 3).');
     /* Este no sale de los datos, y por eso se dice siempre: si las piezas no
        cubren el rango del proceso, el %GRR sale bajo por la razon equivocada.
        Los numeros del estudio no pueden detectarlo. */
-    warnings.push('Las piezas del estudio deben cubrir el rango de variación esperado del proceso. ' +
-      'Si no lo cubren, el % Study Variation sale optimista y ningún cálculo de esta página puede ' +
-      'detectarlo: es un juicio sobre cómo se eligieron las piezas, no sobre los datos.');
+    warnings.push('El % Study Variation supone que las piezas cubren el rango de variación del ' +
+      'proceso; los datos del estudio no permiten comprobarlo.');
 
     return {
       ok: true, errors: [], warnings: warnings,
@@ -395,9 +394,9 @@
     discriminationWarnings(disc).forEach(function (w) { result.warnings.push(w); });
 
     if (negatives.length) {
-      result.warnings.push((negatives.length === 1 ? 'Componente de varianza negativo truncado a cero: '
-                                                  : 'Componentes de varianza negativos truncados a cero: ') + negatives.join(', ') +
-        '. Indica que el efecto no se distingue del ruido; considera un estimador REML si se repite.');
+      result.warnings.push((negatives.length === 1 ? 'Componente de varianza negativo en '
+                                                  : 'Componentes de varianza negativos en ') + negatives.join(', ') +
+        ', tomado como 0: el efecto no se distingue del ruido.');
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
@@ -407,16 +406,14 @@
       result.warnings.push('NDC = ' + ndc + ': menor que el mínimo de 5 del criterio AIAG.');
     }
     if (tol === null) {
-      result.warnings.push('Sin LSL/USL ni tolerancia directa: no se calcula % Tolerance (P/T).');
+      result.warnings.push('Sin LSL/USL ni tolerancia: no se calcula el % Tolerance.');
     } else if (tol.oneSided) {
       result.warnings.push('Especificación unilateral (' + tol.mode.replace('unilateral-', '') +
         '): el % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra ' +
-        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convención, captura la ' +
-        'tolerancia directa.');
+        tol.label + ' = ' + tol.width.toPrecision(6) + '.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
-          grand.toPrecision(6) + '), que depende de las piezas elegidas. Captura la media ' +
-          'histórica para un % Tolerance más estable.');
+          grand.toPrecision(6) + '), que depende de las piezas elegidas; no se capturó media histórica.');
       }
     }
     return result;
@@ -699,30 +696,21 @@
   function discriminationWarnings(d) {
     var w = [], pc = function (x) { return (100 * x).toFixed(1) + ' %'; };
     if (d.state === 'degenerado') {
-      w.push('Estudio no concluyente: los datos no contienen información suficiente para estimar ' +
-        'la repetibilidad. Las ' + d.measurements + ' mediciones son el mismo valor, así que no hay ' +
-        'variación de ninguna clase que repartir. Esto no dice que el instrumento sea bueno ni malo: ' +
-        'dice que este estudio no lo evalúa.');
+      w.push('Estudio no concluyente: las ' + d.measurements + ' mediciones son el mismo valor, así que ' +
+        'no hay variación que repartir. El estudio no evalúa el instrumento.');
     } else if (d.state === 'censurado') {
-      w.push('La repetibilidad no es medible con estos datos: en las ' + d.cells + ' celdas ' +
-        'operador-pieza, ninguna réplica difirió de otra. El %GRR de 0 % es una COTA, no un ' +
-        'estimado: el error del sistema de medición es menor que el escalón con que se anotaron ' +
-        'las lecturas, pero el estudio no puede decir cuánto. Caben dos explicaciones y estos datos ' +
-        'no las separan: un sistema mucho más fino que ese escalón (bueno) o un escalón demasiado ' +
-        'grueso para estas piezas (malo). Para distinguirlas hace falta la resolución nominal del ' +
-        'instrumento, o piezas que obliguen a la lectura a moverse.');
+      w.push('Repetibilidad no medible: en las ' + d.cells + ' celdas operador-pieza ninguna réplica ' +
+        'difirió de otra. El %GRR de 0 % es una cota, no un estimado: el error de medición es menor ' +
+        'que el escalón con que se anotaron las lecturas, y estos datos no indican cuánto.');
     } else if (d.state === 'gruesa') {
       var partes = [];
       if (d.overStudyVar !== null) partes.push(pc(d.overStudyVar) + ' de la variación del estudio');
       if (d.overTolerance !== null) partes.push(pc(d.overTolerance) + ' de la tolerancia');
-      w.push('Posible resolución insuficiente o redondeo excesivo de los datos: el escalón más fino ' +
-        'observado entre réplicas es ' + d.step.toPrecision(4) + ', que es ' + partes.join(' y ') +
-        '. La regla de discriminación AIAG pide que no pase del ' + (100 * d.limit).toFixed(0) +
-        ' %, y aquí se rebasa contra ' + d.exceeds.join(' y ') + '. Los datos no dicen cuál de las ' +
-        'dos causas es: puede que el instrumento no resuelva más fino, o que las lecturas se hayan ' +
-        'anotado o exportado redondeadas. Comprueba con qué resolución se registró antes de ' +
-        'concluir nada del equipo. En cualquiera de los dos casos el %GRR sale sesgado hacia abajo: ' +
-        'parte del error de medición se pierde en el redondeo.');
+      w.push('Escalón de lectura grueso: el más fino observado entre réplicas es ' + d.step.toPrecision(4) +
+        ', igual a ' + partes.join(' y ') + '. El criterio AIAG de discriminación es no pasar del ' +
+        (100 * d.limit).toFixed(0) + ' %; aquí se rebasa contra ' + d.exceeds.join(' y ') + '. Los datos ' +
+        'no distinguen entre dos causas: la resolución del instrumento o lecturas registradas con ' +
+        'redondeo; en las dos, el %GRR sale sesgado hacia abajo.');
     }
     return w;
   }

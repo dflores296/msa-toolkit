@@ -80,7 +80,7 @@
     var n = sizes[0];
     if (sizes.some(function (s) { return s !== n; })) {
       errors.push('Los subgrupos no tienen el mismo tamaño (entre ' + Math.min.apply(null, sizes) + ' y ' +
-        Math.max.apply(null, sizes) + ' mediciones). Completa los subgrupos o quita los incompletos.');
+        Math.max.apply(null, sizes) + ' mediciones).');
     }
     if (n > 25) errors.push('Subgrupos de ' + n + ' mediciones: la carta X-barra y R de esta página llega a 25.');
     var N = order.length * n;
@@ -88,9 +88,8 @@
     if (n > 1 && order.length < 2) errors.push('Se necesitan al menos 2 subgrupos.');
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
     if (order.length < MIN_SUBGROUPS) {
-      warnings.push('Solo ' + order.length + (n === 1 ? ' mediciones' : ' subgrupos') + ': la referencia ' +
-        'usual es de al menos ' + MIN_SUBGROUPS + (n === 1 ? ' mediciones' : ' subgrupos') +
-        ' para estimar la capacidad. Los índices salen con mucha incertidumbre.');
+      warnings.push(order.length + (n === 1 ? ' mediciones' : ' subgrupos') + ': los índices tienen ' +
+        'intervalos amplios (referencia usual: al menos ' + MIN_SUBGROUPS + ').');
     }
     return { ok: true, errors: [], warnings: warnings,
              meta: { subgroups: order, values: order.map(function (g) { return groups[g]; }), size: n, n: N } };
@@ -306,8 +305,8 @@
 
     /* --- Avisos: lo que cambia como se leen los numeros ------------------ */
     if (!hasSpec && (lsl !== null || usl !== null)) {
-      warnings.push('Los límites capturados están marcados como límites físicos, así que no hay especificación ' +
-        'contra la cual calcular índices: se muestran la carta de control y la distribución de los datos.');
+      warnings.push('Los límites capturados son límites físicos: sin especificación no se calculan índices. ' +
+        'Se muestran la carta de control y la distribución de los datos.');
     } else if (!hasSpec) {
       warnings.push('Sin LSL ni USL no se calculan índices de capacidad: se muestran la carta de control y la ' +
         'distribución de los datos.');
@@ -321,13 +320,11 @@
       if (disSignals.length)
         parts.push(plural(disSignals.length, 'punto', 'puntos') + ' fuera de los límites en la carta de ' + dispersion.label.toLowerCase());
       warnings.push('El proceso muestra señales de inestabilidad: ' + parts.join('; ') + '. Cp y Cpk suponen un ' +
-        'proceso estable, así que no predicen cómo va a salir: se muestran como referencia, sin clasificar. ' +
-        'Pp y Ppk describen solo los datos capturados.');
+        'proceso estable y se muestran sin clasificar; Pp y Ppk describen solo los datos capturados.');
     }
     if (normal === false) {
       warnings.push('Las mediciones no siguen una distribución normal (Anderson-Darling: ' + pfmt(normality.p) +
-        '). Los índices de esta página suponen normalidad y las PPM esperadas pueden equivocarse en las colas: ' +
-        'se muestran sin clasificar.');
+        '). Los índices suponen normalidad y se muestran sin clasificar; las PPM esperadas pueden diferir en las colas.');
     }
     if (res.distinct < Math.min(10, N / 3)) {
       notes.push('Solo ' + res.distinct + ' valores distintos en ' + N + ' mediciones: la resolución del registro ' +

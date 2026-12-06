@@ -71,7 +71,7 @@
     'En el método anidado, las piezas con el mismo identificador bajo operadores ' +
     'diferentes se consideran objetos físicos distintos.';
   var CROSSED_HINT =
-    'Si los operadores midieron realmente las mismas piezas físicas, utiliza el método cruzado.';
+    'Si son las mismas piezas físicas para todos los operadores, el estudio corresponde al método cruzado.';
 
   /* ------------------------------------------------------------------------
    * observe(partsByOperator) -> como se reparten los NOMBRES, y nada mas.
@@ -280,8 +280,8 @@
            que se espera del metodo activo. Sacar de ahi era el defecto. */
         out.notes.push('El archivo trae números, pero solo ' + coded.levels +
           ' valores distintos y todos enteros (' + coded.values.join(', ') + '): tiene la forma de ' +
-          'un pasa / no pasa codificado. Se conserva el método de atributos. Si son mediciones ' +
-          'reales, cambia a Cruzado o Anidado desde el selector.');
+          'un pasa / no pasa codificado, así que se conservó el método de atributos. Si son mediciones ' +
+          'reales, el método se cambia desde el selector.');
         return out;
       }
       go('cruzado', 'El archivo trae mediciones numéricas, así que se salió del método de atributos.');

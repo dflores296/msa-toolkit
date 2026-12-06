@@ -133,11 +133,11 @@
           if (!distinctLabels[pt]) { distinctLabels[pt] = true; labelCount++; }
         });
       });
-      warnings.push('Identificadores de pieza repetidos entre operadores (' +
+      warnings.push('Nombres de lote repetidos entre operadores (' +
         observed.repeatedLabels.slice(0, 5).join('; ') +
-        (observed.repeatedLabels.length > 5 ? '; ...' : '') + '): el estudio analiza ' +
-        totalPieces + ' piezas con ' + labelCount + ' nombres distintos, calificando cada ' +
-        'nombre con su operador (por ejemplo "' +
+        (observed.repeatedLabels.length > 5 ? '; ...' : '') + '): se analizan ' +
+        totalPieces + ' piezas con ' + labelCount + ' nombres distintos; cada nombre se identifica ' +
+        'junto con su operador (por ejemplo "' +
         global.MSADesign.partIdOf(operators[0], observed.repeatedLabels[0]) + '").');
     }
 
@@ -152,7 +152,7 @@
     if (unevenOp) {
       errors.push('Diseño desbalanceado: el número de lotes por operador varía entre ' +
         Math.min.apply(null, perOp) + ' y ' + Math.max.apply(null, perOp) +
-        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un método REML.');
+        '; el ANOVA anidado de esta página requiere el mismo número en todos los operadores.');
     }
 
     var counts = [];
@@ -161,16 +161,15 @@
     });
     var uniq = counts.filter(function (x, k, s) { return s.indexOf(x) === k; });
     if (!unevenOp && uniq.length > 1) {
-      errors.push('Diseño desbalanceado: el número de réplicas (muestras por lote) varía entre ' +
+      errors.push('Diseño desbalanceado: el número de muestras por lote varía entre ' +
         Math.min.apply(null, counts) + ' y ' + Math.max.apply(null, counts) +
-        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un método REML.');
+        '; el ANOVA anidado de esta página requiere el mismo número en todos los lotes.');
     }
     var rep = counts[0] || 0;
     if (!unevenOp && uniq.length === 1 && rep < 2) {
-      errors.push('Se requieren al menos 2 réplicas (muestras) por lote para estimar repetibilidad. ' +
-        'En una prueba destructiva la réplica no es volver a medir la misma pieza, sino medir ' +
-        'otra pieza del mismo lote: con una sola por lote, el estudio no puede separar la ' +
-        'repetibilidad de la diferencia entre lotes.');
+      errors.push('Se requieren al menos 2 muestras por lote para estimar la repetibilidad. En una ' +
+        'prueba destructiva cada muestra es otra pieza del mismo lote; con una sola no se separa ' +
+        'la repetibilidad de la diferencia entre lotes.');
     }
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
@@ -186,17 +185,17 @@
     }
     var N = o * n * rep;
     if (N < 40) {
-      warnings.push('Solo ' + N + ' mediciones: con menos de 40 el %GRR es muy impreciso.');
+      warnings.push(N + ' mediciones: con menos de 40, el intervalo del %GRR es amplio.');
     }
     if (n < 10) {
-      warnings.push('Solo ' + n + ' lotes por operador: la variación entre lotes sale imprecisa ' +
+      warnings.push(n + ' lotes por operador: la variación entre lotes se estima con poca precisión ' +
         '(referencia AIAG: 10).');
     }
     if (o < 3) {
-      warnings.push('Solo ' + o + ' operadores: la reproducibilidad sale imprecisa (referencia AIAG: 3).');
+      warnings.push(o + ' operadores: la reproducibilidad se estima con poca precisión (referencia AIAG: 3).');
     }
     if (rep < 3) {
-      warnings.push('Solo ' + rep + ' muestras por lote: la repetibilidad sale imprecisa (referencia AIAG: 3).');
+      warnings.push(rep + ' muestras por lote: la repetibilidad se estima con poca precisión (referencia AIAG: 3).');
     }
 
     /* Dos listas planas, y la distincion importa (punto 2 de F-02):
@@ -453,27 +452,25 @@
     global.MSAAnova.discriminationWarnings(disc).forEach(function (w) { result.warnings.push(w); });
 
     if (negatives.length) {
-      result.warnings.push(negatives.join(' y ') + ': componente de varianza negativo, se tomó como 0. ' +
-        'Ese efecto no se distingue del ruido.');
+      result.warnings.push('Componente de varianza negativo en ' + negatives.join(' y ') + ', tomado como 0: ' +
+        'el efecto no se distingue del ruido.');
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
         decompositionError.toExponential(2) + ').');
     }
     if (ndc !== null && ndc < 5) {
-      result.warnings.push('NDC = ' + ndc + ' (menor que 5): el sistema no separa bien los lotes.');
+      result.warnings.push('NDC = ' + ndc + ': menor que el mínimo de 5 del criterio AIAG.');
     }
     if (tol === null) {
       result.warnings.push('Sin LSL/USL ni tolerancia: no se calcula el % Tolerance.');
     } else if (tol.oneSided) {
       result.warnings.push('Especificación unilateral (' + tol.mode.replace('unilateral-', '') +
         '): el % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra ' +
-        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convención, captura la ' +
-        'tolerancia directa.');
+        tol.label + ' = ' + tol.width.toPrecision(6) + '.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
-          grand.toPrecision(6) + '), que depende de las piezas elegidas. Captura la media ' +
-          'histórica para un % Tolerance más estable.');
+          grand.toPrecision(6) + '), que depende de las piezas elegidas; no se capturó media histórica.');
       }
     }
     return result;

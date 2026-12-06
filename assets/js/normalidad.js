@@ -164,7 +164,7 @@
       outliers.forEach(function (o) {
         warnings.push('La medición ' + fmt(o.value, 4).replace(/\.?0+$/, '') + ' de ' + o.operator + ' en ' +
           partWord + ' ' + o.part + ' se aleja ' + fmt(Math.abs(o.z), 1) + ' desviaciones del valor ' +
-          'ajustado. Revisa si es un error de captura.');
+          'ajustado.');
       });
     }
     if (res && res.replicates === 2) {
@@ -175,8 +175,8 @@
       notes.push('La interacción se agrupó con la repetibilidad, así que el valor ajustado es el del modelo ' +
         'sin interacción (media del operador + media de la ' + partWord + ' − media global).');
     }
-    notes.push('Los residuos de una celda no son independientes entre sí, por eso esta revisión no da ' +
-      'un dictamen de normalidad: las gráficas sirven para ver patrones, colas largas o datos atípicos.');
+    notes.push('Los residuos de una celda no son independientes entre sí; por eso esta revisión no da ' +
+      'un dictamen de normalidad.');
 
     return {
       n: n, df: res ? res.df : null, standardError: se,

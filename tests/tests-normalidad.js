@@ -141,7 +141,7 @@
     var d = N.diagnoseResiduals(r.residuals);
     assert(d.outliers.length >= 1, 'se detecta el atípico');
     assert(d.outliers.some(function (o) { return o.row === 7; }), 'y es el renglón alterado');
-    assert(d.warnings.some(function (w) { return w.indexOf(rows[7].operator) >= 0 && w.indexOf('error de captura') >= 0; }),
+    assert(d.warnings.some(function (w) { return w.indexOf(rows[7].operator) >= 0 && w.indexOf('se aleja') >= 0; }),
       'el aviso nombra al operador: ' + d.warnings.join(' | '));
   });
 

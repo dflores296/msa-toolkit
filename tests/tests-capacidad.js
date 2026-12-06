@@ -137,7 +137,7 @@
 
   test('capacidad: menos de 25 subgrupos avisa', function () {
     var r = C.compute(rowsOf(SUB.slice(0, 10)), { lsl: 9.94, usl: 10.06 });
-    assert(r.warnings.some(function (w) { return w.indexOf('Solo 10 subgrupos') === 0; }), r.warnings.join(' | '));
+    assert(r.warnings.some(function (w) { return w.indexOf('10 subgrupos') === 0; }), r.warnings.join(' | '));
   });
 
   test('capacidad: el encabezado del reporte dice subgrupos, carta e índices', function () {

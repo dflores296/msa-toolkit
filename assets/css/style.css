@@ -699,6 +699,12 @@ input.invalid, select.invalid { border-color: var(--bad); background: var(--bad-
 .msg.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
 .msg.info { background: var(--surface-2); color: var(--ink); border: 1px solid var(--info-border); }
 .msg strong { font-weight: 600; }
+.msg.closable { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+.msg.closable > strong, .msg.closable > ul { flex-basis: 100%; }
+.msg.closable > ul { flex: 1 1 0; }
+.msg-ok { margin-left: auto; font: inherit; font-weight: 600; color: var(--warn); background: transparent;
+  border: 1px solid var(--warn-border); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.msg-ok:hover { background: rgba(255,255,255,.55); }
 
 /* --- F-05: resultado obsoleto ---
    El panel no se oculta: esconder los numeros que alguien acaba de mirar

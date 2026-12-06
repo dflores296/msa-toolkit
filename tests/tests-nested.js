@@ -320,7 +320,7 @@
     var rows = nestedRows();
     rows.splice(rows.map(function (r, i) { return r.part === 'Pieza 5' ? i : -1; })
       .filter(function (i) { return i >= 0; })[0], 1);
-    expectError(rows, 'muestras por lote) varía', 'réplicas desbalanceadas');
+    expectError(rows, 'muestras por lote varía', 'réplicas desbalanceadas');
   });
 
   test('validación anidada: rechaza una sola réplica por pieza', function () {
@@ -328,7 +328,7 @@
     ['A', 'B'].forEach(function (op, oi) {
       for (var i = 0; i < 3; i++) rows.push({ operator: op, part: 'P' + (oi * 3 + i), value: i + oi });
     });
-    expectError(rows, 'al menos 2 réplicas', 'una réplica');
+    expectError(rows, 'al menos 2 muestras por lote', 'una réplica');
     /* El minimo de 2 no pide lo imposible: en una destructiva la replica es
        OTRA pieza del mismo lote, no la misma medida dos veces. El mensaje lo
        tiene que decir, o el usuario lee "replica" y concluye que el metodo
@@ -380,7 +380,7 @@
   test('avisos: tamaño del estudio y NDC, con los mismos umbrales del cruzado', function () {
     var chico = MSANested.compute(handRows([-4, 4]));
     var all = chico.warnings.join(' | ');
-    assert(all.indexOf('Solo 8 mediciones') >= 0, 'debe avisar del tamaño: ' + all);
+    assert(all.indexOf('8 mediciones') >= 0, 'debe avisar del tamaño: ' + all);
     assert(all.indexOf('2 operadores') >= 0, 'debe avisar de los 2 operadores: ' + all);
     assert(all.indexOf('NDC = 0') >= 0, 'con GRR grande el NDC cae por debajo de 5: ' + all);
   });

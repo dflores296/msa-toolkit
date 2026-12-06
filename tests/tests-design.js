@@ -414,7 +414,7 @@
            'se conserva atributos, se obtuvo ' + routed.method);
     var n = routed.notes.join(' | ');
     assert(n.indexOf('pasa / no pasa codificado') >= 0, 'dice que forma tienen los datos: ' + n);
-    assert(n.indexOf('Se conserva el método de atributos') >= 0, 'y que no se movio: ' + n);
+    assert(n.indexOf('se conservó el método de atributos') >= 0, 'y que no se movio: ' + n);
     assert(n.indexOf('mediciones reales') >= 0, 'y ofrece la salida si eran mediciones: ' + n);
   });
 

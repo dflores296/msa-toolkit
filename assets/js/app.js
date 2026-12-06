@@ -305,21 +305,20 @@
      cabeza al recapturar. */
   function methodSwitchNote(m) {
     if (m.id === 'anidado') {
-      return 'Método cambiado a anidado y tabla vaciada. Cada renglón es un lote y cada muestra es ' +
-        'otra pieza de ese lote.';
+      return 'Método cambiado a anidado; la tabla quedó vacía. Cada renglón es un lote y cada muestra ' +
+        'es otra pieza de ese lote.';
     }
     if (m.id === 'capacidad') {
-      return 'Método cambiado a capacidad y tabla vaciada. Cada renglón es un subgrupo, en el orden en ' +
-        'que se tomaron las piezas; con tamaño de subgrupo 1 son mediciones individuales.';
+      return 'Método cambiado a capacidad; la tabla quedó vacía. Las mediciones van en el orden en que ' +
+        'se tomaron las piezas.';
     }
     if (m.id === 'atributos') {
-      return 'Método cambiado a atributos y tabla vaciada. Aquí la celda no es un número sino una ' +
-        'categoría, y si conoces la clasificación correcta de cada pieza puedes capturarla como ' +
-        'estándar: sin él solo se sabe si los evaluadores coinciden, no si aciertan.';
+      return 'Método cambiado a atributos; la tabla quedó vacía. Cada celda es una categoría. Con el ' +
+        'estándar (la clasificación correcta de cada pieza) se evalúa si los evaluadores aciertan; ' +
+        'sin él, solo si coinciden.';
     }
-    return 'Método cambiado a cruzado y tabla vaciada. El cruzado supone que todos los operadores ' +
-      'midieron LA MISMA pieza varias veces; si cada quien midió piezas distintas, el estudio es ' +
-      'anidado.';
+    return 'Método cambiado a cruzado; la tabla quedó vacía. En el cruzado todos los operadores ' +
+      'miden las mismas piezas; si cada operador midió piezas distintas, el estudio es anidado.';
   }
 
   /* Menu de metodos: un boton que dice el metodo activo y abre un panel con
@@ -523,8 +522,7 @@
       }
       if (extra > 0) {
         notes.push('Se pegaron ' + got.names.length + ' nombres de ' + what + ' y caben ' + placed.length +
-          (nested ? ' desde esa casilla. En el anidado la lista no crece sola: ajusta antes el número de ' +
-                    'lotes por operador.'
+          (nested ? ' desde esa casilla; en el anidado la lista depende del número de lotes por operador.'
                   : ' (el máximo es ' + max + ').') +
           ' Quedaron fuera: ' + got.names.slice(placed.length).join(', ') + '.');
       }
@@ -728,9 +726,8 @@
                           : firstDuplicate(state.parts));
     if (dup) {
       showMessages($('configMsg'), [isNested()
-        ? 'Hay nombres repetidos ("' + dup + '") dentro de un mismo operador. Cada operador tiene ' +
-          'que poder distinguir sus propios lotes; entre operadores sí se pueden repetir.'
-        : 'Hay nombres repetidos ("' + dup + '"). Cada operador y cada pieza debe tener un nombre único.'], []);
+        ? 'Nombre de lote repetido en un mismo operador ("' + dup + '"); entre operadores sí se puede repetir.'
+        : 'Nombre repetido ("' + dup + '"): cada operador y cada pieza lleva un nombre único.'], []);
       return false;
     }
     clearMessages($('configMsg'));
@@ -1975,7 +1972,7 @@
     if (showTol) {
       var ti = r.toleranceInfo;
       if (ti.oneSided) {
-        notes.push('Especificación UNILATERAL (' + ti.mode.replace('unilateral-', '') + '). ' +
+        notes.push('Especificación unilateral (' + ti.mode.replace('unilateral-', '') + '). ' +
           'El % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra el margen ' +
           ti.label + ' = ' + num(ti.width, 6) + ', con centro del proceso = ' + num(ti.center, 6) +
           (ti.centerFromStudy ? ' (media global del estudio).' : ' (media histórica indicada).'));
@@ -2490,11 +2487,23 @@
         errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
     }
     if (warnings && warnings.length) {
-      h += '<div class="msg warn"><strong>Avisos (' + warnings.length + '):</strong><ul>' +
-        warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>';
+      /* Los avisos de la configuracion cuentan lo que acaba de pasar (metodo
+         cambiado, archivo importado, ejemplo cargado): se leen y se cierran.
+         Los del resultado describen el estudio y se quedan con el. */
+      var closable = host.id === 'configMsg';
+      h += '<div class="msg warn' + (closable ? ' closable' : '') + '"><strong>' +
+        (warnings.length === 1 ? 'Aviso' : 'Avisos (' + warnings.length + ')') + ':</strong><ul>' +
+        warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+        (closable ? '<button type="button" class="msg-ok">Entendido</button>' : '') + '</div>';
     }
     host.innerHTML = h;
   }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.msg-ok');
+    if (!b) return;
+    var box = b.closest('.msg');
+    if (box) box.parentNode.removeChild(box);
+  });
 
   /* ------------------------------------------------------------------ *
    * Importar / exportar
@@ -2690,8 +2699,8 @@
     if (routed.changed) applyMethod(routed.method, false);
     if (routed.question && confirm(routed.question)) {
       applyMethod(routed.proposal, false);
-      notes.push('Método cambiado a ' + routed.proposal + ' porque lo confirmaste al importar. ' +
-                 'El archivo no declaraba método.');
+      notes.push('Método cambiado a ' + routed.proposal + ' al importar, con tu confirmación; ' +
+                 'el archivo no declaraba método.');
     } else if (routed.question) {
       /* Cancelar es una respuesta, no un silencio: queda constancia de la
          decisión. Y si la pregunta era la de F-06, la respuesta se recuerda:
@@ -2745,15 +2754,13 @@
         var sel = $('rejectCategory');
         if (cats.indexOf(declarada) >= 0) sel.value = declarada;
         if (sel.value === declarada) {
-          notes.push('El archivo declara "' + declarada + '" como pieza NO CONFORME y se aplicó ' +
-            'esa elección, que puedes ver y cambiar arriba. De ella dependen la efectividad, el ' +
-            'error de fuga y la falsa alarma: si el archivo trae el lado equivocado, los dos ' +
-            'errores salen intercambiados.');
+          notes.push('Categoría de rechazo tomada del archivo: "' + declarada + '". De ella dependen la ' +
+            'efectividad, el error de fuga y la falsa alarma.');
         } else {
           notes.push('El archivo declara "' + declarada + '" como categoría de rechazo, pero esa ' +
             'categoría no aparece en los datos' +
             (cats.length ? ', que traen "' + cats.join('" y "') + '"' : '') +
-            '. No se aplicó: elige arriba cuál significa pieza NO CONFORME.');
+            '. No se aplicó; la categoría de rechazo queda sin elegir.');
         }
       }
 
@@ -2763,8 +2770,8 @@
          cual error es la fuga y cual la falsa alarma. */
       if (cats.length === 2 && Object.keys(std).length && !$('rejectCategory').value) {
         notes.push('El archivo trae estándar y dos categorías ("' + cats.join('" y "') + '"). ' +
-          'Elige arriba cuál significa pieza NO CONFORME: de esa elección dependen la efectividad, ' +
-          'el error de fuga y la falsa alarma, y el orden de las filas del archivo no lo dice.');
+          'Falta elegir la categoría de rechazo (pieza no conforme); de ella dependen la efectividad, ' +
+          'el error de fuga y la falsa alarma.');
       }
     }
 
@@ -2922,8 +2929,8 @@
     loadPayload({ data: rows });
     guideToCalculate();
     if (nested) {
-      showMessages($('configMsg'), [], ['Ejemplo AIAG renumerado como 30 lotes: sirve para ver el ' +
-        'método, no es una prueba destructiva real.']);
+      showMessages($('configMsg'), [], ['Ejemplo AIAG renumerado como 30 lotes para mostrar el método; ' +
+        'no es una prueba destructiva real.']);
     }
   }
 
@@ -2952,8 +2959,8 @@
     });
     $('lsl').value = '9.94'; $('usl').value = '10.06';
     loadPayload({ method: 'capacidad', data: rows });
-    showMessages($('configMsg'), [], ['Ejemplo cargado. NO es un dataset publicado: son 25 subgrupos ' +
-      'de 5 mediciones generados para ver el método funcionando, con especificación 10.00 ± 0.06.']);
+    showMessages($('configMsg'), [], ['Ejemplo cargado: 25 subgrupos de 5 mediciones generados para mostrar ' +
+      'el método, con especificación 10.00 ± 0.06. No es un conjunto de datos publicado.']);
     guideToCalculate();
   }
 
@@ -2976,11 +2983,10 @@
       }
     });
     loadPayload({ data: rows });
-    showMessages($('configMsg'), [], ['Ejemplo cargado. NO es un dataset publicado: es un caso ' +
-      'construido a mano (30 piezas, 3 evaluadores, 3 réplicas) para ver el método funcionando. ' +
-      'Cada evaluador falla distinto a propósito: Ana rechaza de más una pieza buena, Beto deja ' +
-      'pasar dos malas sin contradecirse nunca, y Cruz se contradice en tres. Observa cómo las ' +
-      'cifras separan los tres problemas.']);
+    showMessages($('configMsg'), [], ['Ejemplo cargado: caso construido a mano (30 piezas, 3 evaluadores, ' +
+      '3 réplicas) para mostrar el método. No es un conjunto de datos publicado. Cada evaluador ' +
+      'falla de un modo distinto: Ana rechaza una pieza buena, Beto deja pasar dos malas sin ' +
+      'contradecirse y Cruz se contradice en tres.']);
     guideToCalculate();
   }
 
@@ -3084,7 +3090,7 @@
         $('printHeader').innerHTML =
           '<h1 class="rep-title">' + esc(studyName() || 'Estudio') + '</h1>' +
           '<p class="rep-sub">No se pudo armar el encabezado de este reporte: ' +
-          esc(e.message) + '. Revisa el resultado en pantalla antes de usarlo.</p>';
+          esc(e.message) + '.</p>';
       } catch (e2) { /* ni eso: mejor un reporte sin encabezado que una app rota */ }
     }
   }

@@ -1046,6 +1046,15 @@
         ? MSAInterval.crossings(result.interval.studyVar, null, result.interval.conf) : null;
     }
 
+    /* Fase 1: revision de residuos. Diagnostico, no dictamen: solo se suman
+       a los avisos los que piden revisar la captura (mediciones atipicas);
+       lo demas va a las notas. */
+    if (result.model !== 'attribute' && result.residuals) {
+      result.residualDiagnosis = MSANormality.diagnoseResiduals(result.residuals,
+        { part: isNested() ? 'lote' : 'pieza' });
+      result.warnings = result.warnings.concat(result.residualDiagnosis.warnings);
+    }
+
     state.result = result;
     /* El sello se toma DESPUES de calcular y de las mismas fuentes que
        alimentaron el calculo: a partir de aqui, cualquier edicion lo rompe. */
@@ -1554,6 +1563,9 @@
       } else {
         notes.push('Tolerancia usada: ' + num(r.tolerance, 6) + ' (' + ti.label + ').');
       }
+    }
+    if (r.residualDiagnosis) {
+      r.residualDiagnosis.notes.forEach(function (n) { notes.push('Residuos. ' + n); });
     }
     $('resultNotes').innerHTML = notes.map(function (n) { return '<p class="note">Nota. ' + esc(n) + '</p>'; }).join('');
 

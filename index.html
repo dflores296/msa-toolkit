@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261112a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -350,6 +350,12 @@
               <div class="card chart-box" data-methods="cruzado"><h3>Interacción operador × pieza</h3>
                 <div class="holder"><canvas id="chartInteraction"></canvas></div>
                 <p class="cap">Líneas cruzadas o no paralelas sugieren interacción real.</p></div>
+              <div class="card chart-box" data-methods="cruzado anidado"><h3>Residuos: gráfica normal</h3>
+                <div class="holder"><canvas id="chartResidualQQ"></canvas></div>
+                <p class="cap">Puntos sobre la recta: residuos con forma normal. Curvas en los extremos indican colas largas o datos atípicos.</p></div>
+              <div class="card chart-box" data-methods="cruzado anidado"><h3>Residuos contra ajustados</h3>
+                <div class="holder"><canvas id="chartResidualFit"></canvas></div>
+                <p class="cap">Una nube pareja alrededor de cero es lo esperado. Si se abre en embudo, el error cambia con el tamaño de la medición.</p></div>
 
               <div class="card chart-box" data-methods="atributos"><h3>Dentro del evaluador</h3>
                 <div class="holder"><canvas id="chartWithin"></canvas></div>
@@ -478,18 +484,19 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261112a"></script>
-<script src="assets/js/design.js?v=20261112a"></script>
-<script src="assets/js/stats.js?v=20261112a"></script>
-<script src="assets/js/anova.js?v=20261112a"></script>
-<script src="assets/js/anova-nested.js?v=20261112a"></script>
-<script src="assets/js/attribute.js?v=20261112a"></script>
-<script src="assets/js/report.js?v=20261112a"></script>
-<script src="assets/js/mls.js?v=20261112a"></script>
-<script src="assets/js/interval.js?v=20261112a"></script>
-<script src="assets/js/paste.js?v=20261112a"></script>
-<script src="assets/js/charts.js?v=20261112a"></script>
-<script src="assets/js/guide.js?v=20261112a"></script>
-<script src="assets/js/app.js?v=20261112a"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206a"></script>
+<script src="assets/js/design.js?v=20261206a"></script>
+<script src="assets/js/stats.js?v=20261206a"></script>
+<script src="assets/js/anova.js?v=20261206a"></script>
+<script src="assets/js/anova-nested.js?v=20261206a"></script>
+<script src="assets/js/attribute.js?v=20261206a"></script>
+<script src="assets/js/report.js?v=20261206a"></script>
+<script src="assets/js/mls.js?v=20261206a"></script>
+<script src="assets/js/interval.js?v=20261206a"></script>
+<script src="assets/js/normalidad.js?v=20261206a"></script>
+<script src="assets/js/paste.js?v=20261206a"></script>
+<script src="assets/js/charts.js?v=20261206a"></script>
+<script src="assets/js/guide.js?v=20261206a"></script>
+<script src="assets/js/app.js?v=20261206a"></script>
 </body>
 </html>

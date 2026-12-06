@@ -67,7 +67,8 @@
        reventar. Va en `needs` -y por tanto obliga a que mls.js se pida antes-
        pero no en `atLoad`, que es justo la distincion que este contrato hace. */
     { file: 'interval.js',    provides: 'MSAInterval',  needs: ['MSAMls'],                  atLoad: [] },
-    { file: 'paste.js',       provides: 'MSAPaste',     needs: [],                          atLoad: [] }
+    { file: 'paste.js',       provides: 'MSAPaste',     needs: [],                          atLoad: [] },
+    { file: 'normalidad.js',  provides: 'MSANormality', needs: ['MSAStats'],                atLoad: [] }
   ];
   var PROVIDER = {};
   MODULES.forEach(function (m) { PROVIDER[m.provides] = m.file; });

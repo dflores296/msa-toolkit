@@ -433,6 +433,18 @@
         ? { studyVar: null, tolerance: null, contribution: null, ndc: null, emp: null }
         : global.MSAAnova.assess(pctSV, pctPT, pctContrib, ndc, icc),
       charts: buildChartData(operators, partsByOp, cell, cellMean, cellRange, r),
+      /* Residuos contra el promedio del lote (la celda operador + lote): es el
+         unico modelo del anidado. Fase 1: diagnostico, no dictamen. */
+      residuals: {
+        items: rows.map(function (row, i) {
+          var op = String(row.operator).trim(), pt = String(row.part).trim(), y = Number(row.value);
+          var fitted = cellMean[op + SEP + pt];
+          return { operator: op, part: pt, row: i, value: y, fitted: fitted, residual: y - fitted };
+        }),
+        df: df_rep,
+        model: 'celda',
+        replicates: r
+      },
       warnings: val.warnings.slice(),
       assumptions: ASSUMPTIONS.slice(),
       negativeComponents: negatives

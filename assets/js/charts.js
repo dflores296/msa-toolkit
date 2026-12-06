@@ -596,6 +596,10 @@
       })
     });
 
+    /* 7 y 8. Residuos (fase 1). Van antes de la interaccion porque esa sale
+          antes de tiempo en el anidado. */
+    renderResiduals(result);
+
     /* 6. Interaccion operador × pieza. Solo cruzado: el diseno anidado no la
           puede estimar porque ninguna pieza la miden dos operadores. */
     if (!ch.interaction) return;
@@ -615,6 +619,73 @@
         scales: {
           x: { title: axisTitle('Pieza'), ticks: { maxRotation: 0, autoSkip: false } },
           y: { ticks: { callback: tickFormatter(allInter) } }
+        }
+      })
+    });
+  }
+
+  /* --- Residuos: grafica normal (Q-Q) y residuos contra ajustados ---------
+     Un color por operador, como el resto de las graficas del estudio. No hay
+     semaforo: la recta de la Q-Q es la de una normal con la desviacion
+     estandar de los residuos, y la de la otra grafica es el cero. */
+  function renderResiduals(result) {
+    var d = result.residualDiagnosis;
+    if (!d || !d.n || !(d.standardError > 0)) { skip('chartResidualQQ'); skip('chartResidualFit'); return; }
+    var ops = [];
+    d.vsFitted.forEach(function (q) { if (ops.indexOf(q.operator) < 0) ops.push(q.operator); });
+    var color = function (op) { return PALETTE[ops.indexOf(op) % PALETTE.length]; };
+    var partWord = result.model === 'nested' ? 'Lote' : 'Pieza';
+    var tip = function (pts, xName) {
+      return { callbacks: { label: function (item) {
+        var p = pts[item.datasetIndex] && pts[item.datasetIndex][item.dataIndex];
+        if (!p) return '';
+        return [p.operator + ' · ' + partWord + ' ' + p.part,
+                xName + ': ' + fmt(item.parsed.x), 'Residuo: ' + fmt(item.parsed.y)];
+      } } };
+    };
+
+    var qqByOp = ops.map(function (op) { return d.qq.filter(function (q) { return q.operator === op; }); });
+    var zs = d.qq.map(function (q) { return q.theoretical; });
+    var zMin = Math.min.apply(null, zs), zMax = Math.max.apply(null, zs);
+    var qqSets = qqByOp.map(function (pts, i) {
+      return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.theoretical, y: q.residual }; }),
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 3, pointHoverRadius: 5 };
+    });
+    qqSets.push({ type: 'line', label: 'Normal de referencia',
+      data: [{ x: zMin, y: d.line.intercept + d.line.slope * zMin }, { x: zMax, y: d.line.intercept + d.line.slope * zMax }],
+      borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
+    make('chartResidualQQ', {
+      type: 'scatter',
+      data: { datasets: qqSets },
+      options: baseOptions({
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: { tooltip: tip(qqByOp, 'Cuantil normal') },
+        scales: {
+          x: { type: 'linear', title: axisTitle('Cuantil normal teórico'), grid: { display: false } },
+          y: { title: axisTitle('Residuo'), ticks: { callback: tickFormatter(d.qq.map(function (q) { return q.residual; })) } }
+        }
+      })
+    });
+
+    var fitByOp = ops.map(function (op) { return d.vsFitted.filter(function (q) { return q.operator === op; }); });
+    var fits = d.vsFitted.map(function (q) { return q.fitted; });
+    var fMin = Math.min.apply(null, fits), fMax = Math.max.apply(null, fits);
+    var fitSets = fitByOp.map(function (pts, i) {
+      return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.fitted, y: q.residual }; }),
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 3, pointHoverRadius: 5 };
+    });
+    fitSets.push({ type: 'line', label: 'Cero', data: [{ x: fMin, y: 0 }, { x: fMax, y: 0 }],
+      borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
+    make('chartResidualFit', {
+      type: 'scatter',
+      data: { datasets: fitSets },
+      options: baseOptions({
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: { tooltip: tip(fitByOp, 'Ajustado') },
+        scales: {
+          x: { type: 'linear', title: axisTitle('Valor ajustado'), grid: { display: false },
+               ticks: { callback: tickFormatter(fits) } },
+          y: { title: axisTitle('Residuo'), ticks: { callback: tickFormatter(d.vsFitted.map(function (q) { return q.residual; })) } }
         }
       })
     });

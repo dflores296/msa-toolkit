@@ -233,6 +233,25 @@
                         : mode === 'exclude' ? false
                         : !(P_int > alpha);
 
+    /* --- Residuos del modelo ajustado (fase 1: diagnostico, no dictamen) ---
+       Con interaccion, el valor ajustado de una medicion es el promedio de su
+       celda operador x pieza. Sin interaccion (agrupada), el modelo es aditivo
+       y el ajustado es media del operador + media de la pieza - media global.
+       Los residuos de cada celda suman cero (o, en el aditivo, los de cada
+       renglon y columna), asi que NO son independientes: con 2 replicas salen
+       en pares -d, +d. Por eso no se publica un veredicto de normalidad. */
+    var residualItems = rows.map(function (row, i) {
+      var op = String(row.operator).trim(), pt = String(row.part).trim(), y = Number(row.value);
+      var fitted = withInteraction ? cellMean[op + '\u0000' + pt] : opMean[op] + partMean[pt] - grand;
+      return { operator: op, part: pt, row: i, value: y, fitted: fitted, residual: y - fitted };
+    });
+    var residualInfo = {
+      items: residualItems,
+      df: withInteraction ? df_rep : df_int + df_rep,
+      model: withInteraction ? 'celda' : 'aditivo',
+      replicates: r
+    };
+
     // --- Componentes de varianza a partir de los cuadrados medios esperados ---
     var V_part, V_op, V_int, V_rep, table, negatives = [], raw;
     if (withInteraction) {
@@ -366,6 +385,7 @@
         ? { studyVar: null, tolerance: null, contribution: null, ndc: null, emp: null }
         : assess(pctSV, pctPT, pctContrib, ndc, icc),
       charts: buildChartData(operators, parts, cell, cellMean, cellRange, partMean, r),
+      residuals: residualInfo,
       warnings: val.warnings.slice(),
       negativeComponents: negatives
     };

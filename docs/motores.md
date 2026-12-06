@@ -10,6 +10,7 @@ herramienta tal cual.
 | Anidado | `assets/js/anova-nested.js` | Gage R&R para pruebas destructivas |
 | Atributos | `assets/js/attribute.js` | Concordancia y kappa para inspección pasa / no pasa |
 | Diseño | `assets/js/design.js` | Identidad de la pieza y enrutado de método |
+| Normalidad | `assets/js/normalidad.js` | Residuos del R&R (gráfica Q-Q, contra ajustados, atípicos) y Anderson-Darling para datos de proceso |
 
 ## Motor cruzado
 
@@ -47,8 +48,8 @@ La identidad de una pieza es aquí el par **operador + pieza**: numerar 1..n las
 piezas de cada operador es válido, y la «1» de uno y la «1» de otro se analizan
 como dos objetos físicos distintos.
 
-Por lo mismo, el anidado publica **cinco gráficas** donde el cruzado publica
-ocho: allí no hay gráfica de interacción ni agrupaciones por pieza compartida,
+Por lo mismo, el anidado publica **siete gráficas** donde el cruzado publica
+diez: allí no hay gráfica de interacción ni agrupaciones por pieza compartida,
 porque ninguna pieza la miden dos operadores.
 
 ### Contra qué se valida
@@ -118,3 +119,30 @@ cubre los seis escenarios de la auditoría —numeración local y global, cruzad
 compartido, importación que conserva el método, reordenar filas y renombrar
 piezas— y `tests/prueba-diseno.js` comprueba en un navegador de verdad que la
 aplicación cablea ese modelo.
+
+## Revisión de residuos (fase 1)
+
+Los dos motores de variables publican `result.residuals`: una entrada por
+medición con su valor ajustado y su residuo, los grados de libertad del error
+y el modelo usado.
+
+- **Con interacción** (o en el anidado), el ajustado es el promedio de la celda
+  operador × pieza (o del lote).
+- **Con la interacción agrupada**, el modelo es aditivo: media del operador +
+  media de la pieza − media global.
+
+`assets/js/normalidad.js` arma con eso la gráfica Q-Q, la de residuos contra
+ajustados y los avisos de mediciones atípicas (más de 3 desviaciones del
+ajustado). **No publica veredicto de normalidad**: los residuos de una celda
+suman cero, así que no son independientes, y con 2 réplicas salen en pares
+−d, +d. Un valor p sobre ellos no significaría lo que promete.
+
+### Contra qué se valida
+
+- La suma de cuadrados de los residuos del AIAG es el término de error del
+  modelo agrupado: 0.3590 + 2.7589 = 3.1179 con 78 gl.
+- El cuantil normal, el estadístico A² de Anderson-Darling, el sesgo y la
+  curtosis coinciden con SciPy 1.18 a 1e-7 o mejor; el valor p de
+  Anderson-Darling, con las fórmulas de D'Agostino y Stephens evaluadas aparte.
+- Propiedades: ajustado + residuo = medición; con 2 réplicas, pares −d, +d;
+  Anderson-Darling no cambia con un cambio de unidades.

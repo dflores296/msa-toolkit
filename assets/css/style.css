@@ -312,6 +312,13 @@ html[data-cap-format="grid"] .cap-col { display: none; }
 #dataTable.cap-column-table td.col-idx { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; width: 3.5em; }
 #dataTable.cap-column-table tr.group-start td { border-top: 1px solid var(--border-strong); }
 
+/* Capacidad: Cpk y Ppk lado a lado, cada uno en su recuadro (rediseño). */
+.cap-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cap-leads .lead { border: 1px solid var(--border); border-radius: var(--r-field); padding: 14px 16px; }
+.cap-leads .lead + .lead { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--border); }
+.cap-leads .lead-v { margin-top: 8px; }
+@media (max-width: 640px) { .cap-leads { grid-template-columns: minmax(0, 1fr); } }
+
 /* Dictamen y condiciones: lo que encontro el estudio, en lineas cortas. */
 .verdict-line { margin: 14px 0 0; padding: 11px 14px; border-radius: var(--r-field); background: var(--surface-2);
   font-size: 14px; line-height: 1.55; color: var(--ink); }
@@ -1184,15 +1191,31 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   .tabs-card, .results-panel .card.tabs-card { padding: 0; break-inside: auto; }
 
   /* Encabezado del reporte */
+  /* Encabezado del rediseño: rótulo + título y fecha, filete grueso, y las
+     condiciones del estudio en una franja de celdas con borde. */
   #printHeader { margin-bottom: 14px; }
-  #printHeader .rep-title { font-size: 20pt; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
-  #printHeader .rep-sub { font-size: 10.5pt; color: #444; margin: 2px 0 10px; }
+  #printHeader .rep-top { display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2px solid #1c1917; padding-bottom: 9px; margin-bottom: 12px; }
+  #printHeader .rep-kicker { margin: 0 0 3px; font: 500 8pt var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #57534e; }
+  #printHeader .rep-title { font-size: 19pt; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  #printHeader .rep-date { margin: 0; font-size: 9pt; color: #57534e; text-align: right; }
   #printHeader .rep-meta {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 14px;
-    font-size: 9pt; border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 8px 0;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    border: 1px solid #d6d3d1; border-radius: 6px; font-size: 9.5pt;
   }
-  #printHeader .rep-meta div span { color: #555; display: block; font: 8pt var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+  #printHeader .rep-meta > div { padding: 7px 10px; border-right: 1px solid #e7e5e4; }
+  #printHeader .rep-meta > div:last-child { border-right: none; }
+  #printHeader .rep-meta div span { color: #57534e; display: block; font: 7.5pt var(--mono); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
   #printHeader .rep-meta div strong { font-weight: 600; }
+
+  /* Capacidad en papel, como el rediseño: sin rótulo de tarjeta ni la tira de
+     indicadores complementarios (Cp y Pp ya van en la Tabla 1), la insignia
+     solo con la categoría y las tablas sin título de sección encima. */
+  #capSummary .card-head, #capSummary .support-card, #capSummary .lead-t-pre { display: none !important; }
+  #capSummary .cap-leads .lead { border: 1px solid #d6d3d1; border-radius: 6px; padding: 10px 12px; }
+  #capSummary .lead-v { font-size: 26pt; }
+  .tab-panel[data-panel="indices"]::before { display: none; }
+  .tab-panel[data-panel="indices"] caption { font-weight: 600; color: #1c1917; }
 
   /* El resumen de atributos se corta por SECCION, no a media fila: cada
      bloque -global, riesgos, complementario, por evaluador- entra entero en

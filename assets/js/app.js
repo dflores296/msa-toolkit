@@ -1528,7 +1528,7 @@
     var h = '<div class="lead">' +
       '<div class="lead-head"><span class="lead-k"' +
         (o.help ? ' title="' + esc(o.k + ': ' + o.help) + '"' : '') + '>' + esc(o.k) + '</span>' +
-      (o.tag ? '<span class="lead-t t ' + o.tag.level + '">Resultado puntual: ' +
+      (o.tag ? '<span class="lead-t t ' + o.tag.level + '"><span class="lead-t-pre">Resultado puntual: </span>' +
                esc(o.tag.short) + '</span>' : '') +
       '</div>' +
       '<div class="lead-v">' + esc(o.value) + '</div>' +
@@ -1730,16 +1730,20 @@
       '</div>');
     if (hasSpec) {
       var ci = r.cpkInterval, pi = r.ppkInterval;
+      h.push('<div class="cap-leads">');
       h.push(leadBlock({
-        k: 'Cpk' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.within.k), help: CAP_HELP.cpk,
+        k: 'Cpk · corto plazo' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.within.k), help: CAP_HELP.cpk,
         tag: capTag(r.assessment.cpk, reason), scale: '',
-        foot: ci ? 'Intervalo al ' + Math.round(100 * ci.conf) + ' %: ' + k2(ci.lo) + ' a ' + k2(ci.hi) : ''
+        foot: (ci ? 'Intervalo al ' + Math.round(100 * ci.conf) + ' %: ' + k2(ci.lo) + ' a ' + k2(ci.hi) + ' · ' : '') +
+              'σ dentro = ' + num(r.sigmaWithin, 4)
       }));
       h.push(leadBlock({
-        k: 'Ppk' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.overall.k), help: CAP_HELP.ppk,
+        k: 'Ppk · largo plazo' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.overall.k), help: CAP_HELP.ppk,
         tag: capTag(r.assessment.ppk, reason), scale: '',
-        foot: pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) : ''
+        foot: (pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) + ' · ' : '') +
+              'σ total = ' + num(r.sigmaOverall, 4)
       }));
+      h.push('</div>');
       h.push(verdictHtml(r));
     }
     h.push(capConditionsHtml(r));
@@ -3104,9 +3108,13 @@
     /* El subtitulo sale del método activo, no del atributo data-method del
        documento: si ese atributo faltara, methodById cae al primer método y el
        reporte de un estudio de atributos se encabezaria "Crossed ANOVA". */
+    /* Como el rediseño aprobado: rótulo y título a la izquierda, fecha a la
+       derecha, y las condiciones del estudio en una franja de celdas. */
+    var date = rows.length && rows[0][0] === 'Fecha' ? rows.shift()[1] : '';
     $('printHeader').innerHTML =
-      '<h1 class="rep-title">' + esc(studyName() || (isCapability() ? 'Estudio de capacidad del proceso' : 'Estudio MSA')) + '</h1>' +
-      '<p class="rep-sub">' + esc(m.badge) + ' &middot; MSA Toolkit</p>' +
+      '<div class="rep-top"><div><p class="rep-kicker">' + esc(m.badge) + ' &middot; MSA Toolkit</p>' +
+      '<h1 class="rep-title">' + esc(studyName() || (isCapability() ? 'Estudio de capacidad del proceso' : 'Estudio MSA')) + '</h1></div>' +
+      '<p class="rep-date">' + esc(date) + '</p></div>' +
       '<div class="rep-meta">' + rows.map(function (row) {
         return '<div><span>' + esc(row[0]) + '</span><strong>' + esc(row[1]) + '</strong></div>';
       }).join('') + '</div>';

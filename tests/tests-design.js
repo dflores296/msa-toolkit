@@ -7,7 +7,7 @@
  * convencion mas natural de una prueba destructiva -- hacia que la aplicacion
  * se cambiara sola al metodo cruzado, afirmando "todos los operadores midieron
  * las mismas piezas". Es falso, y el ANOVA que salia de ahi traia un termino
- * operador x pieza que no existe fisicamente: la pieza 1 de Ana y la pieza 1
+ * operador × pieza que no existe fisicamente: la pieza 1 de Ana y la pieza 1
  * de Beto nunca fueron la misma pieza porque medirlas las destruyo.
  *
  * Las seis situaciones que cubre esta suite son las que pide la auditoria:
@@ -81,9 +81,9 @@
    * ---------------------------------------------------------------------- */
   test('F-02 a: el anidado acepta piezas 1..n renumeradas por cada operador', function () {
     var v = MSANested.validate(build(localNames));
-    assert(v.ok, 'la validacion debe pasar: ' + v.errors.join(' | '));
+    assert(v.ok, 'la validación debe pasar: ' + v.errors.join(' | '));
     assert(v.meta.partsPerOperator === PER_OP, '5 piezas por operador, se obtuvo ' + v.meta.partsPerOperator);
-    assert(v.meta.replicates === REPS, '3 replicas, se obtuvo ' + v.meta.replicates);
+    assert(v.meta.replicates === REPS, '3 réplicas, se obtuvo ' + v.meta.replicates);
     /* El nombre local se conserva; la identidad interna se califica. */
     assert(v.meta.parts.join(',') === '1,2,3,4,5,1,2,3,4,5,1,2,3,4,5',
       'los nombres capturados se conservan tal cual: ' + v.meta.parts.join(','));
@@ -95,24 +95,24 @@
       '15 identidades distintas, se obtuvieron ' + Object.keys(ids).length);
   });
 
-  test('F-02 a: el mensaje ya no empuja al metodo cruzado, avisa y ofrece la salida', function () {
+  test('F-02 a: el mensaje ya no empuja al método cruzado, avisa y ofrece la salida', function () {
     var v = MSANested.validate(build(localNames));
     var w = v.warnings.join(' | ');
     assert(v.errors.length === 0, 'sin errores: ' + v.errors.join(' | '));
     assert(w.indexOf(MSADesign.REPEATED_LABEL_NOTICE) >= 0,
-      'debe decir que son objetos fisicos distintos: ' + w);
+      'debe decir que son objetos físicos distintos: ' + w);
     assert(w.indexOf(MSADesign.CROSSED_HINT) >= 0,
       'debe ofrecer el cruzado como alternativa condicional: ' + w);
     /* Punto 6 de la auditoria: no se afirma que las piezas sean las mismas. */
     assert(w.indexOf('midieron las mismas piezas') < 0,
       'no se afirma que las piezas sean las mismas: ' + w);
-    assert(w.indexOf('usa el metodo Cruzado') < 0,
-      'no se ordena cambiar de metodo: ' + w);
+    assert(w.indexOf('usa el método Cruzado') < 0,
+      'no se ordena cambiar de método: ' + w);
   });
 
   test('F-02 a: identificadores unicos no levantan el aviso', function () {
     var v = MSANested.validate(build(globalNames));
-    assert(v.ok, 'la validacion debe pasar: ' + v.errors.join(' | '));
+    assert(v.ok, 'la validación debe pasar: ' + v.errors.join(' | '));
     assert(v.meta.repeatedLabels.length === 0, 'sin nombres repetidos');
     var w = v.warnings.join(' | ');
     assert(w.indexOf(MSADesign.REPEATED_LABEL_NOTICE) < 0, 'sin aviso de nombres repetidos: ' + w);
@@ -127,7 +127,7 @@
     var glob = MSANested.compute(build(globalNames), {});
     sameComponents(comps(glob), comps(local), 'etiquetado local contra global');
     near(local.metrics.pctStudyVar, glob.metrics.pctStudyVar, 1e-12, '% Study Variation');
-    near(local.metrics.pctContribution, glob.metrics.pctContribution, 1e-12, '% Contribucion');
+    near(local.metrics.pctContribution, glob.metrics.pctContribution, 1e-12, '% Contribución');
     assert(local.ndc === glob.ndc, 'mismo NDC (' + local.ndc + ' contra ' + glob.ndc + ')');
     local.anova.forEach(function (row, i) {
       assert(row.source === glob.anova[i].source, 'misma tabla ANOVA fila ' + i);
@@ -143,11 +143,11 @@
     [localNames, globalNames].forEach(function (nameOf, i) {
       var res = MSANested.compute(build(nameOf), {});
       var src = sourcesOf(res).join(' | ');
-      assert(src.indexOf('Pieza (Operador)') >= 0, 'convencion ' + i + ': falta Pieza (Operador) -> ' + src);
+      assert(src.indexOf('Pieza (Operador)') >= 0, 'convención ' + i + ': falta Pieza (Operador) -> ' + src);
       assert(src.indexOf('Operador * Parte') < 0 && src.indexOf('Operador x Pieza') < 0 &&
-             src.indexOf('Interaccion') < 0,
-        'convencion ' + i + ': la tabla trae un termino de interaccion -> ' + src);
-      assert(res.variance.interaction === 0, 'la varianza de interaccion es cero por construccion');
+             src.indexOf('Interacción') < 0,
+        'convención ' + i + ': la tabla trae un termino de interacción -> ' + src);
+      assert(res.variance.interaction === 0, 'la varianza de interacción es cero por construccion');
       assert(res.model === 'nested' && res.method === 'anidado', 'el resultado se declara anidado');
       /* Los grados de libertad son los del modelo anidado, no los del cruzado:
          o(n-1) = 3*4 = 12 para Pieza(Operador), sin 4 y 8 separados. */
@@ -185,20 +185,20 @@
     var res = MSAAnova.compute(rows, { interaction: 'include' });
     var src = sourcesOf(res).join(' | ');
     assert(src.indexOf('Operador * Parte') >= 0,
-      'el cruzado si tiene interaccion estimable: ' + src);
+      'el cruzado si tiene interacción estimable: ' + src);
     assert(res.design.parts.length === PER_OP, 'cinco piezas compartidas, no quince');
   });
 
   /* ---------------------------------------------------------------------- *
    * 3) Nunca convertir un anidado en cruzado por coincidencia de nombres
    * ---------------------------------------------------------------------- */
-  test('F-02: estando en anidado, nombres repetidos NO cambian el metodo', function () {
+  test('F-02: estando en anidado, nombres repetidos NO cambian el método', function () {
     var observed = MSADesign.observe([['1', '2', '3', '4', '5'], ['1', '2', '3', '4', '5'],
                                       ['1', '2', '3', '4', '5']]);
     var routed = MSADesign.route({ activeMethod: 'anidado', explicitMethod: null,
                                    observed: observed, categorical: false });
     assert(routed.method === 'anidado', 'sigue en anidado, se obtuvo ' + routed.method);
-    assert(routed.changed === false, 'no se cambio de metodo');
+    assert(routed.changed === false, 'no se cambio de método');
     assert(routed.proposal === null && routed.question === null,
       'ni siquiera se propone el cambio: ' + routed.proposal);
     var n = routed.notes.join(' | ');
@@ -219,7 +219,7 @@
   /* ---------------------------------------------------------------------- *
    * d) Importacion que conserva explicitamente el metodo seleccionado
    * ---------------------------------------------------------------------- */
-  test('F-02 d: el metodo declarado por el archivo manda sobre los nombres', function () {
+  test('F-02 d: el método declarado por el archivo manda sobre los nombres', function () {
     assert(MSADesign.methodOfPayload({ method: 'anidado' }) === 'anidado', 'campo method');
     assert(MSADesign.methodOfPayload({ config: { method: 'anidado' } }) === 'anidado', 'config.method');
     assert(MSADesign.methodOfPayload({ format: 'msa-toolkit/gage-rr-anova-nested' }) === 'anidado',
@@ -228,7 +228,7 @@
       'format crossed');
     assert(MSADesign.methodOfPayload({ format: 'msa-toolkit/atributos' }) === 'atributos', 'format atributos');
     assert(MSADesign.methodOfPayload({ format: 'algo-que-no-dice' }) === null, 'formato mudo -> null');
-    assert(MSADesign.methodOfPayload({ method: 'inventado' }) === null, 'metodo desconocido -> null');
+    assert(MSADesign.methodOfPayload({ method: 'inventado' }) === null, 'método desconocido -> null');
 
     /* Un archivo anidado cuyas piezas se llaman 1..5 en los tres operadores,
        importado estando en cruzado: antes se cargaba como cruzado. */
@@ -242,7 +242,7 @@
       'y se avisa como se leeran los nombres repetidos');
   });
 
-  test('F-02 d: sin declaracion, importar no saca del metodo activo', function () {
+  test('F-02 d: sin declaracion, importar no saca del método activo', function () {
     /* Es el caso del CSV, que no lleva metodo. La unica garantia posible es
        que el metodo elegido por la persona sobreviva a la importacion. */
     var repetidos = MSADesign.observe([['1', '2', '3'], ['1', '2', '3'], ['1', '2', '3']]);
@@ -251,22 +251,22 @@
       var routed = MSADesign.route({ activeMethod: 'anidado', explicitMethod: null,
                                      observed: observed, categorical: false });
       assert(routed.method === 'anidado' && !routed.changed,
-        'caso ' + i + ': el anidado sobrevive a la importacion, se obtuvo ' + routed.method);
+        'caso ' + i + ': el anidado sobrevive a la importación, se obtuvo ' + routed.method);
     });
   });
 
-  test('F-02 d: el tipo de dato sigue mandando, y no lo pisa el diseno', function () {
+  test('F-02 d: el tipo de dato sigue mandando, y no lo pisa el diseño', function () {
     var observed = MSADesign.observe([['1', '2'], ['1', '2']]);
     var routed = MSADesign.route({ activeMethod: 'anidado', explicitMethod: null,
                                    observed: observed, categorical: true });
     assert(routed.method === 'atributos' && routed.changed,
-      'un archivo de categorias va a atributos, se obtuvo ' + routed.method);
+      'un archivo de categorías va a atributos, se obtuvo ' + routed.method);
   });
 
   /* ---------------------------------------------------------------------- *
    * e) Reordenar filas no cambia el diseno ni los resultados
    * ---------------------------------------------------------------------- */
-  test('F-02 e: reordenar las filas no cambia el diseno observado', function () {
+  test('F-02 e: reordenar las filas no cambia el diseño observado', function () {
     var rows = build(localNames);
     /* Barajado deterministico: se recorre con paso primo. */
     var shuffled = [], step = 23;
@@ -274,7 +274,7 @@
 
     var a = MSADesign.observeRows(rows), b = MSADesign.observeRows(shuffled);
     assert(a.operators.sort().join(',') === b.operators.slice().sort().join(','), 'mismos operadores');
-    assert(a.allDistinct === b.allDistinct && a.allShared === b.allShared, 'misma lectura del diseno');
+    assert(a.allDistinct === b.allDistinct && a.allShared === b.allShared, 'misma lectura del diseño');
     assert(a.repeatedLabels.slice().sort().join(',') === b.repeatedLabels.slice().sort().join(','),
       'mismos nombres repetidos');
     /* Y el enrutado, que es lo que decide el metodo, tampoco se mueve. */
@@ -303,8 +303,8 @@
     var base = MSANested.compute(build(localNames), {});
     [globalNames, otherLocalNames].forEach(function (nameOf, i) {
       var res = MSANested.compute(build(nameOf), {});
-      sameComponents(comps(base), comps(res), 'convencion de nombres ' + i);
-      assert(res.ndc === base.ndc, 'mismo NDC con la convencion ' + i);
+      sameComponents(comps(base), comps(res), 'convención de nombres ' + i);
+      assert(res.ndc === base.ndc, 'mismo NDC con la convención ' + i);
       assert(res.design.partsPerOperator === base.design.partsPerOperator, 'mismas piezas por operador');
     });
   });
@@ -315,7 +315,7 @@
     assert(res.design.partIds[0] === 'Ana|Probeta-A',
       'la identidad interna lleva el operador: ' + res.design.partIds[0]);
     assert(res.charts.labels[0] === 'Ana - Probeta-A',
-      'las graficas rotulan con el nombre capturado: ' + res.charts.labels[0]);
+      'las gráficas rotulan con el nombre capturado: ' + res.charts.labels[0]);
     assert(res.design.repeatedPartLabels.length === PER_OP,
       'y se registra que los nombres se repiten entre operadores');
   });
@@ -338,7 +338,7 @@
     });
     var val = MSANested.validate(rows);
     assert(val.ok, 'estudio 2x2x4 valido: ' + val.errors.join(' | '));
-    assert(val.meta.replicates === 4, '4 replicas por celda, se obtuvo ' + val.meta.replicates);
+    assert(val.meta.replicates === 4, '4 réplicas por celda, se obtuvo ' + val.meta.replicates);
     assert(val.meta.partIds.join(',') === 'Ana|1,Ana|2,Beto|1,Beto|2',
       'cuatro identidades: ' + val.meta.partIds.join(','));
   });
@@ -379,7 +379,7 @@
     });
   }
 
-  test('F-06: looksCoded reconoce la codificacion y no confunde una medicion', function () {
+  test('F-06: looksCoded reconoce la codificación y no confunde una medición', function () {
     var si = [[0, 1, 1, 0, 1, 0, 0, 1], [1, 2, 2, 1, 1, 2], [-1, 1, 1, -1, 1],
               [1, 2, 3, 1, 2, 3, 1]];
     si.forEach(function (v, i) {
@@ -403,7 +403,7 @@
     });
   });
 
-  test('F-06: en atributos, un archivo 0/1 ya no saca del metodo', function () {
+  test('F-06: en atributos, un archivo 0/1 ya no saca del método', function () {
     var rows = rowsOf([0, 1, 1, 0, 1, 0]);
     var routed = MSADesign.route({
       activeMethod: 'atributos', explicitMethod: null,
@@ -414,11 +414,11 @@
            'se conserva atributos, se obtuvo ' + routed.method);
     var n = routed.notes.join(' | ');
     assert(n.indexOf('pasa / no pasa codificado') >= 0, 'dice que forma tienen los datos: ' + n);
-    assert(n.indexOf('Se conserva el metodo de atributos') >= 0, 'y que no se movio: ' + n);
+    assert(n.indexOf('Se conserva el método de atributos') >= 0, 'y que no se movio: ' + n);
     assert(n.indexOf('mediciones reales') >= 0, 'y ofrece la salida si eran mediciones: ' + n);
   });
 
-  test('F-06: un archivo numerico de verdad SI sale de atributos, como antes', function () {
+  test('F-06: un archivo numérico de verdad SI sale de atributos, como antes', function () {
     var rows = rowsOf([0.29, 0.41, 0.64, 0.08, 0.25, 1.34]);
     var routed = MSADesign.route({
       activeMethod: 'atributos', explicitMethod: null,
@@ -442,8 +442,8 @@
       assert(/\?$/.test(String(routed.question).trim()), m + ': es una pregunta');
       assert(routed.question.indexOf('2 valores distintos') >= 0,
              m + ': la pregunta trae las cifras del archivo -> ' + routed.question);
-      assert(routed.codedNote && routed.codedNote.indexOf('compatible con una codificacion') >= 0,
-             m + ': cancelar deja constancia de la decision -> ' + routed.codedNote);
+      assert(routed.codedNote && routed.codedNote.indexOf('compatible con una codificación') >= 0,
+             m + ': cancelar deja constancia de la decisión -> ' + routed.codedNote);
       assert(routed.coded && MSADesign.codedSignature(routed.coded) === '2:0,1',
              m + ': y devuelve la firma para poder recordar la respuesta');
     });
@@ -451,7 +451,7 @@
 
   test('F-06: 10/11/12 pueden ser mediciones reales, y el usuario puede decirlo', function () {
     /* El durometro que reporta 10, 11 y 12 no es un caso raro: es una escala
-       corta de unidad entera, y produce exactamente el mismo patron que un
+       corta de unidad entera, y produce exactamente el mismo patrón que un
        pasa/dudoso/no-pasa codificado. `looksCoded` NO afirma que sea una
        codificacion -- afirma que los datos son compatibles con una -- y por
        eso el flujo pregunta. Esta prueba fija que la respuesta "son
@@ -472,12 +472,12 @@
     /* 2. La pregunta no afirma que sean atributos. */
     assert(routed.question.indexOf('COMPATIBLE con') >= 0,
            'la pregunta dice "compatible", no "es": ' + routed.question);
-    assert(routed.question.indexOf('medicion real de escala corta') >= 0,
+    assert(routed.question.indexOf('medición real de escala corta') >= 0,
            'y nombra la alternativa legitima: ' + routed.question);
     /* 3. Al contestar "son mediciones", queda constancia y una firma con la
           que quien llama puede no volver a preguntar. */
     assert(routed.codedNote.indexOf('Confirmaste que son mediciones reales') >= 0,
-           'la nota registra la decision: ' + routed.codedNote);
+           'la nota registra la decisión: ' + routed.codedNote);
     assert(routed.codedNote.indexOf('no se vuelve a preguntar') >= 0,
            'y promete no insistir: ' + routed.codedNote);
     var firma = MSADesign.codedSignature(routed.coded);
@@ -494,7 +494,7 @@
            MSADesign.codedSignature(mismos));
   });
 
-  test('F-06: un metodo declarado por el archivo sigue mandando sobre la sospecha', function () {
+  test('F-06: un método declarado por el archivo sigue mandando sobre la sospecha', function () {
     /* Si alguien exporta un estudio de escala corta y lo declara cruzado, se
        respeta: el archivo dice mas que la forma de los numeros. */
     var rows = rowsOf([1, 2, 2, 1, 1, 2]);
@@ -515,7 +515,7 @@
       coded: null
     });
     assert(routed.method === 'atributos' && routed.changed, 'texto no admite ANOVA de variables');
-    assert(routed.question === null, 'y ahi no hay ambiguedad que consultar');
+    assert(routed.question === null, 'y ahí no hay ambiguedad que consultar');
   });
 
 })(typeof window !== 'undefined' ? window : globalThis);

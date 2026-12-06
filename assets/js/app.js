@@ -106,7 +106,7 @@
       engine: function () { return MSAAnova; },
       partsLabel: 'Piezas', partNamesLabel: 'Nombres de las piezas',
       countLabel: 'piezas', partWord: 'Pieza',
-      repsLabel: 'Replicas', repWord: 'Replica', repCountLabel: 'replicas',
+      repsLabel: 'Réplicas', repWord: 'Réplica', repCountLabel: 'réplicas',
       help: 'Gage R&R por ANOVA cruzado: cada operador mide las mismas piezas varias veces.' },
     { id: 'anidado', badge: 'Gage R&R \u00b7 Nested ANOVA', available: true,
       engine: function () { return MSANested; },
@@ -124,16 +124,16 @@
       repsLabel: 'Muestras por lote', repWord: 'Muestra', repCountLabel: 'muestras por lote',
       help: 'Gage R&R anidado, para pruebas destructivas: nadie mide dos veces la misma pieza. ' +
             'Cada operador recibe sus propios lotes, y cada muestra es otra pieza del mismo lote, ' +
-            'que se supone identica a las demas. El lote se identifica por el par operador + lote, ' +
-            'asi que los numeros se pueden repetir entre operadores. El diseno no separa la ' +
-            'interaccion operador x pieza.' },
+            'que se supone idéntica a las demás. El lote se identifica por el par operador + lote, ' +
+            'así que los números se pueden repetir entre operadores. El diseño no separa la ' +
+            'interacción operador × pieza.' },
     { id: 'atributos', badge: 'Attribute Agreement Analysis', available: true,
       engine: function () { return MSAAttribute; },
       partsLabel: 'Piezas', partNamesLabel: 'Nombres de las piezas',
       countLabel: 'piezas', partWord: 'Pieza',
-      repsLabel: 'Replicas', repWord: 'Replica', repCountLabel: 'replicas',
-      help: 'Acuerdo entre evaluadores para datos de pasa / no pasa. Aqui no hay varianza que ' +
-            'descomponer: se mide concordancia (porcentajes y kappa), no dispersion.' }
+      repsLabel: 'Réplicas', repWord: 'Réplica', repCountLabel: 'réplicas',
+      help: 'Acuerdo entre evaluadores para datos de pasa / no pasa. Aquí no hay varianza que ' +
+            'descomponer: se mide concordancia (porcentajes y kappa), no dispersión.' }
   ];
 
   function methodById(id) {
@@ -166,7 +166,7 @@
   }
 
   /* Cambiar de metodo NO conserva la captura, y da igual entre cuales dos.
-     La rejilla se ve igual (operadores x piezas x replicas), y esa es
+     La rejilla se ve igual (operadores × piezas x replicas), y esa es
      justamente la trampa: el mismo numero en la misma celda significa otra
      cosa en cada metodo. En el cruzado la fila 2 del operador B es LA MISMA
      pieza que midio el operador A; en el anidado es una pieza distinta que
@@ -188,10 +188,9 @@
       var n = capturedCount();
       if (n) {
         var BR = String.fromCharCode(10);
-        if (!confirm('El estudio tiene ' + n + ' dato(s) capturado(s).' + BR + BR +
-              'Cambiar de metodo los borra. La rejilla se ve igual en los tres, pero el mismo ' +
-              'dato en la misma celda significa otra cosa en cada uno, asi que conservarlo daria ' +
-              'un estudio que parece valido y no lo es.' + BR + BR + 'Continuar?')) {
+        if (!confirm('Si cambias de método, se borrarán ' +
+              (n === 1 ? 'el dato capturado.' : 'los ' + n + ' datos capturados.') + BR + BR +
+              '¿Cambiar de método?')) {
           /* Si se llego por la direccion (#anidado), la barra ya cambio: hay
              que regresarla, o quedaria diciendo un metodo que no es el activo. */
           if (location.hash !== '#' + state.method) {
@@ -268,16 +267,16 @@
      cabeza al recapturar. */
   function methodSwitchNote(m) {
     if (m.id === 'anidado') {
-      return 'Metodo cambiado a anidado y tabla vaciada. Cada renglon es un lote y cada muestra es ' +
+      return 'Método cambiado a anidado y tabla vaciada. Cada renglón es un lote y cada muestra es ' +
         'otra pieza de ese lote.';
     }
     if (m.id === 'atributos') {
-      return 'Metodo cambiado a atributos y tabla vaciada. Aqui la celda no es un numero sino una ' +
-        'categoria, y si conoces la clasificacion correcta de cada pieza puedes capturarla como ' +
-        'estandar: sin el solo se sabe si los evaluadores coinciden, no si aciertan.';
+      return 'Método cambiado a atributos y tabla vaciada. Aquí la celda no es un número sino una ' +
+        'categoría, y si conoces la clasificación correcta de cada pieza puedes capturarla como ' +
+        'estándar: sin él solo se sabe si los evaluadores coinciden, no si aciertan.';
     }
-    return 'Metodo cambiado a cruzado y tabla vaciada. El cruzado supone que todos los operadores ' +
-      'midieron LA MISMA pieza varias veces; si cada quien midio piezas distintas, el estudio es ' +
+    return 'Método cambiado a cruzado y tabla vaciada. El cruzado supone que todos los operadores ' +
+      'midieron LA MISMA pieza varias veces; si cada quien midió piezas distintas, el estudio es ' +
       'anidado.';
   }
 
@@ -435,16 +434,16 @@
       renderNameInputs();
 
       var notes = [], what = kind === 'operators' ? 'operador' : activeMethod().partWord.toLowerCase();
-      if (got.header) notes.push('Se descarto "' + got.header + '": es el titulo de la columna, no un nombre.');
+      if (got.header) notes.push('Se descartó "' + got.header + '": es el título de la columna, no un nombre.');
       if (got.repeated) {
-        notes.push('Venian ' + got.repeated + ' nombre(s) de ' + what + ' repetidos (la columna de una ' +
-          'tabla con un renglon por medicion): se tomo cada uno una sola vez.');
+        notes.push('Venían ' + got.repeated + (got.repeated === 1 ? ' nombre de ' + what + ' repetido' : ' nombres de ' + what + ' repetidos') + ' (la columna de una ' +
+          'tabla con un renglón por medición): se tomó cada uno una sola vez.');
       }
       if (extra > 0) {
         notes.push('Se pegaron ' + got.names.length + ' nombres de ' + what + ' y caben ' + placed.length +
-          (nested ? ' desde esa casilla. En el anidado la lista no crece sola: ajusta antes el numero de ' +
+          (nested ? ' desde esa casilla. En el anidado la lista no crece sola: ajusta antes el número de ' +
                     'lotes por operador.'
-                  : ' (el maximo es ' + max + ').') +
+                  : ' (el máximo es ' + max + ').') +
           ' Quedaron fuera: ' + got.names.slice(placed.length).join(', ') + '.');
       }
       if (notes.length) showMessages($('configMsg'), [], notes);
@@ -505,7 +504,7 @@
       var bad = !isFinite(v) || String(el.value).trim() === '' || v < lo || v > hi;
       el.classList.toggle('invalid', bad);
       el.setAttribute('aria-invalid', bad ? 'true' : 'false');
-      if (bad) errs.push(f.label() + ': un numero entero entre ' + lo + ' y ' + hi + '.');
+      if (bad) errs.push(f.label() + ': un número entero entre ' + lo + ' y ' + hi + '.');
     });
     return errs;
   }
@@ -546,17 +545,16 @@
     var sel = $('rejectCategory');
     if (!sel) return;
     var cats = parseCategories(), prev = sel.value;
-    sel.innerHTML = '<option value="">(elige cual es no conforme)</option>' +
+    sel.innerHTML = '<option value="">(elige cuál es no conforme)</option>' +
       cats.map(function (c) {
         return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
       }).join('');
     sel.value = cats.indexOf(prev) >= 0 ? prev : '';
     sel.disabled = cats.length !== 2;
     sel.title = cats.length === 2
-      ? 'Cual de las dos categorias significa pieza no conforme. Define que error es una fuga ' +
-        '(dejarla pasar) y cual una falsa alarma (rechazar una buena). Sin esta eleccion no se ' +
-        'calculan efectividad, fuga ni falsa alarma.'
-      : 'Solo aplica con dos categorias: con mas no hay decision binaria que juzgar.';
+      ? 'La categoría que significa pieza no conforme. Sin elegirla no se calculan efectividad, ' +
+        'fuga ni falsa alarma.'
+      : 'Solo aplica con dos categorías: con más no hay decisión binaria que juzgar.';
     markRejectNeeded();
   }
 
@@ -578,12 +576,12 @@
   function buildStandardTable() {
     var cats = parseCategories();
     var h = '<thead><tr><th class="col-part">Pieza</th>' +
-            '<th class="col-meas">Clasificacion correcta</th></tr></thead><tbody>';
+            '<th class="col-meas">Clasificación correcta</th></tr></thead><tbody>';
     state.parts.forEach(function (pt) {
       var cur = state.standard[pt] || '';
       h += '<tr><td class="col-part">' + esc(pt) + '</td><td class="col-meas">' +
-           '<select data-std-part="' + esc(pt) + '" aria-label="Estandar de ' + esc(pt) + '">' +
-           '<option value="">(sin estandar)</option>' +
+           '<select data-std-part="' + esc(pt) + '" aria-label="Estándar de ' + esc(pt) + '">' +
+           '<option value="">(sin estándar)</option>' +
            cats.map(function (c) {
              return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' +
                     esc(c) + '</option>';
@@ -638,8 +636,8 @@
     if (dup) {
       showMessages($('configMsg'), [isNested()
         ? 'Hay nombres repetidos ("' + dup + '") dentro de un mismo operador. Cada operador tiene ' +
-          'que poder distinguir sus propios lotes; entre operadores si se pueden repetir.'
-        : 'Hay nombres repetidos ("' + dup + '"). Cada operador y cada pieza debe tener un nombre unico.'], []);
+          'que poder distinguir sus propios lotes; entre operadores sí se pueden repetir.'
+        : 'Hay nombres repetidos ("' + dup + '"). Cada operador y cada pieza debe tener un nombre único.'], []);
       return false;
     }
     clearMessages($('configMsg'));
@@ -696,9 +694,10 @@
     if (isAttribute()) buildStandardTable();
     $('captureSection').hidden = false;
     syncGenerateLabel();
-    $('captureCount').textContent = ops.length + ' operadores x ' + partsPerOperator() + ' ' +
-      words.countLabel + ' x ' + state.replicates + ' ' + words.repCountLabel + ' = ' +
-      (ops.length * partsPerOperator() * state.replicates) + ' mediciones';
+    $('captureCount').textContent = ops.length + (isAttribute() ? ' evaluadores × ' : ' operadores × ') +
+      partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
+      ' = ' + (ops.length * partsPerOperator() * state.replicates) +
+      (isAttribute() ? ' clasificaciones' : ' mediciones');
     wirePaste();
     notifyState('table');
     return true;
@@ -770,10 +769,10 @@
         if (named) {
           try {
             var w = activeMethod();
-            loadPayload({ data: named.rows }, ['Se armo la tabla con los nombres del bloque pegado: ' +
+            loadPayload({ data: named.rows }, ['Se armó la tabla con los nombres del bloque pegado: ' +
               named.operators + ' operadores, ' + named.parts + ' ' + w.partWord.toLowerCase() +
               (named.parts === 1 ? '' : 's') + ' y ' + named.replicates + ' ' +
-              (isNested() ? w.repCountLabel : 'replicas') + '.']);
+              (isNested() ? w.repCountLabel : 'réplicas') + '.']);
           } catch (e) {
             showMessages($('configMsg'), ['No se pudo leer el bloque pegado: ' + e.message], []);
           }
@@ -868,15 +867,15 @@
     if (body) body.classList.toggle('stale', stale);
     if (live) {
       live.classList.toggle('stale', stale);
-      live.textContent = stale ? 'resultados desactualizados - pulsa Recalcular'
-                               : 'se recalcula al pulsar Calcular';
+      live.textContent = stale ? 'resultados desactualizados: pulsa Calcular'
+                               : 'se actualizan al pulsar Calcular';
     }
     var print = $('printBtn');
     if (print) {
       print.disabled = stale;
       print.title = stale
-        ? 'Los datos cambiaron despues de calcular. Recalcula antes de imprimir: el reporte ' +
-          'mezclaria el resultado viejo con las mediciones nuevas.'
+        ? 'Los datos cambiaron después de calcular. Vuelve a calcular antes de imprimir: el reporte ' +
+          'mezclaría el resultado viejo con las mediciones nuevas.'
         : '';
     }
     return stale;
@@ -899,17 +898,18 @@
     $('calcBtn').disabled = bad > 0 || empty > 0;
 
     var msg;
-    if (bad > 0) msg = bad + ' valor(es) no numerico(s)';
-    else if (empty > 0) msg = empty + (attr ? ' clasificacion(es) por capturar' : ' celda(s) por capturar');
+    if (bad > 0) msg = bad + (bad === 1 ? ' valor no numérico' : ' valores no numéricos');
+    else if (empty > 0) msg = empty + (attr ? (empty === 1 ? ' clasificación por capturar' : ' clasificaciones por capturar')
+                                         : (empty === 1 ? ' celda por capturar' : ' celdas por capturar'));
     else msg = 'Datos completos';
     /* El estandar es opcional, asi que no bloquea el calculo; pero a medias no
        sirve, y conviene decirlo mientras se captura y no al final. */
     if (attr && !empty && !bad) {
       var std = readStandard(), n = Object.keys(std).length;
       if (n > 0 && n < state.parts.length) {
-        msg = 'Datos completos, estandar a medias (' + n + ' de ' + state.parts.length + ')';
+        msg = 'Datos completos, estándar a medias (' + n + ' de ' + state.parts.length + ')';
       } else if (n > 0 && parseCategories().length === 2 && !$('rejectCategory').value) {
-        msg = 'Datos completos, falta elegir la categoria de rechazo';
+        msg = 'Datos completos, falta elegir la categoría de rechazo';
       }
     }
     if (attr) markRejectNeeded();
@@ -925,8 +925,8 @@
   /* Lee un campo numerico admitiendo coma decimal (5,0) ademas de punto.
      Devuelve '' si esta vacio, o null si tiene algo que no es un numero. */
   var SPEC_LABELS = { lsl: 'LSL', usl: 'USL', tolerance: 'Tolerancia',
-                      historicalSigma: 'Sigma historica del proceso',
-                      processMean: 'Media historica del proceso' };
+                      historicalSigma: 'Sigma histórica del proceso',
+                      processMean: 'Media histórica del proceso' };
 
   function readSpecs() {
     var values = {}, errors = [];
@@ -934,7 +934,7 @@
       var el = $(id), raw = el.value.trim().replace(',', '.');
       if (raw === '') { values[id] = ''; el.classList.remove('invalid'); return; }
       if (!isFinite(Number(raw))) {
-        errors.push(SPEC_LABELS[id] + ': "' + el.value.trim() + '" no es un numero valido.');
+        errors.push(SPEC_LABELS[id] + ': "' + el.value.trim() + '" no es un número válido.');
         el.classList.add('invalid');
         values[id] = '';
         return;
@@ -1023,11 +1023,11 @@
         result.warnings = result.warnings.concat([
           'Los datos traen solo ' + coded.levels + ' valores distintos, todos enteros (' +
           coded.values.join(', ') + '), lo que es COMPATIBLE con un pasa / no pasa capturado ' +
-          'como numero. No quiere decir que lo sea: una medicion real de escala corta y unidad ' +
-          'entera da el mismo patron, y los datos no distinguen los dos casos. Si fuera una ' +
-          'codificacion, este %GRR no significaria nada y el metodo seria Atributos ' +
+          'como número. No quiere decir que lo sea: una medición real de escala corta y unidad ' +
+          'entera da el mismo patrón, y los datos no distinguen los dos casos. Si fuera una ' +
+          'codificación, este %GRR no significaría nada y el método sería Atributos ' +
           '(concordancia); si son mediciones reales, el aviso sobra y conviene revisar la ' +
-          'resolucion del instrumento frente a la variacion de las piezas.']);
+          'resolución del instrumento frente a la variación de las piezas.']);
       }
     }
 
@@ -1064,7 +1064,7 @@
        campo y aqui no se pinta nada. */
     if (result.assumptions && result.assumptions.length) {
       $('resultMsg').insertAdjacentHTML('beforeend',
-        '<details class="assumptions"><summary>Supuestos del metodo (' +
+        '<details class="assumptions"><summary>Supuestos del método (' +
         result.assumptions.length + ')</summary><ul>' +
         result.assumptions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') +
         '</ul></details>');
@@ -1088,22 +1088,22 @@
   /* Que significa cada tarjeta. Se muestra al pasar el cursor: el numero solo
      no dice contra que se compara ni de donde sale. */
   var VERDICT_HELP = {
-    sv: 'Cuanta de la variacion del estudio se debe al sistema de medicion, en desviacion estandar ' +
-        '(6 sigma del Gage R&R / 6 sigma total). Criterio AIAG sobre la estimacion puntual: menos de ' +
-        '10 % aceptable, 10 a 30 % condicional segun la aplicacion, mas de 30 % no aceptable.',
-    contrib: 'Que fraccion de la varianza total aporta el sistema de medicion. Es aditivo: todas las ' +
-        'fuentes suman 100 %, por eso sirve para comparar fuentes entre si. Es la MISMA razon que el ' +
-        '% Study Variation en otra escala: %Contribution = (%StudyVar / 100)^2 x 100. Bandas: menos ' +
-        'de 1 % aceptable, 1 a 9 % condicional segun la aplicacion, mas de 9 % no aceptable.',
-    tol: 'Que parte de la tolerancia se come el sistema de medicion: (multiplicador x sigma del Gage R&R) ' +
-        '/ (USL - LSL). No depende de las piezas que elegiste, pero si de la tolerancia. Solo se calcula ' +
+    sv: 'Cuánta de la variación del estudio se debe al sistema de medición, en desviación estándar ' +
+        '(6 sigma del Gage R&R / 6 sigma total). Criterio AIAG sobre la estimación puntual: menos de ' +
+        '10 % aceptable, 10 a 30 % condicional según la aplicación, más de 30 % no aceptable.',
+    contrib: 'Qué fracción de la varianza total aporta el sistema de medición. Es aditivo: todas las ' +
+        'fuentes suman 100 %, por eso sirve para comparar fuentes entre sí. Es la MISMA razón que el ' +
+        '% Study Variation en otra escala: % Contribución = (% Study Variation / 100)² × 100. Bandas: menos ' +
+        'de 1 % aceptable, 1 a 9 % condicional según la aplicación, más de 9 % no aceptable.',
+    tol: 'Qué parte de la tolerancia ocupa el sistema de medición: (multiplicador × sigma del Gage R&R) ' +
+        '/ (USL − LSL). No depende de las piezas que elegiste, pero sí de la tolerancia. Solo se calcula ' +
         'si diste LSL y USL o la tolerancia directa.',
-    ndc: 'Cuantos grupos distintos de piezas alcanza a separar el sistema de medicion. AIAG pide 5 o mas. ' +
+    ndc: 'Cuántos grupos distintos de piezas alcanza a separar el sistema de medición. AIAG pide 5 o más. ' +
         'Si sale bajo con piezas representativas, el problema es el instrumento; si las piezas eran casi ' +
-        'identicas, el problema es la muestra. "No evaluable" significa que la varianza del sistema de ' +
-        'medicion salio cero o indistinguible de cero: el cociente no se puede calcular, y eso NO quiere ' +
-        'decir que separe infinitas categorias.',
-    icc: 'Fraccion de la varianza total que aporta el producto y no la medicion. Wheeler: 0.80 o mas es ' +
+        'idénticas, el problema es la muestra. «No evaluable» significa que la varianza del sistema de ' +
+        'medición salió cero o indistinguible de cero: el cociente no se puede calcular, y eso NO quiere ' +
+        'decir que separe infinitas categorías.',
+    icc: 'Fracción de la varianza total que aporta el producto y no la medición. Wheeler: 0.80 o más es ' +
         'un monitor de primera clase, 0.50 a 0.80 de segunda, 0.20 a 0.50 de tercera. Lectura ' +
         'complementaria al criterio AIAG, no sustituto.'
   };
@@ -1127,11 +1127,11 @@
    *
    * Sustituye a tres cajas que antes iban seguidas: las cinco tarjetas de
    * veredicto, el resumen del R&R total y las barras de evaluacion. Entre las
-   * tres publicaban el %Study Variation CUATRO veces con el mismo peso, y
+   * tres publicaban el % Study Variation CUATRO veces con el mismo peso, y
    * ponian al mismo nivel cinco indicadores que no responden preguntas del
    * mismo rango. El reparto que queda:
    *
-   *   principales   %Study Variation y %Tolerance. Cifra grande, insignia con
+   *   principales   % Study Variation y % Tolerance. Cifra grande, insignia con
    *                 su clasificacion, escala con los limites AIAG, y -donde
    *                 existe- el intervalo dibujado sobre la escala.
    *   de apoyo      %Contribucion, NDC e ICC. Misma informacion, un tercio del
@@ -1245,8 +1245,8 @@
              : Math.abs(v - hi) < 1e-9 ? 'superior' : null;
     if (!cual) return '';
     var cifra = v.toFixed(1) + ' %';
-    return 'Estimacion: ' + cifra + '\n' +
-           'Limite ' + cual + ' del ' +
+    return 'Estimación: ' + cifra + '\n' +
+           'Límite ' + cual + ' del ' +
            (conf ? 'IC ' + Math.round(100 * conf) + ' %' : 'intervalo de confianza') +
            ': ' + cifra;
   }
@@ -1268,14 +1268,14 @@
      comercial: el metodo es de Burdick & Graybill y un implementador no es la
      fuente (ver la cabecera de statusLabel en interval.js). */
   var METHOD_HELP = {
-    MLS: 'MLS (Modified Large Sample). Metodo de Burdick & Graybill (1992) y de Burdick, Borror & ' +
-         'Montgomery (2005) para intervalos de razones de varianza. Cuando la cuadratica no tiene ' +
-         'solucion real se usa la aproximacion de Satterthwaite. No interviene en la clasificacion.',
-    Satterthwaite: 'Aproximacion de Satterthwaite, la alternativa publicada del MLS. Se usa cuando ' +
-         'la cuadratica del MLS no tiene solucion real. No interviene en la clasificacion.',
-    GPQ: 'GPQ (generalized pivotal quantity), inferencia generalizada de Weerahandi. Implementacion ' +
-         'propia, sin trazar contra una formula publicada: se conserva como segunda opinion ' +
-         'independiente. No interviene en la clasificacion.'
+    MLS: 'MLS (Modified Large Sample). Método de Burdick & Graybill (1992) y de Burdick, Borror & ' +
+         'Montgomery (2005) para intervalos de razones de varianza. Cuando la cuadrática no tiene ' +
+         'solución real se usa la aproximación de Satterthwaite. No interviene en la clasificación.',
+    Satterthwaite: 'Aproximación de Satterthwaite, la alternativa publicada del MLS. Se usa cuando ' +
+         'la cuadrática del MLS no tiene solución real. No interviene en la clasificación.',
+    GPQ: 'GPQ (generalized pivotal quantity), inferencia generalizada de Weerahandi. Implementación ' +
+         'propia, sin trazar contra una fórmula publicada: se conserva como segunda opinión ' +
+         'independiente. No interviene en la clasificación.'
   };
 
   /** Un indicador principal: cifra, insignia, escala y su linea de lectura. */
@@ -1342,7 +1342,7 @@
        cuando lo que hay detras es un estudio sin informacion. */
     if (r.inconclusive) {
       box.innerHTML = '<div class="msg warn" style="margin:0">' +
-        '<strong>Estudio no concluyente.</strong> Los datos no contienen informacion suficiente ' +
+        '<strong>Estudio no concluyente.</strong> Los datos no contienen información suficiente ' +
         'para estimar la repetibilidad: las ' + r.design.n + ' mediciones son el mismo valor. ' +
         'No se emite veredicto porque no hay nada que juzgar; revisa las notas.</div>';
       box.hidden = false;
@@ -1352,8 +1352,8 @@
     var a = r.assessment, iv = r.interval, m = r.metrics, h = [];
 
     h.push('<div class="card">' +
-      '<div class="card-head"><h3 class="card-title">Evaluacion del sistema de medicion</h3>' +
-      '<p class="card-rule">La clasificacion utiliza la estimacion puntual. El intervalo muestra ' +
+      '<div class="card-head"><h3 class="card-title">Evaluación del sistema de medición</h3>' +
+      '<p class="card-rule">La clasificación utiliza la estimación puntual. El intervalo muestra ' +
       'su incertidumbre.</p></div>');
 
     /* --- % Study Variation, el indicador que dictamina ------------------- */
@@ -1406,10 +1406,10 @@
        arriba: es la MISMA razon en escala de varianza, asi que sus tres
        categorias son las mismas tres palabras. NDC e ICC no: sus etiquetas
        ("NDC = 4", "Monitor de primera clase") dicen otra cosa y son cortas ya. */
-    h.push(supportItem('Contribucion del Gage R&R', m.pctContribution.toFixed(2) + ' %',
+    h.push(supportItem('Contribución del Gage R&R', m.pctContribution.toFixed(2) + ' %',
       bandTag(a.contribution), contribBandText(a.contribution), VERDICT_HELP.contrib));
-    h.push(supportItem('Categorias distintas (NDC)', r.ndcLabel,
-      ndcTag(a.ndc), 'Minimo recomendado: 5', VERDICT_HELP.ndc));
+    h.push(supportItem('Categorías distintas (NDC)', r.ndcLabel,
+      ndcTag(a.ndc), 'Mínimo recomendado: 5', VERDICT_HELP.ndc));
     h.push(supportItem('ICC (EMP, Wheeler)', r.icc.toFixed(3),
       a.emp, 'Lectura complementaria al criterio AIAG', VERDICT_HELP.icc));
     h.push('</div></div>');
@@ -1456,7 +1456,7 @@
     var h = '<caption>Tabla 1. ' + (r.model === 'nested'
         ? 'ANOVA anidado (piezas dentro de operador)'
         : 'ANOVA de dos factores (' +
-          (r.model === 'with-interaction' ? 'con interaccion' : 'sin interaccion') + ')') + '</caption>' +
+          (r.model === 'with-interaction' ? 'con interacción' : 'sin interacción') + ')') + '</caption>' +
       '<thead><tr><th>Fuente</th><th class="num">GL</th><th class="num">SC</th>' +
       '<th class="num">CM</th><th class="num">F</th><th class="num">p</th></tr></thead><tbody>';
     r.anova.forEach(function (row) {
@@ -1473,7 +1473,7 @@
 
     /* Componentes de varianza */
     var t1 = '<caption>Tabla 2. Componentes de varianza</caption><thead><tr><th>Fuente</th>' +
-      '<th class="num">Varianza</th><th class="num">% Contribucion</th></tr></thead><tbody>';
+      '<th class="num">Varianza</th><th class="num">% Contribución</th></tr></thead><tbody>';
     r.components.forEach(function (c) {
       t1 += '<tr' + (c.key === 'total' ? ' class="total"' : '') + '>' +
         '<td class="indent-' + c.indent + '">' + esc(c.source) + '</td>' +
@@ -1486,8 +1486,8 @@
     /* Evaluacion del sistema de medicion */
     var k = r.studyVarMultiplier;
     var showTol = r.tolerance !== null, showProc = r.historicalSigma !== null;
-    var t2 = '<caption>Tabla 3. Evaluacion del sistema de medicion</caption><thead><tr><th>Fuente</th>' +
-      '<th class="num">Desv. estandar</th><th class="num">Variacion del estudio (' + k + ' s)</th>' +
+    var t2 = '<caption>Tabla 3. Evaluación del sistema de medición</caption><thead><tr><th>Fuente</th>' +
+      '<th class="num">Desv. estándar</th><th class="num">Variación del estudio (' + k + ' s)</th>' +
       '<th class="num">% Study Variation</th>' +
       (showTol ? '<th class="num">% Tolerance' +
          (r.toleranceInfo.oneSided ? '<br><span style="font-weight:400;font-size:11px">(unilateral)</span>' : '') +
@@ -1496,7 +1496,7 @@
       '</tr></thead><tbody>';
     r.components.forEach(function (c) {
       t2 += '<tr' + (c.key === 'total' ? ' class="total"' : '') + '>' +
-        '<td class="indent-' + c.indent + '">' + esc(c.key === 'total' ? 'Variacion del estudio' : c.source) + '</td>' +
+        '<td class="indent-' + c.indent + '">' + esc(c.key === 'total' ? 'Variación del estudio' : c.source) + '</td>' +
         '<td class="num">' + num(c.stdDev, 8) + '</td>' +
         '<td class="num">' + num(c.studyVar, 8) + '</td>' +
         '<td class="num">' + pct(c.pctStudyVar) + '</td>' +
@@ -1508,14 +1508,14 @@
     $('assessTable').innerHTML = t2;
 
     var notes = [
-      'El % Contribucion se calcula sobre la varianza y suma 100 %.',
-      'El % Study Variation se calcula sobre la desviacion estandar y NO suma 100 %.',
-      'La variacion del estudio es la desviacion estandar multiplicada por ' + k + '.',
+      'El % Contribución se calcula sobre la varianza y suma 100 %.',
+      'El % Study Variation se calcula sobre la desviación estándar y NO suma 100 %.',
+      'La variación del estudio es la desviación estándar multiplicada por ' + k + '.',
       r.ndc === null
-        ? 'NDC = parte entera de 1.41 x (sigma_pieza / sigma_GageR&R). No evaluable: la varianza ' +
-          'del sistema de medicion salio cero o indistinguible de cero, y ese cociente no significa ' +
-          'nada. No es que el sistema separe infinitas categorias.'
-        : 'NDC = parte entera de 1.41 x (sigma_pieza / sigma_GageR&R) = ' +
+        ? 'NDC = parte entera de 1.41 × (sigma_pieza / sigma_GageR&R). No evaluable: la varianza ' +
+          'del sistema de medición salió cero o indistinguible de cero, y ese cociente no significa ' +
+          'nada. No es que el sistema separe infinitas categorías.'
+        : 'NDC = parte entera de 1.41 × (sigma_pieza / sigma_GageR&R) = ' +
           r.ndcRaw.toFixed(3) + ' -> ' + r.ndcLabel + '.'
     ];
     /* Escalon observado en los datos. Es un dato del estudio, no un aviso: se
@@ -1527,30 +1527,30 @@
     if (d) {
       var lim = (100 * d.limit).toFixed(0);
       if (d.step !== null) {
-        notes.push('Escalon observado en los datos (resolucion aparente) = ' + num(d.step, 8) +
+        notes.push('Escalón observado en los datos (resolución aparente) = ' + num(d.step, 8) +
           ', tomado como la ' + d.stepSource + '. Equivale a ' +
-          (d.overStudyVar === null ? '-' : (100 * d.overStudyVar).toFixed(2) + ' % de la variacion del estudio') +
+          (d.overStudyVar === null ? '-' : (100 * d.overStudyVar).toFixed(2) + ' % de la variación del estudio') +
           (d.overTolerance === null
-            ? ' (sin tolerancia capturada, ese segundo criterio no se evalua)'
+            ? ' (sin tolerancia capturada, ese segundo criterio no se evalúa)'
             : ' y a ' + (100 * d.overTolerance).toFixed(2) + ' % de la tolerancia') +
-          '. La regla de discriminacion AIAG pide que no pase del ' + lim + ' % de ninguno de los ' +
-          'dos, y basta con rebasar uno para marcarlo. No es la resolucion nominal del instrumento: ' +
+          '. La regla de discriminación AIAG pide que no pase del ' + lim + ' % de ninguno de los ' +
+          'dos, y basta con rebasar uno para marcarlo. No es la resolución nominal del instrumento: ' +
           'es la finura con que se anotaron estas lecturas. Valores distintos en el estudio: ' +
           d.distinctValues + ' de ' + d.measurements + '.');
       } else {
-        notes.push('Escalon observado en los datos: ' + d.stepSource + '. En ' + d.zeroRangeCells +
-          ' de las ' + d.cells + ' celdas operador-pieza todas las replicas dieron la misma lectura, ' +
-          'asi que ningun escalon se puede deducir de estos datos. Valores distintos en el estudio: ' +
+        notes.push('Escalón observado en los datos: ' + d.stepSource + '. En ' + d.zeroRangeCells +
+          ' de las ' + d.cells + ' celdas operador-pieza todas las réplicas dieron la misma lectura, ' +
+          'así que ningún escalón se puede deducir de estos datos. Valores distintos en el estudio: ' +
           d.distinctValues + ' de ' + d.measurements + '.');
       }
     }
     if (showTol) {
       var ti = r.toleranceInfo;
       if (ti.oneSided) {
-        notes.push('Especificacion UNILATERAL (' + ti.mode.replace('unilateral-', '') + '). ' +
-          'El % Tolerance compara media dispersion (' + (k / 2) + ' sigma) contra el margen ' +
+        notes.push('Especificación UNILATERAL (' + ti.mode.replace('unilateral-', '') + '). ' +
+          'El % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra el margen ' +
           ti.label + ' = ' + num(ti.width, 6) + ', con centro del proceso = ' + num(ti.center, 6) +
-          (ti.centerFromStudy ? ' (media global del estudio).' : ' (media historica indicada).'));
+          (ti.centerFromStudy ? ' (media global del estudio).' : ' (media histórica indicada).'));
       } else {
         notes.push('Tolerancia usada: ' + num(r.tolerance, 6) + ' (' + ti.label + ').');
       }
@@ -1567,11 +1567,11 @@
     t3 += '</tbody>';
     $('anovaFullTable').innerHTML = t3;
     $('anovaFullNote').textContent = r.model === 'nested'
-      ? 'La misma tabla sin las F, para auditar el calculo:'
-      : 'ANOVA completo (siempre con interaccion, para auditar el calculo):';
+      ? 'La misma tabla sin las F, para auditar el cálculo:'
+      : 'ANOVA completo (siempre con interacción, para auditar el cálculo):';
     var identity = r.anovaFull.identity ||
-      'SC_Total = SC_Parte + SC_Operador + SC_Interaccion + SC_Repetibilidad';
-    $('decompNote').textContent = 'Comprobacion de la identidad ' + identity +
+      'SC_Total = SC_Parte + SC_Operador + SC_Interacción + SC_Repetibilidad';
+    $('decompNote').textContent = 'Comprobación de la identidad ' + identity +
       ': error relativo = ' + r.anovaFull.decompositionError.toExponential(2) +
       (r.anovaFull.decompositionError < 1e-9 ? ' (correcto).' : ' (REVISAR).');
   }
@@ -1590,27 +1590,27 @@
   function ci(a) { return '[' + a.ciLow.toFixed(1) + ', ' + a.ciHigh.toFixed(1) + ']'; }
 
   var ATTR_HELP = {
-    within: 'Que porcentaje de las piezas clasifico igual el evaluador en TODAS sus replicas. Es la ' +
-        'repetibilidad del atributo: mide si se contradice a si mismo, no si acierta. Se reporta el ' +
+    within: 'Qué porcentaje de las piezas clasificó igual el evaluador en TODAS sus réplicas. Es la ' +
+        'repetibilidad del atributo: mide si se contradice a sí mismo, no si acierta. Se reporta el ' +
         'peor evaluador, no el promedio.',
-    between: 'Que porcentaje de las piezas recibio la MISMA clasificacion de todos los evaluadores en ' +
-        'todas sus replicas. Es la reproducibilidad. Sin estandar, es lo maximo que el estudio alcanza ' +
+    between: 'Qué porcentaje de las piezas recibió la MISMA clasificación de todos los evaluadores en ' +
+        'todas sus réplicas. Es la reproducibilidad. Sin estándar, es lo máximo que el estudio alcanza ' +
         'a decir.',
-    vsStd: 'Que porcentaje de las piezas clasificaron todos los evaluadores, en todas sus replicas, ' +
-        'igual que el estandar. Coincidir no es acertar: este numero es el que de verdad importa.',
+    vsStd: 'Qué porcentaje de las piezas clasificaron todos los evaluadores, en todas sus réplicas, ' +
+        'igual que el estándar. Coincidir no es acertar: este número es el que de verdad importa.',
     kappa: 'Acuerdo descontando el que se explica por azar. Delata el lote desbalanceado: contestar ' +
-        'siempre "pasa" en un lote 90 % bueno acierta el 90 % sin mirar, y kappa lo baja a cero. ' +
-        'Referencia: mas de 0.75 buen acuerdo, menos de 0.40 pobre.',
-    effective: 'Porcentaje de piezas que el evaluador clasifico correctamente en todas sus replicas. ' +
-        'AIAG: 90 % o mas aceptable, menos de 80 % inaceptable. Se reporta el peor evaluador.',
-    miss: 'De todas las decisiones tomadas sobre piezas NO conformes, que porcentaje las dejo pasar. ' +
-        'Es el error que llega al cliente, por eso su umbral es el mas estricto: 2 %. Se reporta el ' +
-        'peor evaluador. Cual categoria es el rechazo lo eliges tu en la configuracion: de esa ' +
-        'eleccion depende cual de los dos errores es cual.',
-    falseAlarm: 'De todas las decisiones tomadas sobre piezas conformes, que porcentaje las rechazo. ' +
+        'siempre «pasa» en un lote 90 % bueno acierta el 90 % sin mirar, y kappa lo baja a cero. ' +
+        'Criterio: más de 0.75 aceptable, menos de 0.40 no aceptable.',
+    effective: 'Porcentaje de piezas que el evaluador clasificó correctamente en todas sus réplicas. ' +
+        'AIAG: 90 % o más aceptable, menos de 80 % no aceptable. Se reporta el peor evaluador.',
+    miss: 'De todas las decisiones tomadas sobre piezas NO conformes, qué porcentaje dejó pasar. ' +
+        'Es el error que llega al cliente, por eso su umbral es el más estricto: 2 %. Se reporta el ' +
+        'peor evaluador. Tú eliges en la configuración cuál categoría es el rechazo: de esa ' +
+        'elección depende cuál de los dos errores es cuál.',
+    falseAlarm: 'De todas las decisiones tomadas sobre piezas conformes, qué porcentaje rechazó. ' +
         'Cuesta scrap y retrabajo, pero no sale de la planta: umbral 5 %. Se reporta el peor ' +
-        'evaluador. Cual categoria es el rechazo lo eliges tu en la configuracion: de esa eleccion ' +
-        'depende cual de los dos errores es cual.'
+        'evaluador. Tú eliges en la configuración cuál categoría es el rechazo: de esa elección ' +
+        'depende cuál de los dos errores es cuál.'
   };
 
   /* ---------------------------------------------------------------------
@@ -1641,7 +1641,7 @@
      acuerdo, efectividad, fuga y falsa alarma tienen cada una su propio texto
      entre parentesis, asi que cortar por el parentesis daria cuatro
      vocabularios distintos para las mismas tres bandas. */
-  var ATTR_BAND_SHORT = { ok: 'Aceptable', warn: 'Marginal', bad: 'No aceptable' };
+  var ATTR_BAND_SHORT = { ok: 'Aceptable', warn: 'Condicional', bad: 'No aceptable' };
 
   function attrTag(t) {
     if (!t) return null;
@@ -1714,10 +1714,10 @@
     var h = '';
 
     h += '<div class="card-head">' +
-      '<p class="card-title">Evaluacion del sistema de clasificacion</p>' +
-      '<p class="card-rule">Este analisis evalua el sistema de clasificacion, no a las personas. ' +
-        'La unidad de evaluacion es la pieza. Para contar como concordante, todas las ' +
-        'clasificaciones requeridas deben coincidir. La estimacion puntual debe interpretarse ' +
+      '<p class="card-title">Evaluación del sistema de clasificación</p>' +
+      '<p class="card-rule">Este análisis evalúa el sistema de clasificación, no a las personas. ' +
+        'La unidad de evaluación es la pieza. Para contar como concordante, todas las ' +
+        'clasificaciones requeridas deben coincidir. La estimación puntual debe interpretarse ' +
         'junto con su IC ' + (100 * (1 - alpha)).toFixed(0) + '%.</p>' +
       '<p class="card-rule2">Con una cantidad limitada de piezas, el intervalo de confianza ' +
         'puede ser amplio.</p>' +
@@ -1727,8 +1727,8 @@
     var leads = [];
     if (r.allVsStandard) {
       leads.push({
-        k: 'Todos los evaluadores contra el estandar', help: ATTR_HELP.vsStd,
-        q: 'El sistema completo clasifica correctamente?',
+        k: 'Todos los evaluadores contra el estándar', help: ATTR_HELP.vsStd,
+        q: '¿El sistema completo clasifica correctamente?',
         value: pcPlain(m.allVsStandard), tag: attrTag(a.allVsStandard),
         count: r.allVsStandard.matched + ' de ' + r.allVsStandard.inspected + ' piezas',
         ci: ciText(r.allVsStandard.ciLow, r.allVsStandard.ciHigh, alpha),
@@ -1736,36 +1736,36 @@
                          r.allVsStandard.ciLow, r.allVsStandard.ciHigh, true, 1 - alpha),
         foot: 'En ' + r.allVsStandard.matched + ' de las ' + r.allVsStandard.inspected +
               ' piezas, todos los evaluadores clasificaron de manera consistente y de acuerdo ' +
-              'con el estandar.'
+              'con el estándar.'
       });
     }
     leads.push({
       k: 'Concordancia entre evaluadores', help: ATTR_HELP.between,
-      q: 'Los evaluadores asignan la misma clasificacion?',
+      q: '¿Los evaluadores asignan la misma clasificación?',
       value: pcPlain(m.between), tag: attrTag(a.between),
       count: r.betweenAppraisers.matched + ' de ' + r.betweenAppraisers.inspected + ' piezas',
       ci: ciText(r.betweenAppraisers.ciLow, r.betweenAppraisers.ciHigh, alpha),
       scale: attrTrack(m.between, a.between.level,
                        r.betweenAppraisers.ciLow, r.betweenAppraisers.ciHigh, true, 1 - alpha),
-      foot: 'Coincidir no necesariamente significa acertar. Esta metrica cuenta las piezas en ' +
-            'las que todos asignaron la misma clasificacion, aunque pudiera ser diferente del ' +
-            'estandar.'
+      foot: 'Coincidir no necesariamente significa acertar. Esta métrica cuenta las piezas en ' +
+            'las que todos asignaron la misma clasificación, aunque pudiera ser diferente del ' +
+            'estándar.'
     });
     var worstW = pick(r.withinAppraiser, 'pct', false);
     if (worstW) {
       leads.push({
-        k: 'Consistencia individual minima', help: ATTR_HELP.within,
-        q: 'Las clasificaciones se repiten consistentemente?',
+        k: 'Consistencia individual mínima', help: ATTR_HELP.within,
+        q: '¿Las clasificaciones se repiten consistentemente?',
         value: pcPlain(worstW.pct), tag: attrTag(a.within),
         count: worstW.matched + ' de ' + worstW.inspected + ' piezas',
         ci: ciText(worstW.ciLow, worstW.ciHigh, alpha),
         scale: attrTrack(worstW.pct, a.within.level, worstW.ciLow, worstW.ciHigh, true, 1 - alpha),
-        foot: 'Se muestra el resultado minimo observado entre los evaluadores. El detalle se ' +
-              'presenta en la seccion inferior.'
+        foot: 'Se muestra el resultado mínimo observado entre los evaluadores. El detalle se ' +
+              'presenta en la sección inferior.'
       });
     }
     h += '<div class="blk"><div class="blk-head">' +
-      '<span class="blk-k">Evaluacion global del sistema</span></div>' +
+      '<span class="blk-k">Evaluación global del sistema</span></div>' +
       leads.map(function (o, i) { o.n = i + 1; return attrLead(o); }).join('') + '</div>';
 
     /* --- Riesgos de clasificacion ---------------------------------------
@@ -1786,13 +1786,13 @@
           '<span class="risk-n">' + esc(o.count) + '</span>' +
           (o.ci ? '<span class="risk-ci">' + esc(o.ci) + '</span>' : '') +
           '<p class="risk-s">' + esc(o.desc) +
-            '<span class="risk-lim">Limite de la aplicacion: ' + esc(o.lim) + '</span></p>' +
+            '<span class="risk-lim">Límite de la aplicación: ' + esc(o.lim) + '</span></p>' +
         '</div>';
       };
       var celdas = '';
       if (wEff) {
         celdas += riesgo({
-          k: 'Efectividad minima', help: ATTR_HELP.effective, value: pcPlain(wEff.effectiveness),
+          k: 'Efectividad mínima', help: ATTR_HELP.effective, value: pcPlain(wEff.effectiveness),
           tag: attrTag(a.effectiveness),
           count: wEff.correct + ' de ' + wEff.inspected + ' piezas',
           ci: ciText(wEff.effectivenessCiLow, wEff.effectivenessCiHigh, alpha),
@@ -1802,30 +1802,30 @@
       }
       if (wMiss && wMiss.missRate !== null) {
         celdas += riesgo({
-          k: 'Fuga maxima', help: ATTR_HELP.miss, value: pcPlain(wMiss.missRate),
+          k: 'Fuga máxima', help: ATTR_HELP.miss, value: pcPlain(wMiss.missRate),
           tag: attrTag(a.missRate),
           count: wMiss.missed + ' de ' + wMiss.rejectDecisions + ' decisiones',
           ci: ciText(wMiss.missRateCiLow, wMiss.missRateCiHigh, alpha),
-          desc: 'Aceptar una pieza cuyo estandar es "' + r.meta.rejectCategory + '". ' +
+          desc: 'Aceptar una pieza cuyo estándar es "' + r.meta.rejectCategory + '". ' +
                 'Mayor tasa individual observada.',
           lim: MSAAttribute.LIMITS.miss.ok + '%'
         });
       }
       if (wFa && wFa.falseAlarmRate !== null) {
         celdas += riesgo({
-          k: 'Falsa alarma maxima', help: ATTR_HELP.falseAlarm, value: pcPlain(wFa.falseAlarmRate),
+          k: 'Falsa alarma máxima', help: ATTR_HELP.falseAlarm, value: pcPlain(wFa.falseAlarmRate),
           tag: attrTag(a.falseAlarmRate),
           count: wFa.falseAlarms + ' de ' + wFa.acceptDecisions + ' decisiones',
           ci: ciText(wFa.falseAlarmRateCiLow, wFa.falseAlarmRateCiHigh, alpha),
-          desc: 'Rechazar una pieza cuyo estandar es "' + r.meta.acceptCategory + '". ' +
+          desc: 'Rechazar una pieza cuyo estándar es "' + r.meta.acceptCategory + '". ' +
                 'Mayor tasa individual observada.',
           lim: MSAAttribute.LIMITS.falseAlarm.ok + '%'
         });
       }
       h += '<div class="blk"><div class="blk-head">' +
-        '<span class="blk-k">Riesgos de clasificacion</span>' +
-        '<span class="blk-q">Como se equivoca el sistema? La fuga y la falsa alarma representan ' +
-          'errores distintos, por lo que utilizan denominadores y limites de evaluacion ' +
+        '<span class="blk-k">Riesgos de clasificación</span>' +
+        '<span class="blk-q">¿Cómo se equivoca el sistema? La fuga y la falsa alarma representan ' +
+          'errores distintos, por lo que utilizan denominadores y límites de evaluación ' +
           'diferentes.</span></div>' +
         '<div class="risk">' + celdas + '</div></div>';
     }
@@ -1838,19 +1838,19 @@
       var kOk = a.kappa && a.kappa.level === 'ok';
       h += '<div class="blk"><div class="blk-head">' +
         '<span class="blk-k">Indicador complementario</span>' +
-        '<span class="blk-q">La concordancia supera la esperada por azar?</span></div>' +
+        '<span class="blk-q">¿La concordancia supera la esperada por azar?</span></div>' +
         '<div class="comp">' +
           '<span class="comp-k" title="' + esc('Kappa: ' + ATTR_HELP.kappa) + '">Kappa ' +
             esc(m.kappaSource) + ' ' + INFO_ICON + '</span>' +
           '<span class="comp-v">' + esc(kfmt(m.kappa)) + '</span>' +
           (a.kappa ? '<span class="t ' + a.kappa.level + '">' +
             (kOk ? 'Concordancia adecuada' : 'Por debajo del criterio') + '</span>' : '') +
-          '<span class="comp-ref">Criterio de referencia: minimo recomendado ' +
+          '<span class="comp-ref">Criterio de referencia: mínimo recomendado ' +
             MSAAttribute.LIMITS.kappa.ok.toFixed(2) + '</span>' +
         '</div>' +
-        '<p class="comp-s">Mide la concordancia ' + esc(m.kappaSource) + ' despues de considerar ' +
-          'la concordancia que podria ocurrir por azar. Complementa los porcentajes de acuerdo y ' +
-          'no sustituye su interpretacion.</p></div>';
+        '<p class="comp-s">Mide la concordancia ' + esc(m.kappaSource) + ' después de considerar ' +
+          'la concordancia que podría ocurrir por azar. Complementa los porcentajes de acuerdo y ' +
+          'no sustituye su interpretación.</p></div>';
     }
 
     /* --- Concordancia por evaluador --------------------------------------
@@ -1861,17 +1861,17 @@
     var cols = [];
     if (r.withinAppraiser.length) {
       cols.push({ list: r.withinAppraiser, h: 'Consistencia consigo mismo', help: ATTR_HELP.within,
-        d: 'Indica si cada evaluador clasifica la misma pieza de la misma manera en todas las replicas.' });
+        d: 'Indica si cada evaluador clasifica la misma pieza de la misma manera en todas las réplicas.' });
     }
     if (r.vsStandard.length) {
-      cols.push({ list: r.vsStandard, h: 'Concordancia contra el estandar', help: ATTR_HELP.vsStd,
+      cols.push({ list: r.vsStandard, h: 'Concordancia contra el estándar', help: ATTR_HELP.vsStd,
         d: 'Indica si cada evaluador clasifica las piezas de acuerdo con el valor de referencia.' });
     }
     if (cols.length) {
       var cls = 'who-r cols-' + cols.length;
       h += '<div class="blk"><div class="blk-head">' +
         '<span class="blk-k">Concordancia por evaluador</span>' +
-        '<span class="blk-q">Donde se encuentran las diferencias?</span></div>';
+        '<span class="blk-q">¿Dónde se encuentran las diferencias?</span></div>';
       h += '<div class="' + cls + ' who-sub"><span></span>' +
         cols.map(function (c) {
           return '<span class="who-h">' + esc(c.h) + '<span class="who-d">' + esc(c.d) + '</span></span>';
@@ -1891,9 +1891,9 @@
         return '<div class="' + cls + '"><span class="who-n">' + esc(op) + '</span>' + celdas + '</div>';
       }).join('');
       h += '<p class="note">' + INFO_ICON + '<span>Las diferencias observadas pertenecen al ' +
-        'sistema de clasificacion. Utiliza estos resultados para identificar criterios ambiguos, ' +
-        'estandares insuficientes, necesidades de entrenamiento o ayudas visuales que deban ' +
-        'mejorarse. No utilices esta vista para calificar el desempeno laboral de personas.' +
+        'sistema de clasificación. Utiliza estos resultados para identificar criterios ambiguos, ' +
+        'estándares insuficientes, necesidades de entrenamiento o ayudas visuales que deban ' +
+        'mejorarse. No utilices esta vista para calificar el desempeño laboral de personas.' +
         '</span></p></div>';
     }
 
@@ -1918,34 +1918,34 @@
 
     /* Tabla 1. Dentro del evaluador */
     if (r.withinAppraiser.length) {
-      var t1 = head('Tabla 1. Concordancia dentro del evaluador (se repite a si mismo)', 'Evaluador');
+      var t1 = head('Tabla 1. Concordancia dentro del evaluador (se repite a sí mismo)', 'Evaluador');
       r.withinAppraiser.forEach(function (a) { t1 += rowHtml(a, a.operator); });
       $('agreeWithinTable').innerHTML = t1 + '</tbody>';
     } else {
       $('agreeWithinTable').innerHTML = '<caption>Tabla 1. Concordancia dentro del evaluador</caption>' +
-        '<tbody><tr><td>Con una sola replica no se puede medir.</td></tr></tbody>';
+        '<tbody><tr><td>Con una sola réplica no se puede medir.</td></tr></tbody>';
     }
 
     /* Tabla 2. Contra el estandar */
     if (r.vsStandard.length) {
-      var t2 = head('Tabla 2. Cada evaluador contra el estandar (se repite y ademas acierta)', 'Evaluador');
+      var t2 = head('Tabla 2. Cada evaluador contra el estándar (se repite y además acierta)', 'Evaluador');
       r.vsStandard.forEach(function (a) { t2 += rowHtml(a, a.operator); });
       $('agreeStdTable').innerHTML = t2 + '</tbody>';
     } else {
-      $('agreeStdTable').innerHTML = '<caption>Tabla 2. Contra el estandar</caption><tbody><tr><td>' +
-        'El estudio no trae estandar: no se puede saber si aciertan, solo si coinciden.' +
+      $('agreeStdTable').innerHTML = '<caption>Tabla 2. Contra el estándar</caption><tbody><tr><td>' +
+        'El estudio no trae estándar: no se puede saber si aciertan, solo si coinciden.' +
         '</td></tr></tbody>';
     }
 
     /* Tabla 3. Global */
     var t3 = head('Tabla 3. Concordancia global', 'Concordancia');
     t3 += rowHtml(r.betweenAppraisers, 'Entre evaluadores');
-    if (r.allVsStandard) t3 += rowHtml(r.allVsStandard, 'Todos contra el estandar');
+    if (r.allVsStandard) t3 += rowHtml(r.allVsStandard, 'Todos contra el estándar');
     $('agreeAllTable').innerHTML = t3 + '</tbody>';
 
     /* Tabla 4. Los dos errores */
     if (r.effectiveness.length) {
-      var t4 = '<caption>Tabla 4. Efectividad y los dos errores de inspeccion</caption><thead><tr>' +
+      var t4 = '<caption>Tabla 4. Efectividad y los dos errores de inspección</caption><thead><tr>' +
         '<th>Evaluador</th><th class="num">Efectividad</th><th class="num">Error de fuga</th>' +
         '<th class="num">Falsa alarma</th></tr></thead><tbody>';
       r.effectiveness.forEach(function (e) {
@@ -1977,18 +1977,18 @@
       $('agreeNote').innerHTML = 'Nota. Una pieza cuenta como concordante solo si TODAS las ' +
         'clasificaciones coinciden: dos aciertos y un fallo valen cero, no dos tercios. ' +
         'Rechazo = "' + esc(r.meta.rejectCategory) + '", conforme = "' + esc(r.meta.acceptCategory) +
-        '". Los umbrales de fuga (2 %) y falsa alarma (5 %) son distintos a proposito: dejar pasar ' +
-        'una pieza mala le llega al cliente, rechazar una buena se queda en la planta. ' +
+        '". Los umbrales de fuga (2 %) y falsa alarma (5 %) son distintos a propósito: dejar pasar ' +
+        'una pieza mala llega al cliente; rechazar una buena se queda en la planta. ' +
         'Los intervalos son de Clopper-Pearson al ' + Math.round(100 * (1 - r.meta.alpha)) +
-        ' %. Ojo con su anchura: la efectividad se cuenta sobre PIEZAS, que son ' +
-        'independientes, y los dos errores sobre DECISIONES, que no lo son -las replicas de ' +
-        'un evaluador sobre la misma pieza estan correlacionadas-, asi que esos dos ' +
-        'intervalos salen mas estrechos que la incertidumbre real.';
+        ' %. Atención a su anchura: la efectividad se cuenta sobre PIEZAS, que son ' +
+        'independientes, y los dos errores sobre DECISIONES, que no lo son (las réplicas de ' +
+        'un evaluador sobre la misma pieza están correlacionadas), así que esos dos ' +
+        'intervalos salen más estrechos que la incertidumbre real.';
     } else {
       $('errorRateTable').innerHTML = '';
       $('agreeNote').innerHTML = 'Nota. Una pieza cuenta como concordante solo si TODAS las ' +
         'clasificaciones coinciden. La efectividad, el error de fuga y la falsa alarma necesitan ' +
-        'estandar y escala binaria; por eso no aparecen aqui.';
+        'estándar y escala binaria; por eso no aparecen aquí.';
     }
 
     renderKappaTables(r);
@@ -2012,12 +2012,12 @@
   function renderKappaTables(r) {
     var head = function (cap, first) {
       return '<caption>' + cap + '</caption><thead><tr><th>' + first + '</th>' +
-        '<th class="num">Kappa</th><th class="num">Error estandar</th><th class="num">z</th>' +
+        '<th class="num">Kappa</th><th class="num">Error estándar</th><th class="num">z</th>' +
         '<th class="num">p</th><th>Criterio</th></tr></thead><tbody>';
     };
 
     if (r.kappaVsStandard.length) {
-      var t1 = head('Tabla 5. Kappa de Cohen contra el estandar', 'Evaluador');
+      var t1 = head('Tabla 5. Kappa de Cohen contra el estándar', 'Evaluador');
       r.kappaVsStandard.forEach(function (k) {
         t1 += kappaRow(k.operator, k.overall);
         k.byCategory.forEach(function (c) {
@@ -2027,12 +2027,12 @@
       if (r.kappaAllVsStandard) t1 += kappaRow('Todos los evaluadores', r.kappaAllVsStandard.overall);
       $('kappaStdTable').innerHTML = t1 + '</tbody>';
     } else {
-      $('kappaStdTable').innerHTML = '<caption>Tabla 5. Kappa contra el estandar</caption><tbody>' +
-        '<tr><td>El estudio no trae estandar.</td></tr></tbody>';
+      $('kappaStdTable').innerHTML = '<caption>Tabla 5. Kappa contra el estándar</caption><tbody>' +
+        '<tr><td>El estudio no trae estándar.</td></tr></tbody>';
     }
 
     if (r.kappaBetween) {
-      var t2 = head('Tabla 6. Kappa de Fleiss entre evaluadores', 'Categoria');
+      var t2 = head('Tabla 6. Kappa de Fleiss entre evaluadores', 'Categoría');
       t2 += kappaRow('Global', r.kappaBetween.overall);
       r.kappaBetween.byCategory.forEach(function (c) { t2 += kappaRow(c.category, c); });
       $('kappaBetweenTable').innerHTML = t2 + '</tbody>';
@@ -2041,11 +2041,11 @@
         '<tr><td>Con un solo evaluador no hay acuerdo entre evaluadores que medir.</td></tr></tbody>';
     }
 
-    $('kappaNote').innerHTML = 'Nota. Kappa mide el acuerdo que queda despues de descontar el que se ' +
-      'explica por azar: 1 es acuerdo perfecto, 0 es el que daria contestar al aventon, y negativo es ' +
-      'peor que el azar. El error estandar y el valor p son los de la hipotesis nula kappa = 0, es ' +
-      'decir "no hay mas acuerdo del que da la casualidad". Contra el estandar se usa kappa de Cohen ' +
-      '(dos juicios por decision: el del evaluador y la verdad); entre evaluadores, kappa de Fleiss, ' +
+    $('kappaNote').innerHTML = 'Nota. Kappa mide el acuerdo que queda después de descontar el que se ' +
+      'explica por azar: 1 es acuerdo perfecto, 0 es el que daría contestar al azar, y negativo es ' +
+      'peor que el azar. El error estándar y el valor p son los de la hipótesis nula kappa = 0, es ' +
+      'decir «no hay más acuerdo del que da la casualidad». Contra el estándar se usa kappa de Cohen ' +
+      '(dos juicios por decisión: el del evaluador y la verdad); entre evaluadores, kappa de Fleiss, ' +
       'que admite varios jueces por pieza.';
   }
 
@@ -2115,7 +2115,7 @@
     reader.onload = function () {
       var text = String(reader.result);
       // Se limpia ANTES de cargar: loadPayload deja sus propios avisos (el
-      // diseno que trae el archivo, por ejemplo) y borrarlos despues los
+      // diseño que trae el archivo, por ejemplo) y borrarlos después los
       // hacia invisibles.
       clearMessages($('configMsg'));
       try {
@@ -2130,7 +2130,7 @@
 
   function loadCSV(text) {
     var all = text.replace(/\r\n?/g, '\n').split('\n').filter(function (l) { return l.trim(); });
-    // Se ignoran las lineas que empiezan con # : no las escribe esta pagina,
+    // Se ignoran las líneas que empiezan con # : no las escribe esta página,
     // pero varias herramientas las usan como encabezado de comentario.
     var lines = all.filter(function (l) { return l.charAt(0) !== '#'; });
     if (!lines.length) throw new Error('el archivo no tiene filas de datos');
@@ -2145,8 +2145,8 @@
     var iStd = idxOf(head, ['estandar', 'estándar', 'standard', 'referencia', 'reference', 'verdad']);
     var iRep = idxOf(head, ['replica', 'réplica', 'replicate', 'repeticion', 'repetición']);
     if (iOp < 0 || iPt < 0 || iVal < 0) {
-      throw new Error('se esperan columnas operador, pieza y medicion o clasificacion ' +
-                      '(encabezado leido: ' + head.join(', ') + ')');
+      throw new Error('se esperan columnas operador, pieza y medición o clasificación ' +
+                      '(encabezado leído: ' + head.join(', ') + ')');
     }
     var rows = lines.slice(1).map(function (l) {
       var c = splitCSV(l, sep);
@@ -2187,10 +2187,10 @@
     return out;
   }
 
-  /* Antes de mirar el diseno hay que mirar el TIPO de dato: si las mediciones
-     no son numeros, no es un estudio de variables por mucho que las piezas se
-     repartan como cruzado. Se pide mayoria clara para no confundir un archivo
-     numerico con dos celdas mal escritas. */
+  /* Antes de mirar el diseño hay que mirar el TIPO de dato: si las mediciones
+     no son números, no es un estudio de variables por mucho que las piezas se
+     repartan como cruzado. Se pide mayoría clara para no confundir un archivo
+     numérico con dos celdas mal escritas. */
   function looksCategorical(rows) {
     var n = 0, text = 0;
     rows.forEach(function (r) {
@@ -2203,7 +2203,7 @@
   }
 
   /* extraNotes: avisos de quien llama, que salen antes que los del archivo
-     (pegar un bloque dice de donde salio la tabla). */
+     (pegar un bloque dice de donde salió la tabla). */
   function loadPayload(p, extraNotes) {
     var rows = p.data || [];
     if (!rows.length) throw new Error('no hay filas de datos');
@@ -2215,19 +2215,19 @@
       if (parts.indexOf(t) < 0) parts.push(t);
       if (!seenPart[oi][t]) { seenPart[oi][t] = true; partsByOp[oi].push(t); }
       var key = o + '\u0000' + t;
-      // Con columna replica el numero de replicas lo fija el mayor indice, no
-      // el conteo de filas: asi un archivo con huecos no encoge el estudio.
+      // Con columna réplica el número de réplicas lo fija el mayor índice, no
+      // el conteo de filas: así un archivo con huecos no encoge el estudio.
       counts[key] = Math.max(counts[key] || 0, r.replicate > 0 ? r.replicate : (counts[key] || 0) + 1);
     });
     var maxRep = Math.max.apply(null, Object.keys(counts).map(function (k) { return counts[k]; }));
 
-    /* A que metodo va este archivo. La decision entera vive en design.js, sin
-       DOM, y aqui solo se aplica: era estar pegada al DOM lo que hacia que la
-       unica manera de ver F-02 fuera abrir el navegador e importar.
+    /* A que método va este archivo. La decisión entera vive en design.js, sin
+       DOM, y aquí solo se aplica: era estar pegada al DOM lo que hacia que la
+       única manera de ver F-02 fuera abrir el navegador e importar.
 
-       Lo que cambio con F-02: el metodo que el archivo DECLARA (campo
+       Lo que cambio con F-02: el método que el archivo DECLARA (campo
        `method`, o su `format`) manda sobre lo que sugieran los nombres de las
-       piezas, y ningun cambio de metodo se deduce ya en silencio de esos
+       piezas, y ningún cambio de método se deduce ya en silencio de esos
        nombres. Lo que se deduce, se pregunta. */
     var categorical = looksCategorical(rows);
     var routed = MSADesign.route({
@@ -2235,7 +2235,7 @@
       explicitMethod: MSADesign.methodOfPayload(p),
       observed: MSADesign.observe(partsByOp),
       categorical: categorical,
-      /* F-06: numeros con dos o tres niveles enteros tienen la forma de un
+      /* F-06: números con dos o tres niveles enteros tienen la forma de un
          pasa / no pasa codificado. No decide nada: hace que se pregunte. */
       coded: categorical ? null : MSADesign.looksCoded(rows),
       isAvailable: function (id) { return methodById(id).available; }
@@ -2244,23 +2244,23 @@
     if (routed.changed) applyMethod(routed.method, false);
     if (routed.question && confirm(routed.question)) {
       applyMethod(routed.proposal, false);
-      notes.push('Metodo cambiado a ' + routed.proposal + ' porque lo confirmaste al importar. ' +
-                 'El archivo no declaraba metodo.');
+      notes.push('Método cambiado a ' + routed.proposal + ' porque lo confirmaste al importar. ' +
+                 'El archivo no declaraba método.');
     } else if (routed.question) {
       /* Cancelar es una respuesta, no un silencio: queda constancia de la
-         decision. Y si la pregunta era la de F-06, la respuesta se recuerda:
+         decisión. Y si la pregunta era la de F-06, la respuesta se recuerda:
          "son mediciones reales" no hay que contestarlo dos veces. */
       if (routed.codedNote) {
         state.codedOk = MSADesign.codedSignature(routed.coded);
         notes.push(routed.codedNote);
       } else {
-        notes.push('Se conservo el metodo ' + state.method + ': el archivo no declara metodo y los ' +
+        notes.push('Se conservó el método ' + state.method + ': el archivo no declara método y los ' +
                    'nombres de las piezas no bastan para deducirlo.');
       }
     }
 
-    /* Las categorias y el estandar salen del propio archivo. El estandar es
-       una propiedad de la pieza, asi que basta la primera fila que lo traiga. */
+    /* Las categorías y el estándar salen del propio archivo. El estándar es
+       una propiedad de la pieza, así que basta la primera fila que lo traiga. */
     if (isAttribute()) {
       var cats = [], std = {};
       rows.forEach(function (r) {
@@ -2276,21 +2276,21 @@
       state.standard = std;
       renderRejectOptions();
 
-      /* --- La categoria de rechazo que el archivo DECLARA -----------------
+      /* --- La categoría de rechazo que el archivo DECLARA -----------------
        *
-       * F-04 prohibe DEDUCIR cual categoria es la no conforme: tomarla del
-       * orden de aparicion intercambiaba la fuga con la falsa alarma, que
+       * F-04 prohibe DEDUCIR cual categoría es la no conforme: tomarla del
+       * orden de aparición intercambiaba la fuga con la falsa alarma, que
        * tienen umbrales y consecuencias opuestas. Un campo `rejectCategory`
-       * en la configuracion del archivo NO es una deduccion: es una eleccion
-       * declarada por quien escribio el archivo, igual que `categories`, que
+       * en la configuración del archivo NO es una deducción: es una elección
+       * declarada por quien escribió el archivo, igual que `categories`, que
        * ya se respeta. Ignorarla obligaba a re-elegir a mano algo que el
-       * archivo decia, y dejaba el estudio de ejemplo del repositorio sin sus
-       * tres cifras de decision al importarlo.
+       * archivo decía, y dejaba el estudio de ejemplo del repositorio sin sus
+       * tres cifras de decisión al importarlo.
        *
-       * Lo que F-04 protege se conserva entero: la eleccion queda VISIBLE en
+       * Lo que F-04 protege se conserva entero: la elección queda VISIBLE en
        * el desplegable -no se calcula con un valor que el usuario no ve- y se
-       * dice de donde salio, para que un archivo con el lado equivocado se
-       * pueda cazar. Y se valida contra las categorias que traen los datos:
+       * dice de donde salió, para que un archivo con el lado equivocado se
+       * pueda cazar. Y se valida contra las categorías que traen los datos:
        * una que no aparece no se aplica, y se avisa en vez de callar.
        * ------------------------------------------------------------------ */
       var declarada = p.config && typeof p.config.rejectCategory === 'string'
@@ -2299,34 +2299,34 @@
         var sel = $('rejectCategory');
         if (cats.indexOf(declarada) >= 0) sel.value = declarada;
         if (sel.value === declarada) {
-          notes.push('El archivo declara "' + declarada + '" como pieza NO CONFORME y se aplico ' +
-            'esa eleccion, que puedes ver y cambiar arriba. De ella dependen la efectividad, el ' +
+          notes.push('El archivo declara "' + declarada + '" como pieza NO CONFORME y se aplicó ' +
+            'esa elección, que puedes ver y cambiar arriba. De ella dependen la efectividad, el ' +
             'error de fuga y la falsa alarma: si el archivo trae el lado equivocado, los dos ' +
             'errores salen intercambiados.');
         } else {
-          notes.push('El archivo declara "' + declarada + '" como categoria de rechazo, pero esa ' +
-            'categoria no aparece en los datos' +
+          notes.push('El archivo declara "' + declarada + '" como categoría de rechazo, pero esa ' +
+            'categoría no aparece en los datos' +
             (cats.length ? ', que traen "' + cats.join('" y "') + '"' : '') +
-            '. No se aplico: elige arriba cual significa pieza NO CONFORME.');
+            '. No se aplicó: elige arriba cuál significa pieza NO CONFORME.');
         }
       }
 
-      /* Las categorias del archivo salen en orden de aparicion, que no dice
+      /* Las categorías del archivo salen en orden de aparición, que no dice
          nada de cual es el no conforme. Antes se preseleccionaba la segunda y
-         se calculaba con ella; ahora se pide, porque de esa eleccion depende
+         se calculaba con ella; ahora se pide, porque de esa elección depende
          cual error es la fuga y cual la falsa alarma. */
       if (cats.length === 2 && Object.keys(std).length && !$('rejectCategory').value) {
-        notes.push('El archivo trae estandar y dos categorias ("' + cats.join('" y "') + '"). ' +
-          'Elige arriba cual significa pieza NO CONFORME: de esa eleccion dependen la efectividad, ' +
+        notes.push('El archivo trae estándar y dos categorías ("' + cats.join('" y "') + '"). ' +
+          'Elige arriba cuál significa pieza NO CONFORME: de esa elección dependen la efectividad, ' +
           'el error de fuga y la falsa alarma, y el orden de las filas del archivo no lo dice.');
       }
     }
 
     var perOp = partsByOp.map(function (g) { return g.length; });
     if (isNested() && Math.min.apply(null, perOp) !== Math.max.apply(null, perOp)) {
-      notes.push('Los operadores no traen el mismo numero de lotes (entre ' +
+      notes.push('Los operadores no traen el mismo número de lotes (entre ' +
         Math.min.apply(null, perOp) + ' y ' + Math.max.apply(null, perOp) +
-        '): la tabla se arma con ' + perOp[0] + ' y las celdas que sobren quedan vacias.');
+        '): la tabla se arma con ' + perOp[0] + ' y las celdas que sobren quedan vacías.');
     }
 
     if (p.config) {
@@ -2343,9 +2343,9 @@
     }
 
     state.operators = ops;
-    /* Cada metodo se queda con la estructura que le toca, y no se pisa la del
+    /* Cada método se queda con la estructura que le toca, y no se pisa la del
        otro: en el cruzado la lista de piezas es una sola y compartida; en el
-       anidado cada operador trae la suya, y ahi los nombres si pueden
+       anidado cada operador trae la suya, y ahí los nombres si pueden
        coincidir entre operadores porque la identidad es el par. */
     if (isNested()) state.partsByOperator = partsByOp.map(function (g) { return g.slice(); });
     else state.parts = parts;
@@ -2374,20 +2374,20 @@
 
   function cssEsc(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
-  /* Despues de cargar el ejemplo, el siguiente paso es Calcular: se lleva la
-     columna hasta el boton y se resalta un momento. Antes la carga dejaba la
-     vista arriba de la tabla de captura y el boton quedaba fuera de pantalla,
+  /* Después de cargar el ejemplo, el siguiente paso es Calcular: se lleva la
+     columna hasta el botón y se resalta un momento. Antes la carga dejaba la
+     vista arriba de la tabla de captura y el botón quedaba fuera de pantalla,
      sin pista de que hacer. El resalte se quita solo, o al pulsar. */
   var attentionTimer = null;
 
-  /* Avisa a la guia paso a paso (guide.js) de que algo cambio: metodo, tabla,
-     captura, resultado, ejemplo. La guia lee el estado de la pagina; esto solo
+  /* Avisa a la guia paso a paso (guide.js) de que algo cambio: método, tabla,
+     captura, resultado, ejemplo. La guia lee el estado de la página; esto solo
      le dice cuando mirar. */
   function notifyState(reason) {
     document.dispatchEvent(new CustomEvent('msa:state', { detail: { reason: reason } }));
   }
 
-  /* Cambiar de metodo empieza otro estudio: la vista vuelve al principio de
+  /* Cambiar de método empieza otro estudio: la vista vuelve al principio de
      la captura y de los resultados, no se queda a media tabla anterior. */
   function resetScroll() {
     clearTimeout(attentionTimer);
@@ -2415,15 +2415,15 @@
     }, reduce ? 0 : 450);
   }
 
-  /* Ejemplo del metodo de atributos. NO es un dataset publicado: es un caso
-     construido a mano para que se vea el metodo funcionando, con 30 piezas,
-     3 evaluadores y 3 replicas. El estandar alterna buena/mala (15 y 15), que
+  /* Ejemplo del método de atributos. NO es un dataset publicado: es un caso
+     construido a mano para que se vea el método funcionando, con 30 piezas,
+     3 evaluadores y 3 réplicas. El estándar alterna buena/mala (15 y 15), que
      es la mezcla que pide AIAG, y los errores se concentran en seis piezas de
-     la zona limite. Cada evaluador falla de una manera distinta a proposito:
-     Ana rechaza de mas una pieza buena, Beto deja pasar dos malas sin
-     contradecirse nunca, y Cruz se contradice en tres. Asi se ve que las
+     la zona límite. Cada evaluador falla de una manera distinta a propósito:
+     Ana rechaza de más una pieza buena, Beto deja pasar dos malas sin
+     contradecirse nunca, y Cruz se contradice en tres. Así se ve que las
      cifras separan tres problemas que no se arreglan igual.
-     P = Pasa, N = No pasa; cada evaluador trae 30 piezas x 3 replicas. */
+     P = Pasa, N = No pasa; cada evaluador trae 30 piezas x 3 réplicas. */
   var ATTR_DEMO = {
     standard: 'PNPNPNPNPNPNPNPNPNPNPNPNPNPNPN',
     ratings: {
@@ -2436,7 +2436,7 @@
     }
   };
 
-  /* Dataset de demostracion: apendice del manual AIAG MSA 4a ed. */
+  /* Dataset de demostracion: apéndice del manual AIAG MSA 4.ª ed. */
   var AIAG = [
     [0.29, 0.41, 0.64, 0.08, 0.25, 0.07, 0.04, -0.11, -0.15],
     [-0.56, -0.68, -0.58, -0.47, -1.22, -0.68, -1.38, -1.13, -0.96],
@@ -2449,7 +2449,7 @@
     [2.26, 1.99, 2.01, 1.80, 2.12, 2.19, 1.77, 1.45, 1.87],
     [-1.36, -1.25, -1.31, -1.68, -1.62, -1.50, -1.49, -1.77, -2.16]
   ];
-  /* El boton de ejemplo carga el dataset que le toca al metodo activo.
+  /* El botón de ejemplo carga el dataset que le toca al método activo.
      En el anidado son las MISMAS mediciones con las piezas renumeradas 1 a 30,
      para que ninguna la midan dos operadores: es el caso con el que se valida
      el motor anidado (ver tests/tests-nested.js). No es un estudio destructivo
@@ -2469,7 +2469,7 @@
     guideToCalculate();
     if (nested) {
       showMessages($('configMsg'), [], ['Ejemplo AIAG renumerado como 30 lotes: sirve para ver el ' +
-        'metodo, no es una prueba destructiva real.']);
+        'método, no es una prueba destructiva real.']);
     }
   }
 
@@ -2493,15 +2493,15 @@
     });
     loadPayload({ data: rows });
     showMessages($('configMsg'), [], ['Ejemplo cargado. NO es un dataset publicado: es un caso ' +
-      'construido a mano -30 piezas, 3 evaluadores, 3 replicas- para ver el metodo funcionando. ' +
-      'Cada evaluador falla distinto a proposito: Ana rechaza de mas una pieza buena, Beto deja ' +
-      'pasar dos malas sin contradecirse nunca, y Cruz se contradice en tres. Fijate en que las ' +
+      'construido a mano (30 piezas, 3 evaluadores, 3 réplicas) para ver el método funcionando. ' +
+      'Cada evaluador falla distinto a propósito: Ana rechaza de más una pieza buena, Beto deja ' +
+      'pasar dos malas sin contradecirse nunca, y Cruz se contradice en tres. Observa cómo las ' +
       'cifras separan los tres problemas.']);
     guideToCalculate();
   }
 
   function clearData() {
-    if (!confirm('Se borraran todas las mediciones capturadas. Continuar?')) return;
+    if (!confirm('Se borrarán todas las mediciones capturadas. ¿Limpiar las mediciones?')) return;
     inputs().forEach(function (i) { i.value = ''; });
     validateLive();
     $('resultsSection').hidden = true;
@@ -2511,7 +2511,7 @@
   }
 
   function resetAll() {
-    if (!confirm('Se reiniciara el estudio completo (configuracion y datos). Continuar?')) return;
+    if (!confirm('Se borrarán la configuración y los datos del estudio. ¿Reiniciar el estudio?')) return;
     state = { method: state.method, operators: [], parts: [], partsByOperator: [],
               replicates: 2, result: null, stamp: null, standard: {}, codedOk: '' };
     $('numOperators').value = 3; $('numParts').value = 10; $('numReplicates').value = 3;
@@ -2533,28 +2533,28 @@
 
   /* ------------------------------------------------------------------ *
    * Reporte impreso
-   * Imprimir la pagina tal cual sacaba solo la pestana abierta (cero
-   * graficas), la tabla de captura con sus recuadros vacios y la barra de
-   * herramientas. Aqui se arma el reporte: encabezado con el nombre del
-   * estudio y sus parametros, y anexo con las mediciones como texto. El resto
-   * (veredictos, tablas, graficas) es el mismo DOM de pantalla, repaginado por
-   * la hoja de estilos de impresion.
+   * Imprimir la página tal cual sacaba solo la pestana abierta (cero
+   * gráficas), la tabla de captura con sus recuadros vacios y la barra de
+   * herramientas. Aquí se arma el reporte: encabezado con el nombre del
+   * estudio y sus parámetros, y anexo con las mediciones como texto. El resto
+   * (veredictos, tablas, gráficas) es el mismo DOM de pantalla, repaginado por
+   * la hoja de estilos de impresión.
    * ------------------------------------------------------------------ */
   var printRestore = null;
 
   function preparePrint() {
-    if (printRestore) return;                       // ya preparado (Ctrl+P sobre el boton)
+    if (printRestore) return;                       // ya preparado (Ctrl+P sobre el botón)
     var theme = currentTheme();
     var revealed = [], unfolded = [];
 
     /* EL RESTAURADOR SE REGISTRA ANTES DE TOCAR LA PANTALLA.
-       Antes se armaba al final, asi que si la preparacion fallaba a mitad --
+       Antes se armaba al final, así que si la preparacion fallaba a mitad --
        y F-03 era exactamente eso: el encabezado lanzaba TypeError en
        atributos -- la pantalla se quedaba rota y sin manera de volver:
-       paneles del otro metodo revelados, tema claro forzado sobre un usuario
-       que tenia el oscuro, y ningun printRestore que el evento afterprint
+       paneles del otro método revelados, tema claro forzado sobre un usuario
+       que tenia el oscuro, y ningún printRestore que el evento afterprint
        pudiera llamar. Registrar primero cuesta nada y quita ese modo de fallo
-       entero: pase lo que pase despues, la pantalla vuelve a su sitio. */
+       entero: pase lo que pase después, la pantalla vuelve a su sitio. */
     printRestore = function () {
       revealed.forEach(function (el) { el.hidden = true; });
       unfolded.forEach(function (el) { el.open = false; });
@@ -2565,27 +2565,27 @@
 
     try {
       /* Los paneles ocultos hay que revelarlos ANTES de imprimir: un lienzo
-         que nunca estuvo visible se dibujo en 0x0 y saldria en blanco. Solo
-         los del metodo ACTIVO: los del otro existen en el mismo HTML y
-         saldrian impresos con sus tablas vacias. */
+         que nunca estuvo visible se dibujo en 0x0 y saldría en blanco. Solo
+         los del método ACTIVO: los del otro existen en el mismo HTML y
+         saldrían impresos con sus tablas vacías. */
       var method = state.method;
       [].slice.call(document.querySelectorAll('.tab-panel[hidden]'))
         .filter(function (el) { return appliesToMethod(el, method); })
         .forEach(function (el) { el.hidden = false; revealed.push(el); });
-      /* Los supuestos del metodo van plegados en pantalla, pero el papel no
+      /* Los supuestos del método van plegados en pantalla, pero el papel no
          se puede desplegar: se imprimen abiertos y se vuelven a plegar. */
       [].slice.call(document.querySelectorAll('#resultMsg details.assumptions:not([open])'))
         .forEach(function (el) { el.open = true; unfolded.push(el); });
       // El tema oscuro se imprimiria con fondos negros; los lienzos son mapas
-      // de bits, asi que no basta con CSS: hay que redibujar en claro.
+      // de bits, así que no basta con CSS: hay que redibujar en claro.
       if (theme === 'dark') applyTheme('light', false);
       buildPrintHeader();
       buildPrintAnnex();
       void document.body.offsetHeight;              // fuerza el reflujo antes de medir
       MSACharts.resizeAll();
     } catch (e) {
-      /* Que el reporte salga incompleto es malo; que la aplicacion se quede
-         rota despues de imprimir es peor. Se deja constancia visible en el
+      /* Que el reporte salga incompleto es malo; que la aplicación se quede
+         rota después de imprimir es peor. Se deja constancia visible en el
          propio encabezado -- para que nadie firme un reporte creyendo que
          esta completo -- y se sigue: el restaurador ya esta puesto. */
       try {
@@ -2599,10 +2599,10 @@
 
   function restoreAfterPrint() { if (printRestore) printRestore(); }
 
-  /* Capa fina sobre MSAReport.headerRows: aqui solo se lee la pantalla y se
-     pinta. Que filas van en cada metodo lo decide el modelo puro, que se
+  /* Capa fina sobre MSAReport.headerRows: aquí solo se lee la pantalla y se
+     pinta. Que filas van en cada método lo decide el modelo puro, que se
      prueba en Node contra los tres resultados reales (tests/tests-report.js).
-     Mientras esa decision vivio aqui dentro, la unica manera de descubrir que
+     Mientras esa decisión vivio aquí dentro, la única manera de descubrir que
      estaba rota era abrir el navegador e imprimir. */
   function buildPrintHeader() {
     var m = activeMethod();
@@ -2617,18 +2617,18 @@
       spec: specLabel(),
       multiplier: $('svMultiplier').value,
       alpha: $('alpha').value,
-      /* F-05. El boton queda deshabilitado cuando el resultado caduco, pero
-         Ctrl+P dispara beforeprint igual, asi que la regla vive tambien aqui:
+      /* F-05. El botón queda deshabilitado cuando el resultado caduco, pero
+         Ctrl+P dispara beforeprint igual, así que la regla vive también aquí:
          un resultado que ya no es de estos datos no se imprime como si lo
          fuera. El modelo lo trata como "sin calcular" y lo dice. */
       stale: resultIsStale(),
-      /* F-03.1: antes de calcular no hay resultado del que sacar la categoria
+      /* F-03.1: antes de calcular no hay resultado del que sacar la categoría
          de rechazo, y el encabezado de un estudio de atributos sin calcular la
          necesita. Se lee de la pantalla, como el resto de este contexto. */
       rejectCategory: $('rejectCategory') ? $('rejectCategory').value : ''
     });
-    /* El subtitulo sale del metodo activo, no del atributo data-method del
-       documento: si ese atributo faltara, methodById cae al primer metodo y el
+    /* El subtitulo sale del método activo, no del atributo data-method del
+       documento: si ese atributo faltara, methodById cae al primer método y el
        reporte de un estudio de atributos se encabezaria "Crossed ANOVA". */
     $('printHeader').innerHTML =
       '<h1 class="rep-title">' + esc(studyName() || 'Estudio MSA') + '</h1>' +
@@ -2645,7 +2645,7 @@
     if (lsl && usl) return 'LSL = ' + lsl + ' , USL = ' + usl;
     if (lsl) return 'LSL = ' + lsl + ' (unilateral)';
     if (usl) return 'USL = ' + usl + ' (unilateral)';
-    return 'Sin especificacion';
+    return 'Sin especificación';
   }
 
   function buildPrintAnnex() {
@@ -2656,7 +2656,7 @@
       '</h2><table><thead><tr>' +
       '<th class="txt">' + (attr ? 'Evaluador' : 'Operador') + '</th><th class="txt">' +
       activeMethod().partWord + '</th>' +
-      (withStd ? '<th class="txt">Estandar</th>' : '');
+      (withStd ? '<th class="txt">Estándar</th>' : '');
     for (var i = 1; i <= k; i++) h += '<th>' + activeMethod().repWord + ' ' + i + '</th>';
     h += '</tr></thead><tbody>';
     var n = 0;
@@ -2675,11 +2675,11 @@
     h += '</tbody></table><p class="annex-note">' + n +
       (attr ? ' clasificaciones capturadas. ' : ' mediciones capturadas. ') +
       (resultIsStale()
-        /* F-05: la frase de siempre seria falsa aqui. Se dice lo contrario,
+        /* F-05: la frase de siempre seria falsa aquí. Se dice lo contrario,
            en el mismo sitio donde el lector la buscaria. */
-        ? 'ATENCION: los datos cambiaron despues del ultimo calculo, asi que los resultados de ' +
-          'este reporte NO salen de estas mediciones. Recalcula antes de usarlo.'
-        : 'Los calculos de este reporte salen exactamente de estos datos.') + '</p>';
+        ? 'ATENCIÓN: los datos cambiaron después del último cálculo, así que los resultados de ' +
+          'este reporte NO salen de estas mediciones. Vuelve a calcular antes de usarlo.'
+        : 'Los cálculos de este reporte salen exactamente de estos datos.') + '</p>';
     $('printAnnex').innerHTML = h;
   }
 
@@ -2701,8 +2701,8 @@
     CONFIG_FIELDS.forEach(function (f) {
       $(f.id).addEventListener('input', validateConfig);
     });
-    /* Cambiar las categorias rehace el desplegable de rechazo, la tabla de
-       estandar y las celdas de captura: las tres muestran la misma lista. */
+    /* Cambiar las categorías rehace el desplegable de rechazo, la tabla de
+       estándar y las celdas de captura: las tres muestran la misma lista. */
     if ($('categories')) {
       renderRejectOptions();
       $('categories').addEventListener('input', function () {
@@ -2718,7 +2718,7 @@
         if (validateConfig()) renderNameInputs();
       });
     });
-    // Las casillas se rehacen al cambiar el tamano; el contenedor no.
+    // Las casillas se rehacen al cambiar el tamaño; el contenedor no.
     wireNamePaste($('operatorNames'), 'operators');
     wireNamePaste($('partNames'), 'parts');
     $('generateBtn').addEventListener('click', function () { buildDataTable(true); });
@@ -2728,14 +2728,14 @@
     $('recalcBtn').addEventListener('click', calculate);
     $('staleRecalcBtn').addEventListener('click', calculate);
     $('demoBtn').addEventListener('click', loadDemo);
-    // El estado vacio ofrece las mismas dos salidas que la barra.
+    // El estado vacío ofrece las mismas dos salidas que la barra.
     $('emptyDemoBtn').addEventListener('click', loadDemo);
     $('emptyImportBtn').addEventListener('click', function () { $('importFile').click(); });
     $('clearDataBtn').addEventListener('click', clearData);
     $('resetBtn').addEventListener('click', resetAll);
     $('exportCsvBtn').addEventListener('click', exportCSV);
     $('printBtn').addEventListener('click', function () { preparePrint(); window.print(); });
-    // Ctrl+P tambien debe salir como reporte, no como pantallazo de la app.
+    // Ctrl+P también debe salir como reporte, no como pantallazo de la app.
     window.addEventListener('beforeprint', preparePrint);
     window.addEventListener('afterprint', restoreAfterPrint);
     $('importBtn').addEventListener('click', function () { $('importFile').click(); });

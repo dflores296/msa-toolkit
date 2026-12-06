@@ -158,7 +158,7 @@ async function capture(browser, port, tag, outDir) {
     return captured.text();
   });
 
-  await page.click('.tab-btn[data-tab="graficas"]');
+  await page.click('.tab-btn[data-tab="gráficas"]');
   await page.waitForTimeout(700);
   var boxes = await page.$$('.chart-box');
   out.graficas = [];
@@ -210,7 +210,7 @@ async function capture(browser, port, tag, outDir) {
     browser = await chromium.launch(
       process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {});
 
-    console.log('Metodo: ' + METHOD);
+    console.log('Método: ' + METHOD);
     console.log('Base:   ' + BASE_REV + ' (' + sha + ')');
     console.log('Ahora:  arbol de trabajo\n');
 
@@ -229,7 +229,7 @@ async function capture(browser, port, tag, outDir) {
 
     console.log(diffs
       ? '\n' + diffs + ' diferencia(s) en ' + METHOD + '. Imagenes en ' + outDir +
-        '\nSi el cambio era a proposito, confirma que la diferencia es la que buscabas.'
+        '\nSi el cambio era a propósito, confirma que la diferencia es la que buscabas.'
       : '\nSin diferencias: ' + METHOD + ' se ve y se calcula igual que en ' + sha + '.');
     process.exitCode = diffs ? 1 : 0;
   } finally {

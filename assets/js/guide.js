@@ -43,13 +43,13 @@
     var bad = ['numOperators', 'numParts', 'numReplicates'].some(function (id) {
       var el = $(id); return !el || el.value.trim() === '' || !el.checkValidity() || el.classList.contains('invalid');
     });
-    return bad || $('generateBtn').disabled ? 'corrige el tamano: cada campo, un entero dentro de su rango' : '';
+    return bad || $('generateBtn').disabled ? 'corrige el tamaño: cada campo, un entero dentro de su rango' : '';
   }
   function needCategories() {
     var cats = (($('categories') || {}).value || '').split(',')
       .map(function (c) { return c.trim(); }).filter(function (c, i, a) { return c && a.indexOf(c) === i; });
-    if (cats.length < 2) return 'escribe al menos dos categorias, separadas por coma';
-    if (cats.length === 2 && !$('rejectCategory').value) return 'elige la categoria de rechazo';
+    if (cats.length < 2) return 'escribe al menos dos categorías, separadas por coma';
+    if (cats.length === 2 && !$('rejectCategory').value) return 'elige la categoría de rechazo';
     return '';
   }
   /* Un nombre vacio no falta: el programa pone uno. Lo que impide seguir es
@@ -74,7 +74,7 @@
   function needSpecs() {
     var ids = ['lsl', 'usl', 'tolerance', 'historicalSigma', 'processMean'];
     if (ids.some(function (id) { return isNaN(num(id)) && num(id) !== null; })) {
-      return 'las especificaciones deben ser numeros (punto o coma decimal)';
+      return 'las especificaciones deben ser números (punto o coma decimal)';
     }
     var lsl = num('lsl'), usl = num('usl');
     if (lsl !== null && usl !== null && usl <= lsl) return 'USL tiene que ser mayor que LSL';
@@ -88,30 +88,30 @@
 
     { id: 'tamano', target: '#numOperators, #numParts, #numReplicates', need: needSize,
       fields: '#numOperators, #numParts, #numReplicates',
-      title: 'Tamano del estudio',
+      title: 'Tamaño del estudio',
       text: {
-        cruzado: 'Operadores, piezas y replicas. AIAG sugiere 3 operadores, 10 piezas y 3 replicas; ' +
+        cruzado: 'Operadores, piezas y réplicas. AIAG sugiere 3 operadores, 10 piezas y 3 réplicas; ' +
           'todos miden LAS MISMAS piezas, y las piezas deben cubrir el rango del proceso.',
         anidado: 'Operadores, lotes por operador y muestras por lote. Cada muestra es otra pieza del ' +
           'lote. Sugerido: 3, 10 y 3.',
-        atributos: 'Evaluadores, piezas y replicas. AIAG sugiere unas 50 piezas, 3 evaluadores y ' +
-          '3 replicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.'
+        atributos: 'Evaluadores, piezas y réplicas. AIAG sugiere unas 50 piezas, 3 evaluadores y ' +
+          '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.'
       } },
 
     { id: 'categorias', methods: ['atributos'], target: '#categories', need: needCategories,
       fields: '#categories, #rejectCategory',
-      title: 'Categorias y categoria de rechazo',
-      text: 'Las clasificaciones posibles, separadas por coma. Con dos, elige cual es la de rechazo: ' +
+      title: 'Categorías y categoría de rechazo',
+      text: 'Las clasificaciones posibles, separadas por coma. Con dos, elige cuál es la de rechazo: ' +
         'sin ella no se calculan efectividad, fuga ni falsa alarma.' },
 
     { id: 'nombres', area: '.namelist-cols', need: needNames,
       fields: '#operatorNames input, #partNames input',
       title: 'Nombres',
       text: {
-        cruzado: 'Opcional. Escribe los nombres reales de operadores y piezas; salen en las graficas ' +
+        cruzado: 'Opcional. Escribe los nombres reales de operadores y piezas; salen en las gráficas ' +
           'y en el reporte.',
-        anidado: 'Opcional. Los lotes se listan bajo el operador que los midio, y puedes numerarlos ' +
-          '1..n en cada uno: el "1" de uno y el "1" de otro son lotes distintos.',
+        anidado: 'Opcional. Los lotes se listan bajo el operador que los midió, y puedes numerarlos ' +
+          '1..n en cada uno: el «1» de uno y el «1» de otro son lotes distintos.',
         atributos: 'Opcional. Escribe los nombres reales de evaluadores y piezas; salen en las tablas ' +
           'y en el reporte.'
       } },
@@ -119,12 +119,12 @@
     { id: 'tabla', target: '#generateBtn', milestone: tableReady, doneOn: 'table',
       need: function () { return tableReady() ? '' : 'pulsa Generar tabla'; },
       title: 'Generar la tabla',
-      text: 'Pulsa Generar tabla para armar la rejilla de captura con este tamano y estos nombres. ' +
-        'Si despues cambias el tamano, el boton dice Regenerar tabla.' },
+      text: 'Pulsa Generar tabla para armar la rejilla de captura con este tamaño y estos nombres. ' +
+        'Si después cambias el tamaño, el botón dice Regenerar tabla.' },
 
     { id: 'estandar', methods: ['atributos'], area: '#standardTable', fields: '#standardTable select',
-      title: 'Estandar de cada pieza',
-      text: 'Opcional. La clasificacion correcta de cada pieza. Sin estandar solo se sabe si los ' +
+      title: 'Estándar de cada pieza',
+      text: 'Opcional. La clasificación correcta de cada pieza. Sin estándar solo se sabe si los ' +
         'evaluadores coinciden, no si aciertan.' },
 
     { id: 'captura', area: '#captureSection .capture-scroll', milestone: captureDone,
@@ -133,56 +133,57 @@
         if (captureDone()) return '';
         var empty = [].slice.call(document.querySelectorAll('#dataTable input, #dataTable select'))
           .filter(function (f) { return f.value.trim() === ''; }).length;
-        return empty ? 'faltan ' + empty + ' celda(s) por capturar' : 'corrige las celdas marcadas en rojo';
+        return empty ? (empty === 1 ? 'falta 1 celda por capturar' : 'faltan ' + empty + ' celdas por capturar')
+                     : 'corrige las celdas marcadas en rojo';
       },
       title: 'Capturar',
       text: {
-        cruzado: 'Escribe cada medicion, o copia un bloque desde Excel y pegalo en la primera celda: ' +
+        cruzado: 'Escribe cada medición, o copia un bloque desde Excel y pégalo en la primera celda: ' +
           'se reparte solo. Se acepta punto o coma decimal.',
-        anidado: 'Una medicion por muestra. Puedes pegar un bloque desde Excel en la primera celda: ' +
+        anidado: 'Una medición por muestra. Puedes pegar un bloque desde Excel en la primera celda: ' +
           'se reparte solo.',
-        atributos: 'Elige la categoria de cada celda: lo que cada evaluador dijo de cada pieza en ' +
-          'cada replica.'
+        atributos: 'Elige la categoría de cada celda: lo que cada evaluador dijo de cada pieza en ' +
+          'cada réplica.'
       } },
 
     { id: 'especificacion', methods: ['cruzado', 'anidado'], target: '#lsl', need: needSpecs,
       fields: '#lsl, #usl, #tolerance, #historicalSigma, #processMean',
-      title: 'Especificacion',
+      title: 'Especificación',
       text: 'Opcional. Con LSL y USL, o con la tolerancia directa, aparece el % Tolerance. Sin ellos ' +
-        'solo se juzga contra la variacion del estudio.' },
+        'solo se juzga contra la variación del estudio.' },
 
     { id: 'opciones', methods: ['cruzado', 'anidado'], target: '#svMultiplier',
       fields: '#svMultiplier, #interactionMode, #alpha, #confLevel, #fDenominator',
-      title: 'Opciones de calculo',
+      title: 'Opciones de cálculo',
       text: {
-        cruzado: 'Multiplicador, interaccion, alfa y denominador de F. Si no tienes una razon para ' +
+        cruzado: 'Multiplicador, interacción, alfa y denominador de F. Si no tienes una razón para ' +
           'cambiarlos, los valores por defecto son los de AIAG y Minitab.',
-        anidado: 'Multiplicador y confianza del intervalo. El anidado no tiene interaccion que ' +
+        anidado: 'Multiplicador y confianza del intervalo. El anidado no tiene interacción que ' +
           'probar, por eso no hay alfa ni denominador.'
       } },
 
     { id: 'calcular', target: '#calcBtn', milestone: resultReady, doneOn: 'result',
       need: function () { return resultReady() ? '' : 'pulsa Calcular'; },
       title: 'Calcular',
-      text: 'Con la captura completa, pulsa Calcular. Si despues cambias un dato, el resultado se ' +
-        'marca como desactualizado hasta recalcular.' },
+      text: 'Con la captura completa, pulsa Calcular. Si después cambias un dato, el resultado se ' +
+        'marca como desactualizado hasta que vuelvas a calcular.' },
 
     /* El dictamen ya es la tarjeta que flota: se lleva a la vista y nada mas. */
     { id: 'dictamen', view: { cruzado: '#msaSummary', anidado: '#msaSummary', atributos: '#verdicts' },
       title: 'Leer el dictamen',
       text: {
-        cruzado: 'Deciden el % Study Variation y, si diste especificacion, el % Tolerance: menos de ' +
-          '10 % aceptable, mas de 30 % no aceptable. El intervalo matiza, no dictamina.',
-        anidado: 'Deciden el % Study Variation y, si diste especificacion, el % Tolerance: menos de ' +
-          '10 % aceptable, mas de 30 % no aceptable. El intervalo matiza, no dictamina.',
-        atributos: 'Primero, si el sistema acierta contra el estandar; luego, si los evaluadores ' +
-          'coinciden; despues fuga y falsa alarma, que se juzgan contra 2 % y 5 %.'
+        cruzado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
+          '10 % aceptable, más de 30 % no aceptable. El intervalo matiza, no dictamina.',
+        anidado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
+          '10 % aceptable, más de 30 % no aceptable. El intervalo matiza, no dictamina.',
+        atributos: 'Primero, si el sistema acierta contra el estándar; luego, si los evaluadores ' +
+          'coinciden; después fuga y falsa alarma, que se juzgan contra 2 % y 5 %.'
       } },
 
     { id: 'imprimir', target: '#printBtn',
       title: 'Imprimir el reporte',
-      text: 'Imprimir / PDF arma un reporte completo -portada, dictamen, tablas, graficas y anexo ' +
-        'con los datos-, no una captura de pantalla.' }
+      text: 'Imprimir / PDF arma un reporte completo (portada, dictamen, tablas, gráficas y anexo ' +
+        'con los datos), no una captura de pantalla.' }
   ];
 
   var on = false, index = 0, marks = {}, marked = [], markedStep = null, card = null, seenMethod = null;
@@ -245,7 +246,7 @@
       '<p class="guide-title">' + step.title + '</p>' +
       '<p class="guide-text">' + pick(step.text) + '</p>' +
       '<div class="guide-actions"><span class="guide-hint" id="guideHint"></span>' +
-        '<button type="button" data-guide="prev"' + (index === 0 ? ' disabled' : '') + '>Atras</button>' +
+        '<button type="button" data-guide="prev"' + (index === 0 ? ' disabled' : '') + '>Atrás</button>' +
         (last
           ? '<button type="button" class="primary" data-guide="close">Terminar</button>'
           : '<button type="button" class="primary" data-guide="next">Siguiente</button>') +

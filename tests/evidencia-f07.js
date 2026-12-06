@@ -258,14 +258,14 @@ function gpqGrr(res, conf, draws) {
 
 function seccionMLS() {
   console.log('\n### 2. Referencia MLS (Graybill-Wang) sobre sigma2 del Gage R&R\n');
-  console.log('Forma cerrada, sin simular. Es el metodo que usa Minitab.\n');
+  console.log('Forma cerrada, sin simular. Es el método que usa Minitab.\n');
   console.log('  caso                    modelo               punto      MLS [inf, sup]            GPQ [inf, sup]            dif inf %  dif sup %');
   var casos = [
     { n: 'AIAG 10x3x3', res: MSAAnova.compute(aiagRows(), { alpha: 0.25, interaction: 'auto' }) },
-    { n: 'AIAG, interaccion forzada', res: MSAAnova.compute(aiagRows(), { interaction: 'include' }) },
-    { n: 'sim 10x3x3 con interaccion',
+    { n: 'AIAG, interacción forzada', res: MSAAnova.compute(aiagRows(), { interaction: 'include' }) },
+    { n: 'sim 10x3x3 con interacción',
       res: MSAAnova.compute(crossed(maker(4242), 10, 3, 3, 1, 0.10, 0.12, 0.25), { interaction: 'include' }) },
-    { n: 'sim 25x4x3 sin interaccion',
+    { n: 'sim 25x4x3 sin interacción',
       res: MSAAnova.compute(crossed(maker(99), 25, 4, 3, 1, 0.06, 0, 0.15), { interaction: 'exclude' }) },
     { n: 'sim 5x3x2 chico',
       res: MSAAnova.compute(crossed(maker(7), 5, 3, 2, 1, 0.05, 0, 0.14), { interaction: 'exclude' }) }
@@ -281,7 +281,7 @@ function seccionMLS() {
       fx(100 * (gpq.lo - mls.lo) / mls.lo, 1).padStart(11) +
       fx(100 * (gpq.hi - mls.hi) / mls.hi, 1).padStart(11));
   });
-  console.log('\n  MLS y GPQ son metodos DISTINTOS: no tienen por que coincidir, solo concordar.');
+  console.log('\n  MLS y GPQ son métodos DISTINTOS: no tienen por que coincidir, solo concordar.');
   console.log('  Se comparan sobre sigma2_grr, que es donde MLS aplica en forma cerrada.');
 }
 
@@ -292,7 +292,7 @@ function seccionAIAG() {
   console.log('\n### 3. Dataset AIAG: trazabilidad numerica completa\n');
   var res = MSAAnova.compute(aiagRows(), { alpha: 0.25, interaction: 'auto', lsl: -5, usl: 5 });
   var d = { o: 3, p: 10, r: 3 };
-  console.log('  modelo final: ' + res.model + '   (auto agrupo la interaccion: p = ' +
+  console.log('  modelo final: ' + res.model + '   (auto agrupo la interacción: p = ' +
     fx((res.anovaFull.rows.filter(function (x) { return /Parte$/.test(x.source); })[0] || {}).ms, 4) + ')');
   console.log('\n  TABLA ANOVA usada por el intervalo');
   console.log('    fuente                gl        SC           CM');
@@ -326,14 +326,14 @@ function seccionAIAG() {
     '   [' + fx(iv1.studyVar.lo, 2) + ', ' + fx(iv1.studyVar.hi, 2) + ']');
   console.log('    %Contrib     punto ' + fx(res.metrics.pctContribution, 2).padStart(7) +
     '   [' + fx(iv1.contribution.lo, 2) + ', ' + fx(iv1.contribution.hi, 2) + ']');
-  console.log('    %Tolerance   punto ' + fx(res.metrics.pctTolerance, 2).padStart(7) +
+  console.log('    % Tolerance   punto ' + fx(res.metrics.pctTolerance, 2).padStart(7) +
     '   (sin intervalo: pendiente de referencia validada)');
-  console.log('    razon R      = V_GRR / V_Total       [' +
-    fx(iv1.ratio.lo, 5) + ', ' + fx(iv1.ratio.hi, 5) + ']   <- de aqui salen las dos de arriba');
-  console.log('    segunda ejecucion identica: ' +
+  console.log('    razón R      = V_GRR / V_Total       [' +
+    fx(iv1.ratio.lo, 5) + ', ' + fx(iv1.ratio.hi, 5) + ']   <- de aquí salen las dos de arriba');
+  console.log('    segunda ejecucion idéntica: ' +
     (JSON.stringify(iv1.studyVar) === JSON.stringify(iv2.studyVar)));
 
-  console.log('\n  DE DONDE SALE EL LIMITE SUPERIOR DE ' + fx(iv1.studyVar.hi, 2) + ' %');
+  console.log('\n  DE DONDE SALE EL LÍMITE SUPERIOR DE ' + fx(iv1.studyVar.hi, 2) + ' %');
   /* Se reconstruye el sorteo para ver que componente domina la cola alta. */
   var u = MSAInterval._rng(h >>> 0), reg = [];
   for (var b = 0; b < 4000; b++) {
@@ -356,7 +356,7 @@ function seccionAIAG() {
   var a = 0.05;
   console.log('\n    gl del operador = ' + m['Operador'].df + '.  chi2_{2, 0.05} = ' +
     fx(chi2inv(a, m['Operador'].df), 5));
-  console.log('    factor maximo del pivote al 5 %: df/chi2 = ' +
+  console.log('    factor máximo del pivote al 5 %: df/chi2 = ' +
     fx(m['Operador'].df / chi2inv(a, m['Operador'].df), 2) + 'x');
   console.log('    CM_Operador = ' + fx(m['Operador'].ms, 5) + '  ->  hasta ' +
     fx(m['Operador'].ms * m['Operador'].df / chi2inv(a, m['Operador'].df), 5) + ' en el 5 % superior');
@@ -367,7 +367,7 @@ function seccionAIAG() {
   console.log('    con sigma2_part y sigma2_rep en su valor puntual, %SV seria ' +
     fx(100 * Math.sqrt((res.variance.repeatability + opAlto) /
        (res.variance.repeatability + opAlto + cPart)), 2) + ' %');
-  console.log('    (el limite real, ' + fx(iv1.studyVar.hi, 2) + ' %, ademas mueve sigma2_part hacia abajo)');
+  console.log('    (el límite real, ' + fx(iv1.studyVar.hi, 2) + ' %, además mueve sigma2_part hacia abajo)');
 
   console.log('\n  CONTRASTE con la referencia MLS sobre sigma2_grr');
   var mls = mlsSum(grrTerms(res), 0.90);
@@ -388,7 +388,7 @@ function seccionCobertura() {
     { n: 'cruzado medio (20 %)',          p: 10, o: 3, r: 3, sPart: 1, sOp: 0.08, sInt: 0, sRep: 0.187 },
     { n: 'cruzado JUSTO en 30 %',         p: 10, o: 3, r: 3, sPart: 1, sOp: 0.12, sInt: 0, sRep: 0.288 },
     { n: 'cruzado malo (55 %)',           p: 10, o: 3, r: 3, sPart: 1, sOp: 0.35, sInt: 0, sRep: 0.55 },
-    { n: 'cruzado CON interaccion',       p: 10, o: 3, r: 3, sPart: 1, sOp: 0.10, sInt: 0.15, sRep: 0.25 },
+    { n: 'cruzado CON interacción',       p: 10, o: 3, r: 3, sPart: 1, sOp: 0.10, sInt: 0.15, sRep: 0.25 },
     { n: 'cruzado sigma_op = 0 exacto',   p: 10, o: 3, r: 3, sPart: 1, sOp: 0, sInt: 0, sRep: 0.20 },
     { n: 'cruzado sigma_op ~ 0',          p: 10, o: 3, r: 3, sPart: 1, sOp: 0.005, sInt: 0, sRep: 0.20 },
     { n: 'cruzado chico 5x3x2',           p: 5,  o: 3, r: 2, sPart: 1, sOp: 0.05, sInt: 0, sRep: 0.14 },
@@ -403,7 +403,7 @@ function seccionCobertura() {
   console.log('  ' + N + ' estudios por escenario, ' + DRAWS + ' sorteos GPQ cada uno, conf ' +
     (100 * CONF) + ' %, semilla base 20260907');
   console.log('\n  ACEP/INAC salen del veredicto PUNTUAL AIAG; `cruza` es el % de estudios en que');
-  console.log('  el intervalo toca un limite y se emite la advertencia de lectura.');
+  console.log('  el intervalo toca un límite y se emite la advertencia de lectura.');
   console.log('\n  escenario                     %GRR   cobert   EE     nulos  trunc   ACEP  INAC   cruza   aceptMal rechMal');
   ESC.forEach(function (e, idx) {
     var g = maker(20260907 + idx * 101);
@@ -456,7 +456,7 @@ function seccionDiseno() {
     { n: '3 op x 5 piezas x 2 rep (N=30)', o: 3, p: 5, r: 2 },
     { n: '3 op x 10 piezas x 3 rep (N=90)', o: 3, p: 10, r: 3 }
   ];
-  console.log('  diseno                            N    gl_parte gl_op gl_int gl_rep   ancho IC     cruza');
+  console.log('  diseño                            N    gl_parte gl_op gl_int gl_rep   ancho IC     cruza');
   D.forEach(function (d, idx) {
     var g = maker(555 + idx * 7), anchos = 0, conc = 0, n = 150, hechos = 0;
     for (var t = 0; t < n; t++) {
@@ -477,7 +477,7 @@ function seccionDiseno() {
       (fx(anchos / hechos, 1) + ' pp').padStart(11) +
       (fx(100 * conc / hechos, 0) + ' %').padStart(11));
   });
-  console.log('\n  Gage excelente (%GRR real 5.4 %). "cruza" = % de estudios cuyo intervalo toca un limite.');
+  console.log('\n  Gage excelente (%GRR real 5.4 %). "cruza" = % de estudios cuyo intervalo toca un límite.');
   console.log('  El piso de 60 mediciones esta RETIRADO: no distinguia estas estructuras. Comparese el');
   console.log('  2x15x2 (60 mediciones) con el 3x10x2 (las mismas 60) y con el 3x5x2 (solo 30).');
 }
@@ -493,13 +493,13 @@ function seccionSemilla() {
   var c = MSAInterval.forResult(res, { conf: 0.90, draws: 20000 });
   console.log('  conf 0.90, 4000  -> [' + fx(a.studyVar.lo, 3) + ', ' + fx(a.studyVar.hi, 3) + ']');
   console.log('  conf 0.95, 4000  -> [' + fx(b.studyVar.lo, 3) + ', ' + fx(b.studyVar.hi, 3) +
-    ']   mas ancho: ' + ((b.studyVar.hi - b.studyVar.lo) > (a.studyVar.hi - a.studyVar.lo)));
+    ']   más ancho: ' + ((b.studyVar.hi - b.studyVar.lo) > (a.studyVar.hi - a.studyVar.lo)));
   console.log('  conf 0.90, 20000 -> [' + fx(c.studyVar.lo, 3) + ', ' + fx(c.studyVar.hi, 3) +
-    ']   solo precision Monte Carlo');
+    ']   solo precisión Monte Carlo');
 
   /* Colision deliberada: un anidado y un cruzado con los MISMOS df y CM. */
   console.log('\n  COLISION de semilla entre modelos distintos');
-  console.log('  La semilla solo mira df y CM, no el modelo ni el diseno. Dos estudios de');
+  console.log('  La semilla solo mira df y CM, no el modelo ni el diseño. Dos estudios de');
   console.log('  modelos distintos con los mismos df y CM comparten el flujo aleatorio.');
   var m = msOf(res);
   var h = 2166136261;
@@ -508,13 +508,13 @@ function seccionSemilla() {
     for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
   });
   console.log('    semilla del AIAG cruzado agrupado: ' + (h >>> 0));
-  console.log('    (un anidado con df 9/20/60 y esos mismos CM daria la misma; los');
+  console.log('    (un anidado con df 9/20/60 y esos mismos CM daría la misma; los');
   console.log('     intervalos SERIAN distintos, porque las formulas difieren, pero la');
-  console.log('     firma no es canonica: no distingue de que estudio salio)');
+  console.log('     firma no es canonica: no distingue de que estudio salió)');
 
   console.log('\n  Lo que NO entra hoy en la semilla:');
-  ['modelo (cruzado/anidado, con/sin interaccion)', 'numero de operadores, piezas y replicas',
-   'nivel de confianza', 'numero de sorteos', 'version del algoritmo'].forEach(function (x) {
+  ['modelo (cruzado/anidado, con/sin interacción)', 'número de operadores, piezas y réplicas',
+   'nivel de confianza', 'número de sorteos', 'version del algoritmo'].forEach(function (x) {
     console.log('    - ' + x);
   });
 }
@@ -526,8 +526,8 @@ function seccionModelo() {
   console.log('\n### 7. El intervalo usa el MISMO modelo que el punto\n');
   var casos = [
     { n: 'auto -> agrupa', o: { alpha: 0.25, interaction: 'auto' } },
-    { n: 'interaccion forzada', o: { interaction: 'include' } },
-    { n: 'interaccion excluida', o: { interaction: 'exclude' } }
+    { n: 'interacción forzada', o: { interaction: 'include' } },
+    { n: 'interacción excluida', o: { interaction: 'exclude' } }
   ];
   console.log('  opcion                 modelo del punto      fuentes que usa el intervalo');
   casos.forEach(function (c) {

@@ -61,7 +61,7 @@
  * eso se derivan del mismo intervalo. Calcularlas por separado permitia que se
  * contradijeran, que es exactamente lo que pasaba antes.
  *
- * %Tolerance NO tiene intervalo. Su denominador es la tolerancia de
+ * % Tolerance NO tiene intervalo. Su denominador es la tolerancia de
  * especificacion, no V_Total, asi que no es una transformacion de R y no se
  * puede derivar de aqui.
  *
@@ -73,7 +73,7 @@
  *      estan en docs/f07-cabos-sueltos.md.
  *   2. La constante H*, que Minitab usa sin definir. Afecta solo al limite
  *      INFERIOR del %GRR (ver mls.js).
- *   3. El intervalo de %Tolerance, que necesita su propia referencia: no es
+ *   3. El intervalo de % Tolerance, que necesita su propia referencia: no es
  *      una transformacion de esta razon y no se puede derivar de aqui.
  *
  * El MLS del anidado YA NO esta pendiente: se transcribio y esta en mls.js.
@@ -398,7 +398,7 @@
     return {
       crosses: cruza,
       label: 'El resultado no distingue completamente ' + zonas + ', porque el ' +
-             nivel + ' cruza ' + (cruza.length > 1 ? 'los limites de ' : 'el limite de ') +
+             nivel + ' cruza ' + (cruza.length > 1 ? 'los límites de ' : 'el límite de ') +
              limites + '.'
     };
   }

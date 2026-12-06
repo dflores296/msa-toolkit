@@ -69,7 +69,7 @@
   /* En atributos la caja de especificaciones no se usa, pero app.js la lee
      igual y la pasa: el modelo tiene que ignorarla, no arrastrarla. */
   var CTX_ATRIB = { date: '31 de agosto de 2026', method: 'atributos', operators: 3, parts: 6,
-                    replicates: 2, countLabel: 'piezas', spec: 'Sin especificacion',
+                    replicates: 2, countLabel: 'piezas', spec: 'Sin especificación',
                     multiplier: '6', alpha: '0.25' };
 
   function labels(rows) { return rows.map(function (r) { return r[0]; }); }
@@ -95,11 +95,11 @@
     rows.forEach(function (row) {
       assert(row.length === 2, 'cada fila es [etiqueta, valor]');
       assert(typeof row[0] === 'string' && row[0], 'etiqueta no vacia');
-      assert(typeof row[1] === 'string' && row[1], 'valor no vacio en "' + row[0] + '"');
+      assert(typeof row[1] === 'string' && row[1], 'valor no vacío en "' + row[0] + '"');
     });
   });
 
-  test('F-03: los tres metodos arman encabezado, y ninguno lanza', function () {
+  test('F-03: los tres métodos arman encabezado, y ninguno lanza', function () {
     [['cruzado', crossedResult(), CTX_CRUZADO],
      ['anidado', nestedResult(), CTX_ANIDADO],
      ['atributos', attributeResult(), CTX_ATRIB],
@@ -118,8 +118,8 @@
   test('encabezado: atributos no inventa campos del mundo de la varianza', function () {
     var rows = R.headerRows(attributeResult(), CTX_ATRIB);
     var ls = labels(rows);
-    ['% Study Variation (GRR)', 'Categorias distintas', 'Discriminacion', 'Modelo',
-     'Multiplicador', 'Especificacion', 'Alfa'].forEach(function (prohibido) {
+    ['% Study Variation (GRR)', 'Categorías distintas', 'Discriminación', 'Modelo',
+     'Multiplicador', 'Especificación', 'Alfa'].forEach(function (prohibido) {
       assert(ls.indexOf(prohibido) < 0,
              'atributos no debe traer la fila "' + prohibido + '"; trae: ' + ls.join(' | '));
     });
@@ -133,30 +133,30 @@
   test('encabezado: atributos trae las cifras con las que SI se decide', function () {
     var rows = R.headerRows(attributeResult(), CTX_ATRIB);
     var ls = labels(rows);
-    ['Categorias', 'Estandar', 'Categoria de rechazo', 'Dentro del evaluador (peor)',
-     'Entre evaluadores', 'Todos vs estandar', 'Efectividad (peor)',
+    ['Categorías', 'Estándar', 'Categoría de rechazo', 'Dentro del evaluador (peor)',
+     'Entre evaluadores', 'Todos contra el estándar', 'Efectividad (peor)',
      'Error de fuga (peor)', 'Falsa alarma (peor)'].forEach(function (esperada) {
       assert(ls.indexOf(esperada) >= 0, 'falta la fila "' + esperada + '": ' + ls.join(' | '));
     });
-    assert(valueOf(rows, 'Categoria de rechazo').indexOf('"No pasa"') === 0,
-           'nombra la categoria de rechazo elegida');
+    assert(valueOf(rows, 'Categoría de rechazo').indexOf('"No pasa"') === 0,
+           'nombra la categoría de rechazo elegida');
     assert(/^\d+\.\d{2} %$/.test(valueOf(rows, 'Entre evaluadores')),
            'los porcentajes van con dos decimales y su signo');
   });
 
-  test('encabezado: la palabra del tamano del estudio cambia con el metodo', function () {
+  test('encabezado: la palabra del tamaño del estudio cambia con el método', function () {
     var attr = valueOf(R.headerRows(attributeResult(), CTX_ATRIB), 'Estudio');
     var cruz = valueOf(R.headerRows(crossedResult(), CTX_CRUZADO), 'Estudio');
     assert(attr.indexOf('evaluadores') >= 0 && attr.indexOf('clasificaciones') >= 0,
            'atributos habla de evaluadores y clasificaciones: ' + attr);
     assert(cruz.indexOf('operadores') >= 0 && cruz.indexOf('mediciones') >= 0,
            'variables habla de operadores y mediciones: ' + cruz);
-    assert(attr.indexOf('3 evaluadores x 6 piezas x 2 replicas = 36') === 0, attr);
+    assert(attr.indexOf('3 evaluadores × 6 piezas × 2 réplicas = 36') === 0, attr);
     /* En el anidado la replica es otra pieza del mismo lote, y el reporte lo
        dice con sus palabras: "replicas" haria creer que se midio dos veces
        una pieza que la prueba destruye. */
     var ani = valueOf(R.headerRows(nestedResult(), CTX_ANIDADO), 'Estudio');
-    assert(ani.indexOf('3 operadores x 10 lotes por operador x 3 muestras por lote = 90 mediciones') === 0,
+    assert(ani.indexOf('3 operadores × 10 lotes por operador × 3 muestras por lote = 90 mediciones') === 0,
            'anidado habla de lotes y muestras: ' + ani);
   });
 
@@ -168,54 +168,54 @@
     /* Antes el anidado imprimia "Alfa: no aplica", que gasta un renglon del
        reporte en no decir nada. La fila entera se va. */
     assert(labels(R.headerRows(crossedResult(), CTX_CRUZADO)).indexOf('Alfa') >= 0,
-           'el cruzado si prueba la interaccion, asi que alfa aplica');
+           'el cruzado si prueba la interacción, así que alfa aplica');
     assert(labels(R.headerRows(nestedResult(), CTX_ANIDADO)).indexOf('Alfa') < 0,
-           'el anidado no tiene interaccion estimable: nada de "Alfa: no aplica"');
+           'el anidado no tiene interacción estimable: nada de "Alfa: no aplica"');
     assert(labels(R.headerRows(attributeResult(), CTX_ATRIB)).indexOf('Alfa') < 0,
            'atributos no tiene ANOVA');
   });
 
-  test('encabezado: sin estandar no se imprime lo que el estandar habilita', function () {
+  test('encabezado: sin estándar no se imprime lo que el estándar habilita', function () {
     var rows = R.headerRows(attributeResult({ noStandard: true }), CTX_ATRIB);
     var ls = labels(rows);
-    assert(valueOf(rows, 'Estandar') === 'no capturado', 'lo dice explicitamente');
-    ['Todos vs estandar', 'Categoria de rechazo', 'Efectividad (peor)',
+    assert(valueOf(rows, 'Estándar') === 'no capturado', 'lo dice explicitamente');
+    ['Todos contra el estándar', 'Categoría de rechazo', 'Efectividad (peor)',
      'Error de fuga (peor)', 'Falsa alarma (peor)'].forEach(function (prohibida) {
-      assert(ls.indexOf(prohibida) < 0, 'sin estandar no debe salir "' + prohibida + '"');
+      assert(ls.indexOf(prohibida) < 0, 'sin estándar no debe salir "' + prohibida + '"');
     });
     /* Lo que no depende del estandar sigue ahi. */
-    assert(ls.indexOf('Entre evaluadores') >= 0, 'la concordancia entre evaluadores no depende del estandar');
+    assert(ls.indexOf('Entre evaluadores') >= 0, 'la concordancia entre evaluadores no depende del estándar');
   });
 
-  test('encabezado: sin categoria de rechazo elegida se dice, no se inventa (F-04)', function () {
+  test('encabezado: sin categoría de rechazo elegida se dice, no se inventa (F-04)', function () {
     var rows = R.headerRows(attributeResult({ noReject: true }), CTX_ATRIB);
-    assert(valueOf(rows, 'Categoria de rechazo') === 'sin elegir',
+    assert(valueOf(rows, 'Categoría de rechazo') === 'sin elegir',
            'dice "sin elegir", que no es lo mismo que "No evaluable"');
     ['Efectividad (peor)', 'Error de fuga (peor)', 'Falsa alarma (peor)'].forEach(function (l) {
-      assert(labels(rows).indexOf(l) < 0, 'sin categoria de rechazo no sale "' + l + '"');
+      assert(labels(rows).indexOf(l) < 0, 'sin categoría de rechazo no sale "' + l + '"');
     });
   });
 
-  test('encabezado: una sola replica no imprime la concordancia interna', function () {
+  test('encabezado: una sola réplica no imprime la concordancia interna', function () {
     var rows = attributeRows().filter(function (r) { return r.replicate === 1; });
     var res = global.MSAAttribute.compute(rows, { categories: ['Pasa', 'No pasa'],
                                                   rejectCategory: 'No pasa' });
     var hdr = R.headerRows(res, CTX_ATRIB);
     assert(labels(hdr).indexOf('Dentro del evaluador (peor)') < 0,
-           'con una replica no hay repetibilidad del atributo que reportar');
+           'con una réplica no hay repetibilidad del atributo que reportar');
   });
 
   /* ======================================================================== *
    * Condicion 3: "No evaluable", nunca undefined / null / NaN
    * ======================================================================== */
 
-  test('encabezado: ningun valor sale como undefined, null o NaN', function () {
+  test('encabezado: ningún valor sale como undefined, null o NaN', function () {
     var casos = [
       ['cruzado', crossedResult(), CTX_CRUZADO],
       ['cruzado sin spec', crossedResult({}), CTX_CRUZADO],
       ['anidado', nestedResult(), CTX_ANIDADO],
       ['atributos', attributeResult(), CTX_ATRIB],
-      ['atributos sin estandar', attributeResult({ noStandard: true }), CTX_ATRIB],
+      ['atributos sin estándar', attributeResult({ noStandard: true }), CTX_ATRIB],
       ['atributos sin rechazo', attributeResult({ noReject: true }), CTX_ATRIB],
       ['sin calcular', null, CTX_CRUZADO]
     ];
@@ -235,9 +235,9 @@
       }
     });
     var hdr = R.headerRows(global.MSAAnova.compute(rows, { tolerance: 1 }), CTX_CRUZADO);
-    assert(valueOf(hdr, 'Categorias distintas') === 'No evaluable',
+    assert(valueOf(hdr, 'Categorías distintas') === 'No evaluable',
            'el NDC no se puede calcular y lo dice, no imprime "inf"');
-    assert(valueOf(hdr, 'Discriminacion') === 'No concluyente', 'el estado se publica');
+    assert(valueOf(hdr, 'Discriminación') === 'No concluyente', 'el estado se publica');
     assert(valueOf(hdr, 'Veredicto') === 'Estudio no concluyente',
            'y el reporte lleva la fila que impide firmarlo por error');
   });
@@ -257,24 +257,24 @@
    * Que el encabezado no invente numeros
    * ======================================================================== */
 
-  test('encabezado: las tres cifras de decision se imprimen con su intervalo', function () {
+  test('encabezado: las tres cifras de decisión se imprimen con su intervalo', function () {
     /* Un 0 % de fuga impreso a secas afirma que no hay fuga. El reporte tiene
        que decir sobre cuantas decisiones se midio, y eso es el intervalo. */
     var a = attributeResult(), ah = R.headerRows(a, CTX_ATRIB);
     ['Efectividad (peor)', 'Error de fuga (peor)', 'Falsa alarma (peor)'].forEach(function (k) {
       var v = valueOf(ah, k);
       assert(/^[0-9]+\.[0-9]{2} % \(IC [0-9]+\.[0-9]{2} % a [0-9]+\.[0-9]{2} %\)$/.test(v),
-             k + ': deberia imprimirse con su intervalo, y salio "' + v + '"');
+             k + ': deberia imprimirse con su intervalo, y salió "' + v + '"');
     });
   });
 
-  test('encabezado: los numeros salen del resultado, no de una copia', function () {
+  test('encabezado: los números salen del resultado, no de una copia', function () {
     var r = crossedResult();
     var hdr = R.headerRows(r, CTX_CRUZADO);
     assert(valueOf(hdr, '% Study Variation (GRR)') === r.metrics.pctStudyVar.toFixed(2) + ' %',
            'el %SV impreso es el calculado');
-    assert(valueOf(hdr, 'Categorias distintas') === r.ndcLabel, 'el NDC impreso es el calculado');
-    assert(valueOf(hdr, 'Discriminacion') === r.discrimination.label, 'la discriminacion tambien');
+    assert(valueOf(hdr, 'Categorías distintas') === r.ndcLabel, 'el NDC impreso es el calculado');
+    assert(valueOf(hdr, 'Discriminación') === r.discrimination.label, 'la discriminación también');
 
     var a = attributeResult(), ah = R.headerRows(a, CTX_ATRIB);
     /* La fuga impresa ahora arrastra su intervalo, asi que la comprobacion es
@@ -300,16 +300,16 @@
    * ctx.method, (c) si no hay ninguno, encabezado neutral.
    * ======================================================================== */
 
-  var PROHIBIDO_EN_ATRIBUTOS = ['Especificacion', 'Multiplicador', 'Alfa', 'Modelo',
-                                'Categorias distintas', '% Study Variation (GRR)',
-                                'Discriminacion'];
+  var PROHIBIDO_EN_ATRIBUTOS = ['Especificación', 'Multiplicador', 'Alfa', 'Modelo',
+                                'Categorías distintas', '% Study Variation (GRR)',
+                                'Discriminación'];
 
   test('F-03.1 a: con resultado, manda result.model aunque ctx.method mienta', function () {
     /* Si las dos fuentes se contradicen, gana el resultado: es el que sabe que
        se calculo de verdad. Un ctx.method desincronizado no puede convertir un
        estudio de concordancia en uno de varianza. */
     var rows = R.headerRows(attributeResult(), Object.assign({}, CTX_ATRIB, { method: 'cruzado' }));
-    assert(labels(rows).indexOf('Kappa (contra el estandar)') >= 0,
+    assert(labels(rows).indexOf('Kappa (contra el estándar)') >= 0,
            'sigue siendo un encabezado de atributos: ' + labels(rows).join(', '));
     PROHIBIDO_EN_ATRIBUTOS.forEach(function (l) {
       assert(labels(rows).indexOf(l) < 0, 'no debe aparecer "' + l + '"');
@@ -329,31 +329,31 @@
            'evaluadores, no operadores: ' + valueOf(rows, 'Estudio'));
     assert(valueOf(rows, 'Estudio').indexOf('clasificaciones') >= 0,
            'clasificaciones, no mediciones: ' + valueOf(rows, 'Estudio'));
-    assert(valueOf(rows, 'Estudio').indexOf('3 evaluadores x 6 piezas x 2 replicas') === 0,
-           'evaluadores x piezas x replicas: ' + valueOf(rows, 'Estudio'));
-    assert(valueOf(rows, 'Metodo') === 'Attribute Agreement Analysis', 'declara el metodo');
+    assert(valueOf(rows, 'Estudio').indexOf('3 evaluadores × 6 piezas × 2 réplicas') === 0,
+           'evaluadores × piezas x réplicas: ' + valueOf(rows, 'Estudio'));
+    assert(valueOf(rows, 'Método') === 'Attribute Agreement Analysis', 'declara el método');
     assert(valueOf(rows, 'Estado') === 'Sin calcular', 'declara el estado');
     /* Lo que NO puede mostrar. */
     PROHIBIDO_EN_ATRIBUTOS.forEach(function (label) {
       assert(l.indexOf(label) < 0, 'sin calcular no debe imprimir "' + label + '": ' + l.join(', '));
     });
     ['Kappa', 'Efectividad', 'Error de fuga', 'Falsa alarma', 'Entre evaluadores',
-     'Todos vs estandar'].forEach(function (frag) {
+     'Todos contra el estándar'].forEach(function (frag) {
       assert(!l.some(function (x) { return x.indexOf(frag) >= 0; }),
              'no se anuncia "' + frag + '" antes de calcularla: ' + l.join(', '));
     });
   });
 
-  test('F-03.1 b: la categoria de rechazo sale de la pantalla, o dice que falta', function () {
+  test('F-03.1 b: la categoría de rechazo sale de la pantalla, o dice que falta', function () {
     var sin = R.headerRows(null, CTX_ATRIB);
-    assert(valueOf(sin, 'Categoria de rechazo') === 'No seleccionada',
-           'sin elegir se dice, no se inventa: ' + valueOf(sin, 'Categoria de rechazo'));
+    assert(valueOf(sin, 'Categoría de rechazo') === 'No seleccionada',
+           'sin elegir se dice, no se inventa: ' + valueOf(sin, 'Categoría de rechazo'));
     var con = R.headerRows(null, Object.assign({}, CTX_ATRIB, { rejectCategory: 'No pasa' }));
-    assert(valueOf(con, 'Categoria de rechazo') === '"No pasa"',
-           'elegida se imprime: ' + valueOf(con, 'Categoria de rechazo'));
+    assert(valueOf(con, 'Categoría de rechazo') === '"No pasa"',
+           'elegida se imprime: ' + valueOf(con, 'Categoría de rechazo'));
     /* Un valor en blanco de la pantalla es "no seleccionada", no "" ni NaN. */
     var vacio = R.headerRows(null, Object.assign({}, CTX_ATRIB, { rejectCategory: '   ' }));
-    assert(valueOf(vacio, 'Categoria de rechazo') === 'No seleccionada', 'blancos = no seleccionada');
+    assert(valueOf(vacio, 'Categoría de rechazo') === 'No seleccionada', 'blancos = no seleccionada');
   });
 
   test('F-03.1 b: sin resultado, cruzado y anidado conservan su encabezado', function () {
@@ -363,11 +363,11 @@
     [cru, ani].forEach(function (rows, i) {
       assert(valueOf(rows, 'Estudio').indexOf('operadores') >= 0, 'caso ' + i + ': operadores');
       assert(valueOf(rows, 'Estudio').indexOf('mediciones') >= 0, 'caso ' + i + ': mediciones');
-      assert(valueOf(rows, 'Especificacion') !== undefined, 'caso ' + i + ': especificacion');
+      assert(valueOf(rows, 'Especificación') !== undefined, 'caso ' + i + ': especificación');
       assert(valueOf(rows, 'Multiplicador') === '6 sigma', 'caso ' + i + ': multiplicador');
       assert(valueOf(rows, 'Modelo') === 'Sin calcular', 'caso ' + i + ': modelo sin calcular');
       /* Ni %SV ni NDC ni discriminacion: no hay de donde sacarlos. */
-      ['% Study Variation (GRR)', 'Categorias distintas', 'Discriminacion'].forEach(function (l) {
+      ['% Study Variation (GRR)', 'Categorías distintas', 'Discriminación'].forEach(function (l) {
         assert(labels(rows).indexOf(l) < 0, 'caso ' + i + ': no inventa "' + l + '"');
       });
     });
@@ -375,24 +375,24 @@
     assert(labels(ani).indexOf('Alfa') < 0, 'alfa NO en el anidado, tampoco sin calcular');
   });
 
-  test('F-03.1 c: sin resultado y sin metodo reconocible, encabezado neutral', function () {
+  test('F-03.1 c: sin resultado y sin método reconocible, encabezado neutral', function () {
     [undefined, {}, { method: '' }, { method: 'inventado' }].forEach(function (c, i) {
       var ctx = Object.assign({ date: 'hoy', operators: 3, parts: 10, replicates: 3 }, c || {});
       var rows = R.headerRows(null, ctx);
       assert(R.studyKind(null, ctx) === null, 'caso ' + i + ': studyKind neutral');
       var l = labels(rows);
       assert(l.join(',') === 'Fecha,Estudio,Estado',
-             'caso ' + i + ': solo fecha, tamano y estado -> ' + l.join(','));
-      assert(valueOf(rows, 'Estudio') === '3 x 10 x 3 = 90 celdas',
-             'caso ' + i + ': el tamano no se adjetiva -> ' + valueOf(rows, 'Estudio'));
+             'caso ' + i + ': solo fecha, tamaño y estado -> ' + l.join(','));
+      assert(valueOf(rows, 'Estudio') === '3 × 10 × 3 = 90 celdas',
+             'caso ' + i + ': el tamaño no se adjetiva -> ' + valueOf(rows, 'Estudio'));
       assert(valueOf(rows, 'Estado') === 'Sin calcular', 'caso ' + i + ': estado');
     });
   });
 
-  test('F-03.1: ningun encabezado sin calcular trae undefined, null ni NaN', function () {
+  test('F-03.1: ningún encabezado sin calcular trae undefined, null ni NaN', function () {
     [CTX_CRUZADO, CTX_ANIDADO, CTX_ATRIB, {}, { method: 'atributos' }].forEach(function (ctx, i) {
       R.headerRows(null, ctx).forEach(function (row) {
-        assert(typeof row[1] === 'string' && row[1] !== '', 'caso ' + i + ': valor vacio en ' + row[0]);
+        assert(typeof row[1] === 'string' && row[1] !== '', 'caso ' + i + ': valor vacío en ' + row[0]);
         assert(!/undefined|null|NaN/.test(row[1]),
                'caso ' + i + ': "' + row[0] + '" = "' + row[1] + '"');
       });
@@ -409,8 +409,8 @@
     var caduco = R.headerRows(r, Object.assign({}, CTX_CRUZADO, { stale: true }));
 
     assert(valueOf(vivo, '% Study Variation (GRR)') !== undefined, 'el vivo si publica el %SV');
-    ['% Study Variation (GRR)', 'Categorias distintas', 'Discriminacion', 'Modelo',
-     'Especificacion', 'Multiplicador', 'Alfa'].forEach(function (l) {
+    ['% Study Variation (GRR)', 'Categorías distintas', 'Discriminación', 'Modelo',
+     'Especificación', 'Multiplicador', 'Alfa'].forEach(function (l) {
       assert(labels(caduco).indexOf(l) < 0, 'caduco no debe traer "' + l + '"');
     });
     assert(valueOf(caduco, 'Estado') === R.STALE_TEXT, 'lo dice: ' + valueOf(caduco, 'Estado'));

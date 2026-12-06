@@ -151,7 +151,7 @@ function values(page, sel) {
   check('tabla larga: cada operador una vez, sin el encabezado',
     ops[0] === 'Operador 1' && ops[1] === 'Operador 2', JSON.stringify(ops));
   check('tabla larga: se avisa del encabezado y de los repetidos',
-    /Se descarto "Operador"/.test(msg) && /26 nombre\(s\) de operador repetidos/.test(msg), msg);
+    /Se descartó "Operador"/.test(msg) && /26 nombres de operador repetidos/.test(msg), msg);
 
   console.log('Nombres en el anidado');
   await page.goto(base + '#anidado', { waitUntil: 'networkidle' });
@@ -173,15 +173,15 @@ function values(page, sel) {
   await paste(page, '#dataTable input', block([0, 1]));
   var size = [await page.inputValue('#numOperators'), await page.inputValue('#numParts'),
               await page.inputValue('#numReplicates')];
-  check('bloque con nombres: el estudio toma su tamano (2 x 14 x 2)',
+  check('bloque con nombres: el estudio toma su tamaño (2 x 14 x 2)',
     size.join('x') === '2x14x2', size.join('x'));
   var heads = await page.$$eval('#dataTable tbody th.col-op', function (e) { return e.map(function (x) { return x.textContent; }); });
   var cell = await page.inputValue('#dataTable input[data-op="Operador 2"][data-part="Pieza 14"][data-rep="1"]');
   check('bloque con nombres: los nombres y las mediciones quedan en su celda',
     JSON.stringify(heads) === '["Operador 1","Operador 2"]' && cell === '746',
     JSON.stringify(heads) + ' ' + cell);
-  check('bloque con nombres: se dice de donde salio la tabla',
-    /nombres del bloque pegado: 2 operadores, 14 piezas y 2 replicas/.test(await page.innerText('#configMsg')));
+  check('bloque con nombres: se dice de donde salió la tabla',
+    /nombres del bloque pegado: 2 operadores, 14 piezas y 2 réplicas/.test(await page.innerText('#configMsg')));
 
   await page.fill('#lsl', '745.5'); await page.fill('#usl', '746.5');
   await page.click('#calcBtn');
@@ -197,23 +197,23 @@ function values(page, sel) {
   var oneOp = block([1]).split('\r\n').slice(1, 4).join('\r\n') + '\r\n';
   await paste(page, '#dataTable input[data-op="Operador 2"][data-part="Pieza 1"][data-rep="0"]', oneOp);
   var v = await values(page, '#dataTable input[data-op="Operador 2"]');
-  check('pedazo con nombres: solo los numeros, en su lugar',
+  check('pedazo con nombres: solo los números, en su lugar',
     v.slice(0, 6).join(',') === '746.41,746.32,746.38,745.6,746.4,745.94' &&
     await page.inputValue('#numOperators') === '2', v.slice(0, 6).join(','));
   var texto = await page.$$eval('#dataTable input', function (els) {
     return els.filter(function (e) { return /[A-Za-z]/.test(e.value); }).length;
   });
-  check('pedazo con nombres: ningun nombre acabo en una celda de medicion', texto === 0, texto);
+  check('pedazo con nombres: ningún nombre acabo en una celda de medición', texto === 0, texto);
 
   // Solo numeros, como antes.
   await paste(page, '#dataTable input[data-op="Operador 1"][data-part="Pieza 1"][data-rep="0"]',
     '1.5\t1.6\n2.5\t2.6\n');
   v = await values(page, '#dataTable input[data-op="Operador 1"]');
-  check('solo numeros: se pega por posicion igual que antes',
+  check('solo números: se pega por posición igual que antes',
     v.slice(0, 4).join(',') === '1.5,1.6,2.5,2.6', v.slice(0, 4).join(','));
 
   check('nadie pregunto nada por el camino', dialogs.length === 0, dialogs.join(' // '));
-  check('ningun error de pagina', errors.length === 0, errors.join(' // '));
+  check('ningún error de página', errors.length === 0, errors.join(' // '));
 
   await browser.close();
   srv.close();

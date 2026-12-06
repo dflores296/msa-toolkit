@@ -19,7 +19,7 @@
  *   1. En anidado, numerar las piezas 1..n en cada operador se acepta: la
  *      tabla de captura se arma y no aparece el error de nombres repetidos.
  *   2. Y aparece el aviso, con los dos textos que pide la auditoria.
- *   3. Un estudio asi calcula, y publica Pieza(Operador) sin operador x pieza.
+ *   3. Un estudio asi calcula, y publica Pieza(Operador) sin operador × pieza.
  *   4. Importar ese mismo estudio (CSV, que no declara metodo) NO saca del
  *      anidado ni afirma que todos midieron las mismas piezas.
  *   5. Importar un archivo que declara `method` lo respeta.
@@ -167,8 +167,8 @@ function screenState(page) {
   var confirms = [];
   page.on('dialog', function (d) { confirms.push(d.message()); d.accept(); });
 
-  var NOTICE = 'se consideran objetos fisicos distintos';
-  var HINT = 'utiliza el metodo cruzado';
+  var NOTICE = 'se consideran objetos físicos distintos';
+  var HINT = 'utiliza el método cruzado';
 
   /* ---------------------------------------------------------------------- */
   console.log('\n===== CAPTURA MANUAL, PIEZAS 1..5 POR OPERADOR =====');
@@ -191,8 +191,8 @@ function screenState(page) {
   check('la tabla de captura se arma con nombres repetidos entre operadores',
     s.filas === OPS.length * PER_OP, 'filas = ' + s.filas);
   check('no aparece el error de nombres repetidos', !s.configError, s.configMsg);
-  check('sigue en el metodo anidado', s.metodo === 'anidado', 'metodo = ' + s.metodo);
-  check('avisa que son objetos fisicos distintos', s.configMsg.indexOf(NOTICE) >= 0, s.configMsg);
+  check('sigue en el método anidado', s.metodo === 'anidado', 'método = ' + s.metodo);
+  check('avisa que son objetos físicos distintos', s.configMsg.indexOf(NOTICE) >= 0, s.configMsg);
   check('y ofrece el cruzado como alternativa condicional', s.configMsg.indexOf(HINT) >= 0, s.configMsg);
   check('no afirma que todos midieran las mismas piezas',
     s.configMsg.indexOf('midieron las mismas piezas') < 0, s.configMsg);
@@ -202,8 +202,8 @@ function screenState(page) {
   var manual = await screenState(page);
   check('el estudio calcula y publica Pieza (Operador)',
     manual.anova.indexOf('Pieza (Operador)') >= 0, manual.anova.slice(0, 200));
-  check('y no publica un termino operador x pieza',
-    manual.anova.indexOf('Operador * Parte') < 0 && manual.anova.indexOf('Interaccion') < 0,
+  check('y no publica un termino operador × pieza',
+    manual.anova.indexOf('Operador * Parte') < 0 && manual.anova.indexOf('Interacción') < 0,
     manual.anova.slice(0, 200));
   check('los avisos del resultado repiten el aviso de identidad',
     manual.resultMsg.indexOf(NOTICE) >= 0 && manual.resultMsg.indexOf(HINT) >= 0,
@@ -219,11 +219,11 @@ function screenState(page) {
     return document.querySelectorAll('#dataTable tbody tr').length > 0;
   });
   var imp = await screenState(page);
-  check('el CSV no saca del metodo anidado', imp.metodo === 'anidado', 'metodo = ' + imp.metodo);
+  check('el CSV no saca del método anidado', imp.metodo === 'anidado', 'método = ' + imp.metodo);
   check('no se afirma que todos midieron las mismas piezas',
     imp.configMsg.indexOf('midieron las mismas piezas') < 0, imp.configMsg);
   check('se avisa como se leen los nombres repetidos', imp.configMsg.indexOf(NOTICE) >= 0, imp.configMsg);
-  check('la importacion no pregunto nada', confirms.length === 0, confirms.join(' // '));
+  check('la importación no pregunto nada', confirms.length === 0, confirms.join(' // '));
   check('se cargaron las 45 mediciones', imp.filas === OPS.length * PER_OP,
     'filas = ' + imp.filas);
 
@@ -244,14 +244,14 @@ function screenState(page) {
   });
   await page.click('#calcBtn');
   var mix = await screenState(page);
-  check('el orden de las filas no cambia el metodo', mix.metodo === 'anidado', 'metodo = ' + mix.metodo);
+  check('el orden de las filas no cambia el método', mix.metodo === 'anidado', 'método = ' + mix.metodo);
   check('el orden de las filas no cambia el ANOVA', mix.anova === manual.anova,
     'las tablas ANOVA difieren');
   check('el orden de las filas no cambia los veredictos', mix.veredictos === manual.veredictos,
     'los veredictos difieren');
 
   /* ---------------------------------------------------------------------- */
-  console.log('\n===== EL ARCHIVO DECLARA SU METODO =====');
+  console.log('\n===== EL ARCHIVO DECLARA SU MÉTODO =====');
   await open(page, base + '#cruzado');
   confirms = [];
   var payload = { format: 'msa-toolkit/gage-rr-anova-nested', method: 'anidado',
@@ -263,10 +263,10 @@ function screenState(page) {
     return document.querySelectorAll('#dataTable tbody tr').length > 0;
   });
   var dec = await screenState(page);
-  check('el metodo declarado por el archivo se respeta', dec.metodo === 'anidado',
-    'metodo = ' + dec.metodo);
-  check('y se dice de donde salio el cambio',
-    dec.configMsg.indexOf('declara el metodo anidado') >= 0, dec.configMsg);
+  check('el método declarado por el archivo se respeta', dec.metodo === 'anidado',
+    'método = ' + dec.metodo);
+  check('y se dice de donde salió el cambio',
+    dec.configMsg.indexOf('declara el método anidado') >= 0, dec.configMsg);
   check('sin preguntar, porque el archivo no lo esta adivinando',
     confirms.length === 0, confirms.join(' // '));
 
@@ -288,7 +288,7 @@ function screenState(page) {
   });
   var dec2 = await screenState(page);
   check('un archivo que declara cruzado saca del anidado', dec2.metodo === 'cruzado',
-    'metodo = ' + dec2.metodo);
+    'método = ' + dec2.metodo);
 
   /* ---------------------------------------------------------------------- */
   console.log('\n===== EN CRUZADO, LOS NOMBRES SIGUEN SIENDO UNICOS =====');
@@ -351,14 +351,14 @@ function screenState(page) {
     return document.querySelectorAll('#dataTable tbody tr').length > 0;
   });
   var cod = await screenState(page);
-  check('F-06: importar 0/1 en atributos NO saca del metodo',
-        cod.metodo === 'atributos', 'metodo = ' + cod.metodo);
+  check('F-06: importar 0/1 en atributos NO saca del método',
+        cod.metodo === 'atributos', 'método = ' + cod.metodo);
   check('F-06: y explica por que se queda',
         cod.configMsg.indexOf('pasa / no pasa codificado') >= 0, cod.configMsg);
-  check('F-06: sin preguntar (el metodo activo ya era el correcto)',
+  check('F-06: sin preguntar (el método activo ya era el correcto)',
         confirms.length === 0, confirms.join(' // '));
-  check('F-06: ya no dice "se salio del metodo de atributos"',
-        cod.configMsg.indexOf('se salio del metodo de atributos') < 0, cod.configMsg);
+  check('F-06: ya no dice "se salió del método de atributos"',
+        cod.configMsg.indexOf('se salió del método de atributos') < 0, cod.configMsg);
 
   /* Estando en cruzado, el mismo archivo tiene que preguntar. */
   await open(page, base + '#cruzado');
@@ -374,9 +374,9 @@ function screenState(page) {
         confirms.length === 1, 'dialogos: ' + confirms.length);
   check('F-06: la pregunta trae las cifras del archivo',
         confirms.join(' ').indexOf('2 valores distintos') >= 0, confirms.join(' // '));
-  check('F-06: cancelar conserva el metodo elegido',
-        codCru.metodo === 'cruzado', 'metodo = ' + codCru.metodo);
-  check('F-06: y deja constancia de la decision',
+  check('F-06: cancelar conserva el método elegido',
+        codCru.metodo === 'cruzado', 'método = ' + codCru.metodo);
+  check('F-06: y deja constancia de la decisión',
         codCru.configMsg.indexOf('Confirmaste que son mediciones reales') >= 0, codCru.configMsg);
 
   /* Contestada la pregunta, no se insiste: al calcular NO se repite. Un aviso
@@ -399,7 +399,7 @@ function screenState(page) {
   });
   var codOk = await screenState(page);
   check('F-06: aceptar la propuesta lleva a atributos',
-        codOk.metodo === 'atributos', 'metodo = ' + codOk.metodo);
+        codOk.metodo === 'atributos', 'método = ' + codOk.metodo);
 
   /* Captura MANUAL: escribir 0/1 a mano no pasa por la importacion. */
   await open(page, base + '#cruzado');
@@ -416,19 +416,19 @@ function screenState(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(400);
   var manual = await screenState(page);
-  check('F-06: escribir 0/1 a mano tambien avisa (no paso por la importacion, nadie pregunto)',
+  check('F-06: escribir 0/1 a mano también avisa (no paso por la importación, nadie pregunto)',
         manual.resultMsg.indexOf('COMPATIBLE con un pasa') >= 0,
         manual.resultMsg.slice(0, 400));
-  check('F-06: y el aviso nombra el metodo que si corresponde',
+  check('F-06: y el aviso nombra el método que si corresponde',
         manual.resultMsg.indexOf('Atributos') >= 0, manual.resultMsg.slice(0, 400));
   check('F-06: sin afirmar que lo sean: nombra la alternativa legitima',
-        manual.resultMsg.indexOf('medicion real de escala corta') >= 0,
+        manual.resultMsg.indexOf('medición real de escala corta') >= 0,
         manual.resultMsg.slice(0, 500));
 
   /* ---------------------------------------------------------------------- *
    * F-06: 10/11/12 SON mediciones reales, y el usuario lo dice
    *
-   * Un durometro de escala corta y unidad entera produce el mismo patron que
+   * Un durometro de escala corta y unidad entera produce el mismo patrón que
    * un pasa/dudoso/no-pasa codificado. La app tiene que preguntar -- no puede
    * saberlo -- pero una vez contestado no puede insistir: un aviso que no se
    * puede resolver deja de leerse, incluido el dia que si importa.
@@ -463,17 +463,17 @@ function screenState(page) {
   check('F-06 10/11/12: la pregunta dice "compatible", no afirma que sean atributos',
         confirms.join(' ').indexOf('COMPATIBLE con') >= 0, confirms.join(' // '));
   check('F-06 10/11/12: y nombra la alternativa legitima',
-        confirms.join(' ').indexOf('medicion real de escala corta') >= 0, confirms.join(' // '));
-  check('F-06 10/11/12: contestar "son mediciones" conserva el metodo variables',
-        dur.metodo === 'cruzado', 'metodo = ' + dur.metodo);
-  check('F-06 10/11/12: y queda constancia de la decision',
+        confirms.join(' ').indexOf('medición real de escala corta') >= 0, confirms.join(' // '));
+  check('F-06 10/11/12: contestar "son mediciones" conserva el método variables',
+        dur.metodo === 'cruzado', 'método = ' + dur.metodo);
+  check('F-06 10/11/12: y queda constancia de la decisión',
         dur.configMsg.indexOf('Confirmaste que son mediciones reales') >= 0, dur.configMsg);
 
   /* Y ahora lo que pide el hallazgo: SIN advertencias posteriores. */
   await page.click('#calcBtn');
   await page.waitForTimeout(400);
   var durCalc = await screenState(page);
-  check('F-06 10/11/12: al calcular ya NO se repite el aviso de codificacion',
+  check('F-06 10/11/12: al calcular ya NO se repite el aviso de codificación',
         durCalc.resultMsg.indexOf('compatible con un pasa') < 0 &&
         durCalc.resultMsg.indexOf('COMPATIBLE con un pasa') < 0,
         durCalc.resultMsg.slice(0, 400));
@@ -511,7 +511,7 @@ function screenState(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(400);
   var real = await screenState(page);
-  check('F-06: el ejemplo AIAG no recibe el aviso de codificacion',
+  check('F-06: el ejemplo AIAG no recibe el aviso de codificación',
         real.resultMsg.indexOf('codificado') < 0, real.resultMsg.slice(0, 300));
 
   /* ======================================================================
@@ -543,16 +543,16 @@ function screenState(page) {
     return { sel: document.getElementById('rejectCategory').value,
              aviso: document.getElementById('configMsg').textContent };
   });
-  check('el archivo declara la categoria de rechazo y se aplica',
+  check('el archivo declara la categoría de rechazo y se aplica',
         trasImportar.sel === 'No pasa', 'select = "' + trasImportar.sel + '"');
-  check('y se dice que salio del archivo, no de una deduccion',
+  check('y se dice que salió del archivo, no de una deducción',
         trasImportar.aviso.indexOf('El archivo declara') >= 0 &&
         trasImportar.aviso.indexOf('puedes ver y cambiar') >= 0,
         trasImportar.aviso.slice(0, 200));
 
   await page.click('#calcBtn');
   await page.waitForTimeout(700);
-  check('con ella, las tres cifras de decision si se publican',
+  check('con ella, las tres cifras de decisión si se publican',
         await page.evaluate(function () {
           return document.getElementById('errorRateTable').textContent.trim().length > 0;
         }));
@@ -561,7 +561,7 @@ function screenState(page) {
      dejaria el select con un valor imposible, o -peor- calcularia con el lado
      equivocado. */
   var mentiroso = JSON.parse(JSON.stringify(ejemplo));
-  mentiroso.config.rejectCategory = 'Categoria que no existe';
+  mentiroso.config.rejectCategory = 'Categoría que no existe';
   await open(page, base + '#atributos');
   await importar(page, mentiroso);
   await page.waitForTimeout(600);
@@ -569,7 +569,7 @@ function screenState(page) {
     return { sel: document.getElementById('rejectCategory').value,
              aviso: document.getElementById('configMsg').textContent };
   });
-  check('una categoria de rechazo que no esta en los datos no se aplica',
+  check('una categoría de rechazo que no esta en los datos no se aplica',
         malo.sel === '', 'select = "' + malo.sel + '"');
   check('y se dice, en vez de callar',
         malo.aviso.indexOf('no aparece en los datos') >= 0, malo.aviso.slice(0, 220));
@@ -585,7 +585,7 @@ function screenState(page) {
              aviso: document.getElementById('configMsg').textContent };
   });
   check('sin campo declarado se sigue pidiendo, que es lo que F-04 exige',
-        sin.sel === '' && sin.aviso.indexOf('Elige arriba cual significa pieza NO CONFORME') >= 0,
+        sin.sel === '' && sin.aviso.indexOf('Elige arriba cuál significa pieza NO CONFORME') >= 0,
         sin.aviso.slice(0, 200));
 
   /* ======================================================================
@@ -617,7 +617,7 @@ function screenState(page) {
   });
   await page.click('#calcBtn');
   await page.waitForTimeout(500);
-  check('sin categoria de rechazo, la grafica de fuga NO deja su caja vacia',
+  check('sin categoría de rechazo, la grafica de fuga NO deja su caja vacia',
         (await cajaVisible('chartErrorRates')) === false);
   check('y las dos que si tienen datos siguen puestas',
         (await cajaVisible('chartWithin')) === true &&
@@ -626,7 +626,7 @@ function screenState(page) {
   await page.selectOption('#rejectCategory', 'No pasa');
   await page.click('#calcBtn');
   await page.waitForTimeout(500);
-  check('al elegir la categoria, la grafica vuelve',
+  check('al elegir la categoría, la grafica vuelve',
         (await cajaVisible('chartErrorRates')) === true);
   var dib = await page.evaluate(function () {
     var c = document.getElementById('chartErrorRates');

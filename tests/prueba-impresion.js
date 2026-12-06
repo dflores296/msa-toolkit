@@ -156,24 +156,24 @@ async function recorridoImpresion(page, errores) {
 
 /* Lo que un encabezado de atributos NO puede traer: son campos del mundo de
    la varianza, y en concordancia no existen. La lista es la de F-03.1. */
-var PROHIBIDO_ATRIBUTOS = ['Especificacion', 'Multiplicador', 'Alfa', 'Modelo',
-                           'Categorias distintas', '% Study Variation'];
+var PROHIBIDO_ATRIBUTOS = ['Especificación', 'Multiplicador', 'Alfa', 'Modelo',
+                           'Categorías distintas', '% Study Variation'];
 /* Y lo que no puede traer ANTES de calcular: existen, pero todavia no se han
    calculado, y ponerlas en blanco seria decir que fallaron. */
 var PROHIBIDO_SIN_CALCULAR = ['Kappa', 'Efectividad', 'Error de fuga', 'Falsa alarma',
-                              'Entre evaluadores', 'Todos vs estandar', 'Discriminacion'];
+                              'Entre evaluadores', 'Todos contra el estándar', 'Discriminación'];
 
 var METODOS = [
   { id: 'cruzado',   nombre: 'CRUZADO',
     prohibidos: ['Concordancia', 'Kappa'],
-    esperados: ['% Study Variation', 'Categorias distintas', 'Alfa', 'Discriminacion'] },
+    esperados: ['% Study Variation', 'Categorías distintas', 'Alfa', 'Discriminación'] },
   { id: 'anidado',   nombre: 'ANIDADO',
     prohibidos: ['Concordancia', 'Kappa'],
-    esperados: ['% Study Variation', 'Categorias distintas', 'Discriminacion'] },
+    esperados: ['% Study Variation', 'Categorías distintas', 'Discriminación'] },
   { id: 'atributos', nombre: 'ATRIBUTOS',
-    prohibidos: ['% Study Variation', 'Categorias distintas', 'Alfa', 'Multiplicador',
-                 'Especificacion', 'Discriminacion'],
-    esperados: ['Entre evaluadores', 'Kappa', 'Categoria de rechazo', 'Error de fuga'] }
+    prohibidos: ['% Study Variation', 'Categorías distintas', 'Alfa', 'Multiplicador',
+                 'Especificación', 'Discriminación'],
+    esperados: ['Entre evaluadores', 'Kappa', 'Categoría de rechazo', 'Error de fuga'] }
 ];
 
 (async function () {
@@ -211,14 +211,14 @@ var METODOS = [
     await page.click('#printBtn');
     await page.waitForTimeout(250);
 
-    check(m.nombre + ': el boton Imprimir/PDF no lanza',
+    check(m.nombre + ': el botón Imprimir/PDF no lanza',
           errores.length === 0, errores.join(' | '));
 
     var hdr = await headerText(page);
     check(m.nombre + ': el encabezado se arma', hdr.texto.trim().length > 20, hdr.html.slice(0, 200));
     check(m.nombre + ': el encabezado no trae undefined, null ni NaN',
           !/undefined|null|NaN/.test(hdr.texto), hdr.texto.slice(0, 300));
-    check(m.nombre + ': el encabezado no trae campos de otro metodo',
+    check(m.nombre + ': el encabezado no trae campos de otro método',
           m.prohibidos.every(function (p) { return hdr.texto.indexOf(p) < 0; }),
           'prohibidos presentes: ' + m.prohibidos.filter(function (p) {
             return hdr.texto.indexOf(p) >= 0; }).join(', '));
@@ -242,7 +242,7 @@ var METODOS = [
           return lista && lista.split(/[\s,]+/).indexOf(metodo) < 0;
         }).map(function (p) { return p.dataset.panel; });
     });
-    check(m.nombre + ': no se revela ningun panel del metodo ajeno',
+    check(m.nombre + ': no se revela ningún panel del método ajeno',
           ajenos.length === 0, 'revelados: ' + ajenos.join(', '));
 
     /* --- 5 y 6. afterprint restaura, y nada cambio ---------------------- */
@@ -252,7 +252,7 @@ var METODOS = [
     var cambios = diff(antes, despues);
     check(m.nombre + ': la interfaz vuelve exactamente a como estaba',
           cambios.length === 0, 'cambio: ' + cambios.join(', '));
-    check(m.nombre + ': ni los calculos ni la captura se alteraron',
+    check(m.nombre + ': ni los cálculos ni la captura se alteraron',
           antes.celdas === despues.celdas && antes.veredictos === despues.veredictos &&
           antes.tablaVar === despues.tablaVar && antes.tablaAnova === despues.tablaAnova &&
           antes.tablaAcuerdo === despues.tablaAcuerdo && antes.notas === despues.notas,
@@ -265,19 +265,19 @@ var METODOS = [
     await page.waitForTimeout(250);
     var hdr2 = await headerText(page);
     check(m.nombre + ': Ctrl+P (beforeprint) no lanza', errores.length === 0, errores.join(' | '));
-    check(m.nombre + ': Ctrl+P arma el mismo encabezado que el boton',
-          hdr2.texto === hdr.texto, 'boton != Ctrl+P');
+    check(m.nombre + ': Ctrl+P arma el mismo encabezado que el botón',
+          hdr2.texto === hdr.texto, 'botón != Ctrl+P');
     await page.evaluate(function () { window.dispatchEvent(new Event('afterprint')); });
     await page.waitForTimeout(250);
     var tras = await snapshot(page);
-    check(m.nombre + ': tras Ctrl+P la interfaz tambien vuelve',
+    check(m.nombre + ': tras Ctrl+P la interfaz también vuelve',
           diff(antes, tras).length === 0, 'cambio: ' + diff(antes, tras).join(', '));
 
     /* --- 7. Si la preparacion falla, la pantalla se restaura igual ------ */
     errores.length = 0;
     await page.evaluate(function () {
       window.__resizeReal = MSACharts.resizeAll;
-      MSACharts.resizeAll = function () { throw new Error('fallo inyectado a proposito'); };
+      MSACharts.resizeAll = function () { throw new Error('fallo inyectado a propósito'); };
     });
     await page.evaluate(function () { window.dispatchEvent(new Event('beforeprint')); });
     await page.waitForTimeout(200);
@@ -303,16 +303,16 @@ var METODOS = [
   var SIN_CALCULAR = [
     { id: 'atributos', nombre: 'ATRIBUTOS sin calcular',
       esperados: ['evaluadores', 'clasificaciones', 'Attribute Agreement Analysis',
-                  'Categoria de rechazo', 'Sin calcular'],
+                  'Categoría de rechazo', 'Sin calcular'],
       prohibidos: PROHIBIDO_ATRIBUTOS.concat(PROHIBIDO_SIN_CALCULAR, ['operadores', 'mediciones']) },
     { id: 'cruzado', nombre: 'CRUZADO sin calcular',
-      esperados: ['operadores', 'mediciones', 'Especificacion', 'Multiplicador', 'Alfa', 'Sin calcular'],
+      esperados: ['operadores', 'mediciones', 'Especificación', 'Multiplicador', 'Alfa', 'Sin calcular'],
       prohibidos: ['evaluadores', 'clasificaciones', 'Kappa', '% Study Variation',
-                   'Categorias distintas', 'Discriminacion'] },
+                   'Categorías distintas', 'Discriminación'] },
     { id: 'anidado', nombre: 'ANIDADO sin calcular',
-      esperados: ['operadores', 'mediciones', 'Especificacion', 'Multiplicador', 'Sin calcular'],
+      esperados: ['operadores', 'mediciones', 'Especificación', 'Multiplicador', 'Sin calcular'],
       prohibidos: ['evaluadores', 'clasificaciones', 'Kappa', 'Alfa', '% Study Variation',
-                   'Categorias distintas', 'Discriminacion'] }
+                   'Categorías distintas', 'Discriminación'] }
   ];
 
   for (var j = 0; j < SIN_CALCULAR.length; j++) {
@@ -353,7 +353,7 @@ var METODOS = [
   /* ====================================================================== *
    * F-03.1 - Categoria de rechazo pendiente, y luego elegida.
    * ====================================================================== */
-  console.log('\n===== CATEGORIA DE RECHAZO PENDIENTE =====');
+  console.log('\n===== CATEGORÍA DE RECHAZO PENDIENTE =====');
   var pgRc = await browser.newPage();
   var errsRc = [];
   pgRc.on('pageerror', function (e) { errsRc.push(String(e)); });
@@ -365,8 +365,8 @@ var METODOS = [
   var rPend = await recorridoImpresion(pgRc, errsRc);
   check('RECHAZO: sin elegir, el encabezado lo dice',
         rPend.hdr.texto.indexOf('No seleccionada') >= 0, rPend.hdr.texto);
-  check('RECHAZO: sin elegir, no se inventa una categoria',
-        !/Categoria de rechazo\s*"/.test(rPend.hdr.texto), rPend.hdr.texto);
+  check('RECHAZO: sin elegir, no se inventa una categoría',
+        !/Categoría de rechazo\s*"/.test(rPend.hdr.texto), rPend.hdr.texto);
   check('RECHAZO: sin elegir, la interfaz se restaura',
         rPend.cambios.length === 0, 'cambio: ' + rPend.cambios.join(', '));
 
@@ -403,7 +403,7 @@ var METODOS = [
   await pgImp.waitForFunction(function () {
     return document.querySelectorAll('#dataTable tbody tr').length > 0;
   }, null, { timeout: 15000 });
-  check('IMPORTAR: el archivo entra en el metodo de atributos',
+  check('IMPORTAR: el archivo entra en el método de atributos',
         await pgImp.evaluate(function () {
           return document.documentElement.getAttribute('data-method'); }) === 'atributos');
 
@@ -437,8 +437,8 @@ var METODOS = [
   check('IMPORTAR: calcular e imprimir no lanza', rImp.errores.length === 0, rImp.errores.join(' | '));
   check('IMPORTAR: sin undefined, null ni NaN',
         !/undefined|null|NaN/.test(rImp.hdr.texto), rImp.hdr.texto.slice(0, 300));
-  check('IMPORTAR: el encabezado trae las cifras de decision',
-        ['Entre evaluadores', 'Kappa', 'Categoria de rechazo', 'Error de fuga']
+  check('IMPORTAR: el encabezado trae las cifras de decisión',
+        ['Entre evaluadores', 'Kappa', 'Categoría de rechazo', 'Error de fuga']
           .every(function (e) { return rImp.hdr.texto.indexOf(e) >= 0; }), rImp.hdr.texto);
   check('IMPORTAR: sin campos del mundo de la varianza',
         PROHIBIDO_ATRIBUTOS.every(function (e) { return rImp.hdr.texto.indexOf(e) < 0; }),

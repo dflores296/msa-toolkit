@@ -17,7 +17,7 @@ Banco de trabajo de dos columnas, `.workbench`:
 | | Ancho | Contenido |
 |---|---|---|
 | Izquierda `.col-capture` | `40fr` | Pasos de entrada: configuracion y captura |
-| Derecha `.col-results` | `60fr` | Resultados en vivo, `position: sticky` |
+| Derecha `.col-results` | `60fr` | Resultados, `position: sticky` |
 
 - Las pistas se declaran `minmax(0, Nfr)`, nunca `Nfr` a secas: con `1fr` el
   minimo de la pista es el `min-content` del contenido y el lienzo de Chart.js
@@ -29,7 +29,7 @@ Banco de trabajo de dos columnas, `.workbench`:
 ### Pasos numerados
 
 Tres encabezados, uno por seccion: **1 Configuracion**, **2 Captura**,
-**3 Resultados en vivo**. Los tres son identicos:
+**3 Resultados**. Los tres son identicos:
 
 - Insignia `.step`: casilla neutra de 22x22, radio 6, fondo `--surface-2` con borde
   fino, numero en mono 11 px y `--ink-soft`. Sin relleno de color: el color de la
@@ -76,7 +76,7 @@ tambien que el producto tiene mas de un metodo.
 - **Un renglon desde 1200 px.** A la izquierda la marca y, debajo, el estudio
   citado (la insignia) y su tamano; es lo unico que cede, recortado con puntos
   suspensivos. Ejemplo AIAG, Importar y Exportar son botones de texto
-  (`.quiet`); Recalcular (contorno) e Imprimir (primaria) van al final, juntos.
+  (`.quiet`); Calcular (contorno) e Imprimir (primaria) van al final, juntos.
 - **Por debajo de 760 px la barra no es fija**: en telefono se comia dos
   tercios de la pantalla.
 - **Antes de calcular**, el panel de resultados muestra `.empty-state`: que
@@ -792,3 +792,30 @@ Reglas que no se negocian:
       **nombres propios**, no con los que pone el programa.
 - [ ] Ninguna medicion se pierde callada: lo que no encuentra su lugar se avisa.
 - [ ] Dataset de validacion y pruebas verdes.
+- [ ] Textos revisados contra la sección 11 (redacción).
+
+## 11. Redacción de la interfaz
+
+Regla base: **el menú dice qué hace cada opción; la configuración explica cómo
+usarla; la confirmación avisa qué se va a perder.**
+
+- Español con acentos, ñ y signos de apertura (¿ ¡) en todo lo que ve el
+  usuario. Los comentarios del código no cuentan.
+- Glosario fijo:
+  - **En inglés**, como los imprime Minitab, para contrastar un reporte renglón
+    por renglón: los nombres de estudio de la insignia (Gage R&R · Crossed
+    ANOVA, Gage R&R · Nested ANOVA, Attribute Agreement Analysis) y las
+    métricas % Study Variation, % Tolerance (P/T), NDC, ICC, LSL y USL.
+  - **En español**, todo lo demás: % Contribución, % Proceso, instrumento (no
+    «gage» en la prosa), especificación (no «spec»), predeterminado (no
+    «default»).
+  - Veredictos: **Aceptable / Condicional / No aceptable**, igual en variables
+    y en atributos.
+- Una acción, un nombre: Calcular, Cargar ejemplo, Importar.
+- Plurales calculados («1 celda», «3 celdas»), nunca «celda(s)».
+- Signos: × para multiplicar, − para restar, ≥ y ≤, comillas « », «4.ª ed.»,
+  paréntesis para incisos en lugar de guiones sueltos.
+- Un tooltip cabe en una o dos líneas; la explicación larga va en la pista del
+  paso o en el asistente. Una regla se dice una vez, donde se captura.
+- Las confirmaciones dicen qué se pierde y terminan con la pregunta de la
+  acción («¿Cambiar de método?»), no con «Continuar?».

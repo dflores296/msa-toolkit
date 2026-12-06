@@ -117,7 +117,7 @@ function imprimirPorCtrlP(page) {
   });
 }
 
-var FRASE_VIEJA = 'Los calculos de este reporte salen exactamente de estos datos';
+var FRASE_VIEJA = 'Los cálculos de este reporte salen exactamente de estos datos';
 var FRASE_CADUCA = 'NO salen de estas mediciones';
 
 async function calcularEjemplo(page, base, metodo) {
@@ -164,18 +164,18 @@ function editarPrimeraCelda(page, nuevo) {
   check('recien calculado: sin banner', !fresco.bannerVisible);
   check('recien calculado: panel nitido', !fresco.cuerpoAtenuado);
   check('recien calculado: imprimir habilitado', !fresco.imprimirBloqueado);
-  check('el rotulo ya no promete lo que la app no hace',
+  check('el rótulo ya no promete lo que la app no hace',
         fresco.rotulo.indexOf('actualizado al escribir') < 0 &&
-        fresco.rotulo.indexOf('se recalcula al pulsar Calcular') >= 0, fresco.rotulo);
+        fresco.rotulo.indexOf('se actualizan al pulsar Calcular') >= 0, fresco.rotulo);
 
   var original = await editarPrimeraCelda(page, '99');
   await page.waitForTimeout(200);
   var caduco = await estado(page);
   check('editar una celda deja el resultado caduco (banner)', caduco.bannerVisible);
   check('y el panel se atenua', caduco.cuerpoAtenuado);
-  check('y el panel NO se esconde: los numeros siguen a la vista, atenuados',
+  check('y el panel NO se esconde: los números siguen a la vista, atenuados',
         caduco.panelVisible);
-  check('y el rotulo lo dice',
+  check('y el rótulo lo dice',
         caduco.rotulo.indexOf('desactualizados') >= 0, caduco.rotulo);
   check('y "Imprimir / PDF" queda bloqueado', caduco.imprimirBloqueado);
   check('los veredictos siguen siendo los viejos (no se recalculo solo)',
@@ -187,18 +187,18 @@ function editarPrimeraCelda(page, nuevo) {
         impresion.encabezado.indexOf('Study Variation') < 0, impresion.encabezado);
   check('Ctrl+P declara el reporte desactualizado',
         impresion.encabezado.indexOf('desactualizados') >= 0, impresion.encabezado);
-  check('el anexo deja de afirmar que los calculos salen de estos datos',
+  check('el anexo deja de afirmar que los cálculos salen de estos datos',
         impresion.anexo.indexOf(FRASE_VIEJA) < 0, impresion.anexo.slice(-300));
   check('y avisa de lo contrario, donde el lector buscaria la frase',
         impresion.anexo.indexOf(FRASE_CADUCA) >= 0, impresion.anexo.slice(-300));
-  check('el anexo si trae la medicion nueva (es del DOM actual)',
+  check('el anexo si trae la medición nueva (es del DOM actual)',
         impresion.anexo.indexOf('99') >= 0);
 
   /* --- Deshacer la edicion --------------------------------------------- */
   await editarPrimeraCelda(page, original);
   await page.waitForTimeout(200);
   var vuelto = await estado(page);
-  check('deshacer la edicion quita la caducidad (se compara contenido, no eventos)',
+  check('deshacer la edición quita la caducidad (se compara contenido, no eventos)',
         !vuelto.bannerVisible && !vuelto.imprimirBloqueado, vuelto.rotulo);
 
   /* --- Recalcular ------------------------------------------------------- */
@@ -207,7 +207,7 @@ function editarPrimeraCelda(page, nuevo) {
   await page.click('#staleRecalcBtn');
   await page.waitForTimeout(400);
   var recalculado = await estado(page);
-  check('el boton Recalcular del propio aviso funciona',
+  check('el botón Recalcular del propio aviso funciona',
         !recalculado.bannerVisible && !recalculado.imprimirBloqueado);
   check('y el veredicto ya es otro: se recalculo de verdad',
         recalculado.veredictos !== fresco.veredictos);
@@ -243,7 +243,7 @@ function editarPrimeraCelda(page, nuevo) {
     await editarPrimeraCelda(page, nuevoValor);
     await page.waitForTimeout(200);
     var c = await estado(page);
-    check(m + ': editar deja el resultado caduco', c.bannerVisible, 'rotulo: ' + c.rotulo);
+    check(m + ': editar deja el resultado caduco', c.bannerVisible, 'rótulo: ' + c.rotulo);
     check(m + ': imprimir bloqueado', c.imprimirBloqueado);
     var imp = await imprimirPorCtrlP(page);
     check(m + ': Ctrl+P declara el reporte desactualizado',
@@ -256,7 +256,7 @@ function editarPrimeraCelda(page, nuevo) {
     check(m + ': recalcular lo normaliza', !r.bannerVisible && !r.imprimirBloqueado);
   }
 
-  check('ningun error de pagina en todo el recorrido', errores.length === 0, errores.join(' | '));
+  check('ningún error de página en todo el recorrido', errores.length === 0, errores.join(' | '));
 
   await browser.close();
   srv.close();

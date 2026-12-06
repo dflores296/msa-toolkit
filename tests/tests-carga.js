@@ -102,7 +102,7 @@
     });
   });
 
-  test('carga: ningun modulo se pide antes que una dependencia suya', function () {
+  test('carga: ningún modulo se pide antes que una dependencia suya', function () {
     LOADERS.forEach(function (L) {
       MODULES.forEach(function (m) {
         var mine = L.order.indexOf(m.file);
@@ -183,7 +183,7 @@
       'y MSANested no debe quedar a medio definir');
   });
 
-  test('carga: sin MSAStats, anova.js carga pero falla al usarse (runtime, no evaluacion)', function () {
+  test('carga: sin MSAStats, anova.js carga pero falla al usarse (runtime, no evaluación)', function () {
     /* El contraste con el caso anterior: las dependencias de runtime no
        impiden cargar. Se prueba para que la distincion del contrato no sea
        una opinion escrita en un comentario. */

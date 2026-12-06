@@ -7,7 +7,7 @@
  * (de la misma corrida, o pedazos de una misma muestra). Lo que se llama
  * "replica" es una MUESTRA: otra pieza fisica de ese lote, medida por el
  * mismo operador. Es el "part or batch" de Minitab y los "split specimens"
- * de AIAG MSA 4a ed., cap. IV.
+ * de AIAG MSA 4.ª ed., cap. IV.
  *
  * Por eso las replicas siguen haciendo falta, minimo 2: son la unica fuente
  * de la repetibilidad. Con una muestra por lote, gl_Repetibilidad = 0 y la
@@ -17,7 +17,7 @@
  * homogeneo, el sistema de medicion carga con la culpa.
  *
  * Consecuencia del diseno, no del programa: piezas anidadas dentro de operador
- * NO permiten estimar la interaccion operador x pieza. La reproducibilidad
+ * NO permiten estimar la interaccion operador × pieza. La reproducibilidad
  * sale como efecto de operador y nada mas.
  *
  * Modelo:
@@ -97,7 +97,7 @@
       if (!op) errors.push('Fila ' + line + ': falta el operador.');
       if (!pt) errors.push('Fila ' + line + ': falta la pieza.');
       if (v === '' || v === null || v === undefined || !isFinite(Number(v))) {
-        errors.push('Fila ' + line + ': la medicion "' + v + '" no es un numero valido.');
+        errors.push('Fila ' + line + ': la medición "' + v + '" no es un número válido.');
         continue;
       }
       if (!op || !pt) continue;
@@ -150,9 +150,9 @@
     }
     var unevenOp = perOp.some(function (c) { return c !== n; });
     if (unevenOp) {
-      errors.push('Diseno desbalanceado: el numero de lotes por operador varia entre ' +
+      errors.push('Diseño desbalanceado: el número de lotes por operador varía entre ' +
         Math.min.apply(null, perOp) + ' y ' + Math.max.apply(null, perOp) +
-        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un metodo REML.');
+        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un método REML.');
     }
 
     var counts = [];
@@ -161,14 +161,14 @@
     });
     var uniq = counts.filter(function (x, k, s) { return s.indexOf(x) === k; });
     if (!unevenOp && uniq.length > 1) {
-      errors.push('Diseno desbalanceado: el numero de replicas (muestras por lote) varia entre ' +
+      errors.push('Diseño desbalanceado: el número de réplicas (muestras por lote) varía entre ' +
         Math.min.apply(null, counts) + ' y ' + Math.max.apply(null, counts) +
-        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un metodo REML.');
+        '. Este motor implementa ANOVA anidado balanceado; corrige los datos o usa un método REML.');
     }
     var rep = counts[0] || 0;
     if (!unevenOp && uniq.length === 1 && rep < 2) {
-      errors.push('Se requieren al menos 2 replicas (muestras) por lote para estimar repetibilidad. ' +
-        'En una prueba destructiva la replica no es volver a medir la misma pieza, sino medir ' +
+      errors.push('Se requieren al menos 2 réplicas (muestras) por lote para estimar repetibilidad. ' +
+        'En una prueba destructiva la réplica no es volver a medir la misma pieza, sino medir ' +
         'otra pieza del mismo lote: con una sola por lote, el estudio no puede separar la ' +
         'repetibilidad de la diferencia entre lotes.');
     }
@@ -189,7 +189,7 @@
       warnings.push('Solo ' + N + ' mediciones: con menos de 40 el %GRR es muy impreciso.');
     }
     if (n < 10) {
-      warnings.push('Solo ' + n + ' lotes por operador: la variacion entre lotes sale imprecisa ' +
+      warnings.push('Solo ' + n + ' lotes por operador: la variación entre lotes sale imprecisa ' +
         '(conviene 10).');
     }
     if (o < 3) {
@@ -236,11 +236,11 @@
      supuesto falla: en los cuatro casos, el sistema de medicion carga con la
      culpa o sale mejor de lo que es. */
   var ASSUMPTIONS = [
-    'Cada lote es homogeneo: si sus muestras no son iguales, esa diferencia cuenta como repetibilidad.',
+    'Cada lote es homogéneo: si sus muestras no son iguales, esa diferencia cuenta como repetibilidad.',
     'Los lotes se repartieron al azar entre operadores: si no, la diferencia entre lotes cuenta ' +
       'como reproducibilidad.',
     'Los lotes cubren el rango del proceso: si no, el % Study Variation sale optimista.',
-    'No se separa la interaccion operador x pieza: nadie mide el mismo lote. Si cada lote alcanza ' +
+    'No se separa la interacción operador × pieza: nadie mide el mismo lote. Si cada lote alcanza ' +
       'para todos los operadores, usa el cruzado con el lote como pieza.'
   ];
 
@@ -359,7 +359,7 @@
       { source: 'Reproducibilidad', key: 'repro', variance: V_repro, indent: 1 },
       { source: 'Operador',         key: 'op',    variance: V_op,    indent: 2 },
       { source: 'Pieza a pieza',    key: 'part',  variance: V_part,  indent: 0 },
-      { source: 'Variacion total',  key: 'total', variance: V_total, indent: 0 }
+      { source: 'Variación total',  key: 'total', variance: V_total, indent: 0 }
     ];
 
     components.forEach(function (c) {
@@ -402,8 +402,8 @@
         partsPerOperator: n, replicates: r, n: N, grandMean: grand
       },
       model: 'nested',
-      modelReason: 'Diseno anidado: cada lote pertenece a un solo operador, asi que la ' +
-        'interaccion operador x pieza no es estimable y la reproducibilidad es el efecto de ' +
+      modelReason: 'Diseño anidado: cada lote pertenece a un solo operador, así que la ' +
+        'interacción operador × pieza no es estimable y la reproducibilidad es el efecto de ' +
         'operador. Pieza(Operador) es el lote dentro del operador. La F del operador usa ' +
         'CM Pieza(Operador) como denominador; la de Pieza(Operador) usa CM Repetibilidad.',
       anova: table,
@@ -441,27 +441,27 @@
     global.MSAAnova.discriminationWarnings(disc).forEach(function (w) { result.warnings.push(w); });
 
     if (negatives.length) {
-      result.warnings.push(negatives.join(' y ') + ': componente de varianza negativo, se tomo como 0. ' +
+      result.warnings.push(negatives.join(' y ') + ': componente de varianza negativo, se tomó como 0. ' +
         'Ese efecto no se distingue del ruido.');
     }
     if (decompositionError > 1e-9) {
-      result.warnings.push('La descomposicion de sumas de cuadrados no cierra (error relativo ' +
+      result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
         decompositionError.toExponential(2) + '). Revisa los datos capturados.');
     }
     if (ndc !== null && ndc < 5) {
       result.warnings.push('NDC = ' + ndc + ' (menor que 5): el sistema no separa bien los lotes.');
     }
     if (tol === null) {
-      result.warnings.push('Sin LSL/USL ni tolerancia: no se calcula el %Tolerance.');
+      result.warnings.push('Sin LSL/USL ni tolerancia: no se calcula el % Tolerance.');
     } else if (tol.oneSided) {
-      result.warnings.push('Especificacion unilateral (' + tol.mode.replace('unilateral-', '') +
-        '): el %Tolerance compara media dispersion (' + (k / 2) + ' sigma) contra ' +
-        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convencion, captura la ' +
+      result.warnings.push('Especificación unilateral (' + tol.mode.replace('unilateral-', '') +
+        '): el % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra ' +
+        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convención, captura la ' +
         'tolerancia directa.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
           grand.toPrecision(6) + '), que depende de las piezas elegidas. Captura la media ' +
-          'historica para un %Tolerance mas estable.');
+          'histórica para un % Tolerance más estable.');
       }
     }
     return result;

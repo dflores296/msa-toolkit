@@ -78,7 +78,7 @@
      y "A" + "B C" darian la misma clave. */
   var SEP = '\u0000';
 
-  /* Umbrales AIAG MSA 4a ed. para estudios por atributos. Los de kappa son la
+  /* Umbrales AIAG MSA 4.ª ed. para estudios por atributos. Los de kappa son la
      referencia habitual (mas de 0.75 buen acuerdo, menos de 0.40 pobre); los
      de efectividad, fuga y falsa alarma vienen de la tabla de criterios de
      aceptacion del manual. Las tres no comparten umbral a proposito. */
@@ -105,18 +105,18 @@
     return l === null ? null : { level: l, label: labels[l] };
   }
 
-  var KAPPA_LABELS = { ok: 'Buen acuerdo (mayor que 0.75)',
-                       warn: 'Marginal (0.40 a 0.75)',
-                       bad: 'Pobre (menor que 0.40)' };
-  var PCT_LABELS   = { ok: 'Aceptable (90 % o mas)',
-                       warn: 'Marginal (80 a 90 %)',
-                       bad: 'Inaceptable (menos de 80 %)' };
+  var KAPPA_LABELS = { ok: 'Aceptable (mayor que 0.75)',
+                       warn: 'Condicional (0.40 a 0.75)',
+                       bad: 'No aceptable (menor que 0.40)' };
+  var PCT_LABELS   = { ok: 'Aceptable (90 % o más)',
+                       warn: 'Condicional (80 a 90 %)',
+                       bad: 'No aceptable (menos de 80 %)' };
   var MISS_LABELS  = { ok: 'Aceptable (2 % o menos)',
-                       warn: 'Marginal (2 a 5 %)',
-                       bad: 'Inaceptable (mas de 5 %)' };
+                       warn: 'Condicional (2 a 5 %)',
+                       bad: 'No aceptable (más de 5 %)' };
   var FA_LABELS    = { ok: 'Aceptable (5 % o menos)',
-                       warn: 'Marginal (5 a 10 %)',
-                       bad: 'Inaceptable (mas de 10 %)' };
+                       warn: 'Condicional (5 a 10 %)',
+                       bad: 'No aceptable (más de 10 %)' };
 
   /* ------------------------------------------------------------------------
    * validate(rows, opts) - rows: [{operator, part, replicate, value, standard}]
@@ -147,7 +147,7 @@
 
       if (!op) errors.push('Fila ' + line + ': falta el evaluador.');
       if (!pt) errors.push('Fila ' + line + ': falta la pieza.');
-      if (!v)  errors.push('Fila ' + line + ': falta la clasificacion.');
+      if (!v)  errors.push('Fila ' + line + ': falta la clasificación.');
       if (!op || !pt || !v) continue;
 
       if (operators.indexOf(op) < 0) operators.push(op);
@@ -168,14 +168,14 @@
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     stdConflict.forEach(function (pt) {
-      errors.push('La pieza "' + pt + '" trae dos estandares distintos. El estandar es el valor ' +
+      errors.push('La pieza "' + pt + '" trae dos estándares distintos. El estándar es el valor ' +
                   'verdadero de la pieza: solo puede haber uno.');
     });
 
     if (operators.length < 1) errors.push('Se necesita al menos un evaluador.');
     if (parts.length < 2) errors.push('Se necesitan al menos 2 piezas.');
     if (cats.length < 2) {
-      errors.push('Todas las clasificaciones son "' + cats[0] + '". Sin al menos dos categorias ' +
+      errors.push('Todas las clasificaciones son "' + cats[0] + '". Sin al menos dos categorías ' +
                   'distintas no hay nada que evaluar: el estudio necesita piezas buenas y malas.');
     }
 
@@ -191,28 +191,28 @@
       });
     });
     if (ragged.length) {
-      errors.push('El estudio esta desbalanceado. Cada evaluador debe clasificar cada pieza el ' +
-                  'mismo numero de veces. Revisa: ' + ragged.slice(0, 5).join(', ') +
-                  (ragged.length > 5 ? ' y ' + (ragged.length - 5) + ' mas.' : '.'));
+      errors.push('El estudio está desbalanceado. Cada evaluador debe clasificar cada pieza el ' +
+                  'mismo número de veces. Revisa: ' + ragged.slice(0, 5).join(', ') +
+                  (ragged.length > 5 ? ' y ' + (ragged.length - 5) + ' más.' : '.'));
     }
     if (reps !== null && reps < 2) {
-      warnings.push('Con una sola replica por pieza no se puede medir si el evaluador se repite a ' +
-                    'si mismo: la concordancia dentro del evaluador no se calcula.');
+      warnings.push('Con una sola réplica por pieza no se puede medir si el evaluador se repite a ' +
+                    'sí mismo: la concordancia dentro del evaluador no se calcula.');
     }
 
     var stdParts = Object.keys(standardOf);
     var hasStandard = stdParts.length > 0;
     if (hasStandard && stdParts.length !== parts.length) {
-      errors.push('Hay estandar para ' + stdParts.length + ' de ' + parts.length + ' piezas. ' +
-                  'O lo traen todas o no lo trae ninguna: un estudio a medias mezclaria dos ' +
-                  'analisis distintos.');
+      errors.push('Hay estándar para ' + stdParts.length + ' de ' + parts.length + ' piezas. ' +
+                  'O lo traen todas o no lo trae ninguna: un estudio a medias mezclaría dos ' +
+                  'análisis distintos.');
     }
 
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     /* Avisos que no bloquean. */
     if (!hasStandard) {
-      warnings.push('Sin estandar solo se mide si los evaluadores coinciden, no si aciertan. ' +
+      warnings.push('Sin estándar solo se mide si los evaluadores coinciden, no si aciertan. ' +
                     'Pueden estar todos de acuerdo y todos equivocados.');
     }
     if (parts.length < 20) {
@@ -226,13 +226,13 @@
       var keys = Object.keys(counts), least = Infinity;
       keys.forEach(function (k) { least = Math.min(least, counts[k]); });
       if (keys.length < 2) {
-        warnings.push('Todas las piezas del estandar son "' + keys[0] + '". Un inspector que ' +
+        warnings.push('Todas las piezas del estándar son "' + keys[0] + '". Un inspector que ' +
                       'conteste siempre eso acierta el 100 % sin mirar: el estudio no puede ' +
-                      'distinguirlo de uno que si inspecciona.');
+                      'distinguirlo de uno que sí inspecciona.');
       } else if (least / parts.length < 0.2) {
-        warnings.push('El lote esta muy desbalanceado (la categoria menos frecuente es ' + least +
+        warnings.push('El lote está muy desbalanceado (la categoría menos frecuente es ' + least +
                       ' de ' + parts.length + ' piezas). AIAG sugiere una mezcla cercana a mitad ' +
-                      'y mitad, con piezas de la zona limite.');
+                      'y mitad, con piezas de la zona límite.');
       }
     }
     if (operators.length < 2) {
@@ -353,7 +353,7 @@
       var q = p[jj] * (1 - p[jj]);
       if (q <= 0) {
         return { category: cat, kappa: null, se: null, z: null, p: null, level: null,
-                 note: 'la categoria no varia' };
+                 note: 'la categoría no varía' };
       }
       var num = 0;
       for (var ii = 0; ii < N; ii++) num += counts[ii][jj] * (n - counts[ii][jj]);
@@ -424,7 +424,7 @@
     var o = opts || {};
     var v = validate(rows, o);
     if (!v.ok) {
-      var err = new Error('Los datos no pasan la validacion.');
+      var err = new Error('Los datos no pasan la validación.');
       err.details = v.errors;
       throw err;
     }
@@ -519,17 +519,17 @@
     var wanted = (o.rejectCategory === undefined || o.rejectCategory === null)
                ? '' : String(o.rejectCategory).trim();
     if (meta.hasStandard && cats.length === 2 && !wanted) {
-      warnings.push('No se indico cual de las dos categorias significa pieza NO CONFORME, asi que ' +
+      warnings.push('No se indicó cuál de las dos categorías significa pieza NO CONFORME, así que ' +
         'no se calculan la efectividad, el error de fuga ni la falsa alarma. No se elige por ti: ' +
         'la fuga (dejar pasar una pieza mala) y la falsa alarma (rechazar una buena) tienen ' +
-        'umbrales distintos -2 % y 5 %- y consecuencias distintas, asi que confundirlas invierte ' +
-        'el diagnostico. Elige la categoria de rechazo y vuelve a calcular. El acuerdo y kappa ' +
-        'no dependen de esa eleccion y si estan abajo.');
+        'umbrales distintos (2 % y 5 %) y consecuencias distintas, así que confundirlas invierte ' +
+        'el diagnóstico. Elige la categoría de rechazo y vuelve a calcular. El acuerdo y kappa ' +
+        'no dependen de esa elección y sí están abajo.');
     } else if (meta.hasStandard && cats.length === 2 && cats.indexOf(wanted) < 0) {
-      warnings.push('La categoria de rechazo indicada ("' + wanted + '") no aparece en el estudio, ' +
-        'cuyas categorias son "' + cats.join('" y "') + '". No se calculan la efectividad, el ' +
-        'error de fuga ni la falsa alarma: sin saber cual lado es el no conforme, los dos errores ' +
-        'saldrian intercambiados.');
+      warnings.push('La categoría de rechazo indicada ("' + wanted + '") no aparece en el estudio, ' +
+        'cuyas categorías son "' + cats.join('" y "') + '". No se calculan la efectividad, el ' +
+        'error de fuga ni la falsa alarma: sin saber cuál lado es el no conforme, los dos errores ' +
+        'saldrían intercambiados.');
     } else if (meta.hasStandard && cats.length === 2) {
       reject = wanted;
       accept = cats[0] === reject ? cats[1] : cats[0];
@@ -566,9 +566,9 @@
         };
       });
     } else if (meta.hasStandard) {
-      warnings.push('La escala tiene ' + cats.length + ' categorias. La efectividad, el error de ' +
-                    'fuga y la falsa alarma son cifras de decision binaria (conforme / no ' +
-                    'conforme), asi que no se calculan aqui; el acuerdo y kappa si aplican.');
+      warnings.push('La escala tiene ' + cats.length + ' categorías. La efectividad, el error de ' +
+                    'fuga y la falsa alarma son cifras de decisión binaria (conforme / no ' +
+                    'conforme), así que no se calculan aquí; el acuerdo y kappa sí aplican.');
     }
 
     /* --- Tarjetas de veredicto ------------------------------------------ */
@@ -583,7 +583,7 @@
       between: betweenAppraisers.pct,
       allVsStandard: allVsStandard ? allVsStandard.pct : null,
       kappa: kOverall,
-      kappaSource: kappaAllVsStandard && kappaAllVsStandard.overall ? 'contra el estandar'
+      kappaSource: kappaAllVsStandard && kappaAllVsStandard.overall ? 'contra el estándar'
                                                                    : 'entre evaluadores',
       worstEffectiveness: effectiveness.length
         ? Math.min.apply(null, effectiveness.map(function (e) { return e.effectiveness; })) : null,

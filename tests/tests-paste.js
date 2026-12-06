@@ -32,7 +32,7 @@
   /** El bloque ancho, como la tabla de captura: Operador | Pieza | R1 | R2. */
   function wide(opts) {
     opts = opts || {};
-    var rows = opts.header ? [['Operador', 'Pieza', 'Replica 1', 'Replica 2']] : [];
+    var rows = opts.header ? [['Operador', 'Pieza', 'Réplica 1', 'Réplica 2']] : [];
     ['Operador 1', 'Operador 2'].forEach(function (op) {
       for (var p = 0; p < 14; p++) {
         var name = opts.merged && p > 0 ? '' : op;   // celda combinada: vacia abajo
@@ -54,11 +54,11 @@
     assert(r.header === null && r.repeated === 0);
   });
 
-  test('pegar: saltos \\r\\n de Windows y celdas vacias no crean nombres vacios', function () {
+  test('pegar: saltos \\r\\n de Windows y celdas vacías no crean nombres vacios', function () {
     same(P.names('Ana\r\n\r\nBeto\r\n  Cruz  \r\n').names, ['Ana', 'Beto', 'Cruz']);
   });
 
-  test('pegar: una FILA copiada (tabuladores) tambien se reparte', function () {
+  test('pegar: una FILA copiada (tabuladores) también se reparte', function () {
     same(P.names('Pieza A\tPieza B\tPieza C').names, ['Pieza A', 'Pieza B', 'Pieza C']);
   });
 
@@ -105,22 +105,22 @@
     assert(c && c.rows[0].value === '746,43', 'la coma se conserva: la captura ya la acepta');
   });
 
-  test('pegar: celdas de operador combinadas (vacias abajo) heredan el de arriba', function () {
+  test('pegar: celdas de operador combinadas (vacías abajo) heredan el de arriba', function () {
     same(P.table(wide({ merged: true })).rows, P.table(wide({})).rows);
   });
 
-  test('pegar: una columna vacia de mas a la derecha no crea una replica', function () {
+  test('pegar: una columna vacia de más a la derecha no crea una réplica', function () {
     var t = P.table(wide({ extraCol: true }));
-    assert(t.replicates === 2 && t.rows.length === 56, 'replicas: ' + t.replicates);
+    assert(t.replicates === 2 && t.rows.length === 56, 'réplicas: ' + t.replicates);
   });
 
-  test('pegar: piezas numeradas 1..n (numeros enteros) son nombres validos', function () {
+  test('pegar: piezas numeradas 1..n (números enteros) son nombres validos', function () {
     var t = P.table(wide({ numericParts: true }));
     assert(t && t.parts === 14 && t.rows[2].part === '2', JSON.stringify(t && t.rows[2]));
   });
 
-  test('pegar: formato largo con encabezado (el CSV que exporta la pagina)', function () {
-    var rows = [['operador', 'pieza', 'replica', 'medicion']];
+  test('pegar: formato largo con encabezado (el CSV que exporta la página)', function () {
+    var rows = [['operador', 'pieza', 'réplica', 'medición']];
     ['Ana', 'Beto'].forEach(function (op) {
       for (var p = 1; p <= 3; p++) for (var k = 1; k <= 2; k++) rows.push([op, 'P' + p, k, 10 + p + k / 10]);
     });
@@ -130,10 +130,10 @@
   });
 
   test('pegar: formato largo con columnas en otro orden se lee por encabezado', function () {
-    var t = P.table(tsv([['Pieza', 'Medicion', 'Operador'],
+    var t = P.table(tsv([['Pieza', 'Medición', 'Operador'],
       ['P1', '1.1', 'Ana'], ['P1', '1.2', 'Ana'], ['P2', '2.1', 'Ana'], ['P2', '2.2', 'Ana'],
       ['P1', '1.3', 'Beto'], ['P1', '1.4', 'Beto'], ['P2', '2.3', 'Beto'], ['P2', '2.4', 'Beto']]));
-    assert(t && t.replicates === 2, 'la replica sale del orden');
+    assert(t && t.replicates === 2, 'la réplica sale del orden');
     same(t.rows[4], { operator: 'Beto', part: 'P1', replicate: 1, value: '1.3' });
   });
 
@@ -143,7 +143,7 @@
       ['Beto', 'P2', 2, 6.4]]));
     assert(withRep && withRep.layout === 'largo' && withRep.replicates === 2);
     same(withRep.rows[1], { operator: 'Ana', part: 'P1', replicate: 2, value: '5.2' },
-      'la columna de enteros es la replica, no una medicion');
+      'la columna de enteros es la réplica, no una medición');
     var noRep = P.table(tsv([['Ana', 'P1', 5.1], ['Ana', 'P1', 5.2], ['Ana', 'P2', 6.1],
       ['Ana', 'P2', 6.2], ['Beto', 'P1', 5.3], ['Beto', 'P1', 5.4], ['Beto', 'P2', 6.3],
       ['Beto', 'P2', 6.4]]));
@@ -152,7 +152,7 @@
 
   test('pegar: lo que NO es un estudio completo con nombres no rehace la tabla', function () {
     // Solo los numeros: se pega por posicion, como siempre.
-    assert(P.table('746.43\t746.31\n746.41\t745.71\n') === null, 'solo numeros');
+    assert(P.table('746.43\t746.31\n746.41\t745.71\n') === null, 'solo números');
     // Las piezas de un solo operador: un pedazo de la tabla.
     var oneOp = tsv([['Operador 1', 'Pieza 1', 1.1, 1.2], ['Operador 1', 'Pieza 2', 2.1, 2.2]]);
     assert(P.table(oneOp) === null, 'un operador');
@@ -162,29 +162,29 @@
     // Texto en una celda de medicion (en un renglon de datos, no en el primero,
     // que se tomaria por encabezado).
     assert(P.table(tsv([['A', 'P1', 1, 1], ['A', 'P2', 1, 1], ['B', 'P1', 'x', 1], ['B', 'P2', 1, 1]])) === null,
-      'texto en la medicion');
+      'texto en la medición');
     // Una sola replica no es un Gage R&R.
     assert(P.table(tsv([['A', 'P1', 1], ['A', 'P2', 2], ['B', 'P1', 1], ['B', 'P2', 2]])) === null,
-      'una replica');
+      'una réplica');
   });
 
   /* ---------------------------------------------------------------------- *
    * Respaldo: pegar por posicion sin las columnas de nombres
    * ---------------------------------------------------------------------- */
-  test('pegar: por posicion se quitan las columnas de operador y pieza, y el encabezado', function () {
+  test('pegar: por posición se quitan las columnas de operador y pieza, y el encabezado', function () {
     var v = P.values(tsv([['Operador', 'Pieza', 'R1', 'R2'],
       ['Operador 1', 'Pieza 1', '1.1', '1.2'], ['', 'Pieza 2', '2.1', '2.2']]));
     assert(v.labels === 2, 'columnas quitadas: ' + v.labels);
     same(v.cells, [['1.1', '1.2'], ['2.1', '2.2']]);
   });
 
-  test('pegar: por posicion con una sola columna de nombres', function () {
+  test('pegar: por posición con una sola columna de nombres', function () {
     var v = P.values(tsv([['Pieza 1', '1.1', '1.2'], ['Pieza 2', '2.1', '2.2']]));
     assert(v.labels === 1);
     same(v.cells, [['1.1', '1.2'], ['2.1', '2.2']]);
   });
 
-  test('pegar: un bloque de solo numeros (con huecos) sale igual que entro', function () {
+  test('pegar: un bloque de solo números (con huecos) sale igual que entro', function () {
     var text = '1.1\t1.2\n\t2.2\n';
     var v = P.values(text);
     assert(v.labels === 0);

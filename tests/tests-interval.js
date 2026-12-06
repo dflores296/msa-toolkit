@@ -132,18 +132,18 @@
       'cobertura ' + c.cobertura.toFixed(1) + ' % (nominal 90, %GRR real ' + c.tv.toFixed(2) + ')');
   });
 
-  test('F-07 cobertura: al 95 % cubre mas y el intervalo es mas ancho', function () {
+  test('F-07 cobertura: al 95 % cubre más y el intervalo es más ancho', function () {
     var a = coverage({ seed: 31415, studies: 200, p: 10, o: 3, r: 3,
                        sPart: 1, sOp: 0.10, sRep: 0.28, conf: 0.90 });
     var b = coverage({ seed: 31415, studies: 200, p: 10, o: 3, r: 3,
                        sPart: 1, sOp: 0.10, sRep: 0.28, conf: 0.95 });
-    assert(b.ancho > a.ancho, 'el del 95 % es mas ancho: ' + b.ancho.toFixed(1) + ' vs ' + a.ancho.toFixed(1));
+    assert(b.ancho > a.ancho, 'el del 95 % es más ancho: ' + b.ancho.toFixed(1) + ' vs ' + a.ancho.toFixed(1));
     assert(b.cobertura >= a.cobertura - 2, 'y cubre al menos tanto: ' +
       b.cobertura.toFixed(1) + ' vs ' + a.cobertura.toFixed(1));
     assert(b.cobertura > 90 && b.cobertura < 99.5, 'cobertura al 95 %: ' + b.cobertura.toFixed(1));
   });
 
-  test('F-07 cobertura: estudio chico 5x3x2, donde mas importa', function () {
+  test('F-07 cobertura: estudio chico 5x3x2, donde más importa', function () {
     /* Es el caso de la auditoria: 3 op x 5 piezas x 2 replicas. Si el
        intervalo no cubre AQUI, no sirve para nada, porque es justo el estudio
        cuyo punto es inestable. */
@@ -154,7 +154,7 @@
     assert(c.ancho > 15, 'y el intervalo es ancho, que es el hallazgo: ' + c.ancho.toFixed(1) + ' pp');
   });
 
-  test('F-07 cobertura: el motor anidado tambien', function () {
+  test('F-07 cobertura: el motor anidado también', function () {
     var c = coverage({ seed: 60606, studies: 160, nested: true, p: 10, o: 3, r: 3,
                        sPart: 1, sOp: 0.10, sRep: 0.28, conf: 0.90 });
     assert(c.cobertura > 82 && c.cobertura < 98,
@@ -172,14 +172,14 @@
       assert(b && b.lo <= b.hi, k + ': lo <= hi');
       assert(b.lo >= 0, k + ': ninguna cota es negativa');
     });
-    assert(iv.ratio.hi <= 1, 'la razon V_GRR/V_Total no pasa de 1: ' + iv.ratio.hi);
-    assert(iv.tolerance === undefined, '%Tolerance no publica intervalo: su denominador es la ' +
-      'tolerancia de especificacion, no V_Total, y no se deriva de la razon');
+    assert(iv.ratio.hi <= 1, 'la razón V_GRR/V_Total no pasa de 1: ' + iv.ratio.hi);
+    assert(iv.tolerance === undefined, '% Tolerance no publica intervalo: su denominador es la ' +
+      'tolerancia de especificación, no V_Total, y no se deriva de la razón');
     assert(iv.studyVar.lo <= r.metrics.pctStudyVar && r.metrics.pctStudyVar <= iv.studyVar.hi,
       'el %StudyVar puntual (' + r.metrics.pctStudyVar.toFixed(2) + ') cae dentro de [' +
       iv.studyVar.lo.toFixed(2) + ', ' + iv.studyVar.hi.toFixed(2) + ']');
     assert(iv.contribution.lo <= r.metrics.pctContribution &&
-           r.metrics.pctContribution <= iv.contribution.hi, 'y el %Contribucion tambien');
+           r.metrics.pctContribution <= iv.contribution.hi, 'y el % Contribución también');
   });
 
   test('F-07: es determinista - el mismo estudio da el mismo intervalo', function () {
@@ -191,16 +191,16 @@
        reporte, y la regresion visual no podria comparar nada. */
     var c = I.forResult(aiagResult());
     assert(JSON.stringify(a.studyVar) === JSON.stringify(c.studyVar),
-      'y recalcular el estudio desde cero, tambien');
+      'y recalcular el estudio desde cero, también');
   });
 
-  test('F-07: mas datos, intervalo mas estrecho', function () {
+  test('F-07: más datos, intervalo más estrecho', function () {
     var g = maker(112233);
     var chico = MSAAnova.compute(crossed(g, 5, 3, 2, 1, 0.05, 0.14), { alpha: 0.25, interaction: 'auto' });
     var grande = MSAAnova.compute(crossed(g, 25, 5, 4, 1, 0.05, 0.14), { alpha: 0.25, interaction: 'auto' });
     var a = I.forResult(chico), b = I.forResult(grande);
     var wa = a.studyVar.hi - a.studyVar.lo, wb = b.studyVar.hi - b.studyVar.lo;
-    assert(wb < wa, 'el estudio grande da un intervalo mas estrecho: ' +
+    assert(wb < wa, 'el estudio grande da un intervalo más estrecho: ' +
       wb.toFixed(1) + ' pp vs ' + wa.toFixed(1) + ' pp');
   });
 
@@ -224,13 +224,13 @@
    * ---------------------------------------------------------------------- */
   test('F-07: el intervalo ya no clasifica', function () {
     assert(typeof I.classify === 'undefined',
-      'classify() no existe: la clasificacion por intervalo esta retirada');
+      'classify() no existe: la clasificación por intervalo esta retirada');
     assert(typeof I.MIN_MEASUREMENTS === 'undefined',
       'el piso de 60 mediciones no existe: medía la dimension equivocada');
     assert(typeof I.crossings === 'function', 'lo que queda es crossings(), que solo advierte');
   });
 
-  test('F-07: crossings solo dice que limites cruza, sin emitir categoria', function () {
+  test('F-07: crossings solo dice que límites cruza, sin emitir categoría', function () {
     var dentro = I.crossings({ lo: 2, hi: 8 });
     assert(dentro === null, 'un intervalo que no cruza nada no genera advertencia');
     assert(I.crossings({ lo: 12, hi: 25 }) === null,
@@ -241,7 +241,7 @@
     var c30 = I.crossings({ lo: 25, hi: 40 });
     assert(c30 && c30.crosses[0] === 30, 'cruza el 30 %');
     var ambos = I.crossings({ lo: 5, hi: 45 });
-    assert(ambos.crosses.length === 2, 'un intervalo enorme cruza los dos limites');
+    assert(ambos.crosses.length === 2, 'un intervalo enorme cruza los dos límites');
 
     /* EL TEXTO DICE QUE SIGNIFICA EL CRUCE, y sigue sin clasificar.
        El mensaje anterior ("Interpreta la clasificacion puntual con
@@ -259,17 +259,17 @@
        habla de no distinguir entre zonas -nunca de estar en una-, que nombra
        el limite cruzado, y que atribuye el hecho al intervalo. */
     assert(/^El resultado no distingue completamente entre /.test(c30.label),
-      'el mensaje afirma una limitacion, no una categoria: ' + c30.label);
+      'el mensaje afirma una limitacion, no una categoría: ' + c30.label);
     [c10, c30, ambos].forEach(function (c) {
       assert(/no distingue completamente entre/.test(c.label),
         'nunca dice que el gage ES algo, sino que no se puede separar: ' + c.label);
-      assert(/porque el .* cruza (el limite|los limites) de/.test(c.label),
+      assert(/porque el .* cruza (el límite|los límites) de/.test(c.label),
         'y dice por que: ' + c.label);
     });
     assert(/entre aceptable y condicional/.test(c10.label), 'cruzar el 10 % afecta a esas dos zonas');
     assert(/entre condicional y no aceptable/.test(c30.label), 'y cruzar el 30 %, a las otras dos');
     assert(/entre aceptable, condicional y no aceptable/.test(ambos.label),
-      'cruzar los dos limites deja las tres zonas en juego');
+      'cruzar los dos límites deja las tres zonas en juego');
   });
 
   test('F-07: el mensaje de cruce nombra el nivel de confianza que se eligio', function () {
@@ -294,34 +294,34 @@
     assert(A(30.00, null, 0.5, 5, 0.9).studyVar.level === 'warn', '30.00 %: condicional');
     assert(A(30.01, null, 0.5, 5, 0.9).studyVar.level === 'bad', '30.01 %: no aceptable');
 
-    assert(A(5, null, 0.99, 5, 0.9).contribution.level === 'ok', '0.99 % de contribucion: aceptable');
+    assert(A(5, null, 0.99, 5, 0.9).contribution.level === 'ok', '0.99 % de contribución: aceptable');
     assert(A(5, null, 1.00, 5, 0.9).contribution.level === 'warn', '1.00 %: condicional');
     assert(A(5, null, 9.00, 5, 0.9).contribution.level === 'warn', '9.00 %: condicional');
     assert(A(5, null, 9.01, 5, 0.9).contribution.level === 'bad', '9.01 %: no aceptable');
 
-    /* Y %Tolerance usa exactamente las mismas fronteras que %StudyVar. */
+    /* Y % Tolerance usa exactamente las mismas fronteras que %StudyVar. */
     assert(A(5, 30.00, 0.5, 5, 0.9).tolerance.level === 'warn', '30.00 % de tolerancia: condicional');
     assert(A(5, 30.01, 0.5, 5, 0.9).tolerance.level === 'bad', '30.01 %: no aceptable');
 
     /* El vocabulario tambien esta fijado: es el que se imprime. */
-    assert(/Condicional segun la aplicacion/.test(A(20, null, 4, 5, 0.9).studyVar.label),
+    assert(/Condicional según la aplicación/.test(A(20, null, 4, 5, 0.9).studyVar.label),
       'la banda intermedia se llama condicional, no marginal');
     assert(/No aceptable/.test(A(40, null, 16, 5, 0.9).studyVar.label),
       'y la alta, no aceptable');
   });
 
-  test('F-07: una sola razon, dos escalas que no pueden contradecirse', function () {
+  test('F-07: una sola razón, dos escalas que no pueden contradecirse', function () {
     /* %Contribution = 100*R y %StudyVar = 100*sqrt(R) salen del MISMO
        intervalo de la razon. Antes se simulaban por separado y podian
        discrepar; ahora la igualdad es exacta por construccion. */
     var iv = I.forResult(aiagResult());
-    near(iv.contribution.lo, 100 * iv.ratio.lo, 1e-12, 'contribucion inferior = 100*R');
-    near(iv.contribution.hi, 100 * iv.ratio.hi, 1e-12, 'contribucion superior = 100*R');
+    near(iv.contribution.lo, 100 * iv.ratio.lo, 1e-12, 'contribución inferior = 100*R');
+    near(iv.contribution.hi, 100 * iv.ratio.hi, 1e-12, 'contribución superior = 100*R');
     near(iv.studyVar.lo, 100 * Math.sqrt(iv.ratio.lo), 1e-12, 'studyVar inferior = 100*sqrt(R)');
     near(iv.studyVar.hi, 100 * Math.sqrt(iv.ratio.hi), 1e-12, 'studyVar superior = 100*sqrt(R)');
     /* Y la relacion que la pantalla anuncia entre las dos tarjetas. */
     near(iv.contribution.hi, Math.pow(iv.studyVar.hi / 100, 2) * 100, 1e-9,
-      '%Contribucion = (%StudyVar/100)^2 * 100');
+      '% Contribución = (%StudyVar/100)^2 * 100');
   });
 
   test('F-07: el nivel de confianza por omision es 95 % y se puede cambiar', function () {
@@ -330,7 +330,7 @@
     var r = aiagResult();
     var a = I.forResult(r, { conf: 0.90 }), b = I.forResult(r, { conf: 0.99 });
     assert((b.studyVar.hi - b.studyVar.lo) > (a.studyVar.hi - a.studyVar.lo),
-      'al 99 % el intervalo es mas ancho que al 90 %');
+      'al 99 % el intervalo es más ancho que al 90 %');
     assert(I.forResult(r).conf === 0.95, 'y sin pedir nada, 95 %');
   });
 
@@ -345,12 +345,12 @@
     assert(iv.studyVar.lo < 30 && iv.studyVar.hi > 30, 'y el intervalo cruza el 30 %: [' +
       iv.studyVar.lo.toFixed(2) + ', ' + iv.studyVar.hi.toFixed(2) + ']');
     var c = I.crossings(iv.studyVar);
-    assert(c && c.crosses.indexOf(30) >= 0, 'asi que hay advertencia de cruce');
+    assert(c && c.crosses.indexOf(30) >= 0, 'así que hay advertencia de cruce');
     /* Lo que NO puede pasar: que el estudio se quede sin dictamen. */
     assert(r.assessment.studyVar.label.length > 0, 'siempre hay un dictamen puntual');
   });
 
-  test('F-07: el tamano del estudio ya no bloquea el veredicto, solo avisa', function () {
+  test('F-07: el tamaño del estudio ya no bloquea el veredicto, solo avisa', function () {
     /* El piso de 60 mediciones esta retirado: medía el total de mediciones,
        que no distingue estructuras. Un 2x15x2 de 60 da un intervalo mucho mas
        ancho que un 3x10x2 de las mismas 60, y el piso los trataba igual.
@@ -360,10 +360,10 @@
                                  { alpha: 0.25, interaction: 'auto' });
     assert(chico.design.n === 30, 'son 30 mediciones, por debajo del piso viejo');
     assert(chico.assessment.studyVar && chico.assessment.studyVar.level,
-      'y aun asi hay dictamen puntual: ' + chico.assessment.studyVar.label);
+      'y aun así hay dictamen puntual: ' + chico.assessment.studyVar.label);
     assert(I.forResult(chico) !== null, 'y hay intervalo');
-    var avisa = chico.warnings.some(function (w) { return /piezas|replicas|mediciones/i.test(w); });
-    assert(avisa, 'lo que hay es un aviso informativo sobre el diseno');
+    var avisa = chico.warnings.some(function (w) { return /piezas|réplicas|mediciones/i.test(w); });
+    assert(avisa, 'lo que hay es un aviso informativo sobre el diseño');
   });
 
   test('F-07: se avisa de la representatividad del rango de piezas', function () {
@@ -394,8 +394,8 @@
 
   test('F-07: percentile interpola y respeta los extremos', function () {
     var v = [1, 2, 3, 4, 5];
-    near(I._percentile(v, 0), 1, 1e-12, 'minimo');
-    near(I._percentile(v, 1), 5, 1e-12, 'maximo');
+    near(I._percentile(v, 0), 1, 1e-12, 'mínimo');
+    near(I._percentile(v, 1), 5, 1e-12, 'máximo');
     near(I._percentile(v, 0.5), 3, 1e-12, 'mediana');
     near(I._percentile([1, 2], 0.5), 1.5, 1e-12, 'interpola');
   });

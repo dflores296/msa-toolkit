@@ -1,7 +1,7 @@
 /* ============================================================================
  * anova.js - Motor de calculo Gage R&R, metodo ANOVA cruzado (crossed).
  *
- * Validado contra el dataset del apendice del manual AIAG MSA 4a ed.
+ * Validado contra el dataset del apendice del manual AIAG MSA 4.ª ed.
  * (= gageaiag.mtw de Minitab). Nacio para corregir los errores de un libro de
  * Excel con macros que resolvia el mismo estudio, auditado en su momento en
  * docs/auditoria-motor-excel.md.
@@ -65,7 +65,7 @@
       if (!op) errors.push('Fila ' + line + ': falta el operador.');
       if (!pt) errors.push('Fila ' + line + ': falta la pieza.');
       if (v === '' || v === null || v === undefined || !isFinite(Number(v))) {
-        errors.push('Fila ' + line + ': la medicion "' + v + '" no es un numero valido.');
+        errors.push('Fila ' + line + ': la medición "' + v + '" no es un número válido.');
         continue;
       }
       if (!op || !pt) continue;
@@ -81,7 +81,7 @@
     if (nOp < 2) errors.push('Se requieren al menos 2 operadores para estimar reproducibilidad (hay ' + nOp + ').');
     if (nPart < 2) errors.push('Se requieren al menos 2 piezas (hay ' + nPart + ').');
 
-    // Diseno balanceado: toda combinacion operador x pieza con el mismo numero de replicas.
+    // Diseno balanceado: toda combinacion operador × pieza con el mismo numero de replicas.
     var counts = [], missing = [];
     for (var a = 0; a < nOp; a++) {
       for (var b = 0; b < nPart; b++) {
@@ -91,29 +91,29 @@
       }
     }
     if (missing.length) {
-      errors.push('Diseno incompleto: faltan mediciones para ' + missing.length +
-        ' combinacion(es) operador-pieza (' + missing.slice(0, 5).join('; ') +
+      errors.push('Diseño incompleto: faltan mediciones para ' + missing.length +
+        (missing.length === 1 ? ' combinación operador-pieza (' : ' combinaciones operador-pieza (') + missing.slice(0, 5).join('; ') +
         (missing.length > 5 ? '; ...' : '') + '). El ANOVA balanceado requiere la matriz completa.');
     }
     var uniq = counts.filter(function (x, k, s) { return s.indexOf(x) === k; });
     if (!missing.length && uniq.length > 1) {
-      errors.push('Diseno desbalanceado: el numero de replicas varia entre ' +
+      errors.push('Diseño desbalanceado: el número de réplicas varía entre ' +
         Math.min.apply(null, counts) + ' y ' + Math.max.apply(null, counts) +
-        '. Este motor implementa ANOVA balanceado; corrige los datos o usa un metodo REML.');
+        '. Este motor implementa ANOVA balanceado; corrige los datos o usa un método REML.');
     }
     var nRep = counts[0] || 0;
     if (!missing.length && uniq.length === 1 && nRep < 2) {
-      errors.push('Se requieren al menos 2 replicas por combinacion operador-pieza para estimar repetibilidad.');
+      errors.push('Se requieren al menos 2 réplicas por combinación operador-pieza para estimar repetibilidad.');
     }
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
 
     if (!CTRL[nRep]) {
       warnings.push('Sin constantes tabuladas para ' + nRep +
-        ' replicas (la tabla cubre 2 a 25): se omiten las cartas R y X-barra.');
+        ' réplicas (la tabla cubre 2 a 25): se omiten las cartas R y X-barra.');
     }
     if (nPart * nOp * nRep < 40) {
       warnings.push('Solo ' + (nPart * nOp * nRep) + ' mediciones: por debajo de 40 el %GRR es ' +
-        'muy impreciso. AIAG sugiere 10x3x3 = 90.');
+        'muy impreciso. AIAG sugiere 10 × 3 × 3 = 90.');
     }
     /* Avisos de suficiencia del diseno. Son INFORMATIVOS: ninguno bloquea el
        calculo ni el veredicto puntual. F-07 retiro el piso de 60 mediciones
@@ -122,14 +122,14 @@
        mismas 60, y el piso los trataba igual. Cada dimension se avisa por
        separado, que es como se corrige un diseno. */
     if (nPart < 10) warnings.push('Con ' + nPart + ' piezas el intervalo de confianza del componente pieza-a-pieza es amplio; AIAG sugiere 10.');
-    if (nOp < 3) warnings.push('Con ' + nOp + ' operadores la reproducibilidad se estima con poca precision; AIAG sugiere 3.');
-    if (nRep < 3) warnings.push('Con ' + nRep + ' replicas la repetibilidad se estima con pocos grados de libertad; AIAG sugiere 3.');
+    if (nOp < 3) warnings.push('Con ' + nOp + ' operadores la reproducibilidad se estima con poca precisión; AIAG sugiere 3.');
+    if (nRep < 3) warnings.push('Con ' + nRep + ' réplicas la repetibilidad se estima con pocos grados de libertad; AIAG sugiere 3.');
     /* Este no sale de los datos, y por eso se dice siempre: si las piezas no
        cubren el rango del proceso, el %GRR sale bajo por la razon equivocada.
        Los numeros del estudio no pueden detectarlo. */
-    warnings.push('Las piezas del estudio deben cubrir el rango de variacion esperado del proceso. ' +
-      'Si no lo cubren, el % Study Variation sale optimista y ningun calculo de esta pagina puede ' +
-      'detectarlo: es un juicio sobre como se eligieron las piezas, no sobre los datos.');
+    warnings.push('Las piezas del estudio deben cubrir el rango de variación esperado del proceso. ' +
+      'Si no lo cubren, el % Study Variation sale optimista y ningún cálculo de esta página puede ' +
+      'detectarlo: es un juicio sobre cómo se eligieron las piezas, no sobre los datos.');
 
     return {
       ok: true, errors: [], warnings: warnings,
@@ -143,12 +143,12 @@
    *   alpha            alfa para descartar la interaccion (default 0.25, AIAG).
    *                    Usa 0.05 para replicar el default de Minitab.
    *   interaction      'auto' (default, prueba F) | 'include' | 'exclude'
-   *   studyVarMultiplier  6 (AIAG 4a ed., default) o 5.15 (3a ed.)
+   *   studyVarMultiplier  6 (AIAG 4.ª ed., default) o 5.15 (3a ed.)
    *   lsl, usl         limites de especificacion (opcionales)
    *   tolerance        tolerancia directa; tiene prioridad sobre usl-lsl
    *   historicalSigma  sigma historica del proceso (opcional) para %Process
    *   fDenominator     'interaction' (default, Minitab/Montgomery)
-   *                    | 'repeatability' (ejemplo AIAG p.127)
+   *                    | 'repeatability' (ejemplo AIAG, p. 127)
    * ----------------------------------------------------------------------*/
   function compute(rows, options) {
     options = options || {};
@@ -295,7 +295,7 @@
       { source: 'Operador',         key: 'op',    variance: V_op,    indent: 2 },
       { source: 'Operador * Parte', key: 'int',   variance: V_int,   indent: 2, onlyWithInteraction: true },
       { source: 'Pieza a pieza',    key: 'part',  variance: V_part,  indent: 0 },
-      { source: 'Variacion total',  key: 'total', variance: V_total, indent: 0 }
+      { source: 'Variación total',  key: 'total', variance: V_total, indent: 0 }
     ].filter(function (c) { return withInteraction || !c.onlyWithInteraction; });
 
     components.forEach(function (c) {
@@ -330,10 +330,10 @@
       design: { operators: operators, parts: parts, replicates: r, n: N, grandMean: grand },
       model: withInteraction ? 'with-interaction' : 'without-interaction',
       modelReason: mode === 'auto'
-        ? ('Prueba F de la interaccion: p = ' + P_int.toFixed(4) + (P_int > alpha
+        ? ('Prueba F de la interacción: p = ' + P_int.toFixed(4) + (P_int > alpha
             ? ' > alfa = ' + alpha + ', se agrupa con la repetibilidad.'
-            : ' <= alfa = ' + alpha + ', se conserva la interaccion.'))
-        : ('Modelo fijado manualmente: ' + (withInteraction ? 'con interaccion.' : 'sin interaccion.')),
+            : ' <= alfa = ' + alpha + ', se conserva la interacción.'))
+        : ('Modelo fijado manualmente: ' + (withInteraction ? 'con interacción.' : 'sin interacción.')),
       interactionTest: { f: F_int, p: P_int, alpha: alpha, df1: df_int, df2: df_rep },
       anova: table,
       anovaFull: {
@@ -375,28 +375,29 @@
     discriminationWarnings(disc).forEach(function (w) { result.warnings.push(w); });
 
     if (negatives.length) {
-      result.warnings.push('Componente(s) de varianza negativo(s) truncado(s) a cero: ' + negatives.join(', ') +
+      result.warnings.push((negatives.length === 1 ? 'Componente de varianza negativo truncado a cero: '
+                                                  : 'Componentes de varianza negativos truncados a cero: ') + negatives.join(', ') +
         '. Indica que el efecto no se distingue del ruido; considera un estimador REML si se repite.');
     }
     if (decompositionError > 1e-9) {
-      result.warnings.push('La descomposicion de sumas de cuadrados no cierra (error relativo ' +
+      result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
         decompositionError.toExponential(2) + '). Revisa los datos capturados.');
     }
     if (ndc !== null && ndc < 5) {
       result.warnings.push('NDC = ' + ndc + ' (menor que 5): el sistema no separa las piezas. ' +
-        'Revisa la resolucion del instrumento y las piezas elegidas.');
+        'Revisa la resolución del instrumento y las piezas elegidas.');
     }
     if (tol === null) {
-      result.warnings.push('Sin LSL/USL ni tolerancia directa: no se calcula %Tolerance (P/T).');
+      result.warnings.push('Sin LSL/USL ni tolerancia directa: no se calcula % Tolerance (P/T).');
     } else if (tol.oneSided) {
-      result.warnings.push('Especificacion unilateral (' + tol.mode.replace('unilateral-', '') +
-        '): el %Tolerance compara media dispersion (' + (k / 2) + ' sigma) contra ' +
-        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convencion, captura la ' +
+      result.warnings.push('Especificación unilateral (' + tol.mode.replace('unilateral-', '') +
+        '): el % Tolerance compara media dispersión (' + (k / 2) + ' sigma) contra ' +
+        tol.label + ' = ' + tol.width.toPrecision(6) + '. Si usas otra convención, captura la ' +
         'tolerancia directa.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
           grand.toPrecision(6) + '), que depende de las piezas elegidas. Captura la media ' +
-          'historica para un %Tolerance mas estable.');
+          'histórica para un % Tolerance más estable.');
       }
     }
     return result;
@@ -405,7 +406,7 @@
   /* ------------------------------------------------------------------------
    * resolveTolerance - decide contra que se compara el sistema de medicion.
    *
-   * Bilateral (LSL y USL): la ventana es USL - LSL y se compara contra la
+   * Bilateral (LSL y USL): la ventana es USL − LSL y se compara contra la
    * dispersion completa (k sigma). Caso sin ambiguedad.
    *
    * Unilateral (un solo limite): no existe una ventana completa. Se usa el
@@ -443,21 +444,21 @@
       var w = usl - lsl;
       if (!(w > 0)) return null;
       return { width: w, oneSided: false, mode: 'bilateral',
-               label: 'USL - LSL', lsl: lsl, usl: usl, center: null,
+               label: 'USL − LSL', lsl: lsl, usl: usl, center: null,
                centerFromStudy: false };
     }
     if (usl !== null) {
       var mu = usl - center;
       if (!(mu > 0)) return null;
       return { width: mu, oneSided: true, mode: 'unilateral-superior',
-               label: 'USL - centro del proceso', lsl: null, usl: usl,
+               label: 'USL − centro del proceso', lsl: null, usl: usl,
                center: center, centerFromStudy: centerFromStudy };
     }
     if (lsl !== null) {
       var ml = center - lsl;
       if (!(ml > 0)) return null;
       return { width: ml, oneSided: true, mode: 'unilateral-inferior',
-               label: 'centro del proceso - LSL', lsl: lsl, usl: null,
+               label: 'centro del proceso − LSL', lsl: lsl, usl: null,
                center: center, centerFromStudy: centerFromStudy };
     }
     return null;
@@ -626,8 +627,8 @@
          la resolucion nominal del instrumento; ver el bloque de arriba. */
       step: measured ? step : null,
       stepSource: measured
-        ? 'minima diferencia entre replicas distintas del mismo operador sobre la misma pieza'
-        : 'no medible: ninguna replica difirio de otra',
+        ? 'mínima diferencia entre réplicas distintas del mismo operador sobre la misma pieza'
+        : 'no medible: ninguna réplica difirió de otra',
       limit: DISCRIMINATION_LIMIT,
       overStudyVar: null, overTolerance: null,
       exceeds: [],
@@ -648,7 +649,7 @@
       }
       if (tol && tol.width > 0) out.overTolerance = step / tol.width;
       if (out.overStudyVar !== null && out.overStudyVar > DISCRIMINATION_LIMIT) {
-        out.exceeds.push('variacion del estudio');
+        out.exceeds.push('variación del estudio');
       }
       if (out.overTolerance !== null && out.overTolerance > DISCRIMINATION_LIMIT) {
         out.exceeds.push('tolerancia');
@@ -664,10 +665,10 @@
       out.label = 'Repetibilidad no medible';
     } else if (out.exceeds.length) {          // basta con que uno de los dos falle
       out.state = 'gruesa';
-      out.label = 'Posible resolucion insuficiente o redondeo';
+      out.label = 'Posible resolución insuficiente o redondeo';
     } else {
       out.state = 'ok';
-      out.label = 'Escalon observado adecuado';
+      out.label = 'Escalón observado adecuado';
     }
     return out;
   }
@@ -679,31 +680,31 @@
   function discriminationWarnings(d) {
     var w = [], pc = function (x) { return (100 * x).toFixed(1) + ' %'; };
     if (d.state === 'degenerado') {
-      w.push('Estudio no concluyente: los datos no contienen informacion suficiente para estimar ' +
-        'la repetibilidad. Las ' + d.measurements + ' mediciones son el mismo valor, asi que no hay ' +
-        'variacion de ninguna clase que repartir. Esto no dice que el instrumento sea bueno ni malo: ' +
-        'dice que este estudio no lo evalua. Revisa que las piezas cubran el rango del proceso y que ' +
-        'la captura no se haya rellenado con un solo numero.');
+      w.push('Estudio no concluyente: los datos no contienen información suficiente para estimar ' +
+        'la repetibilidad. Las ' + d.measurements + ' mediciones son el mismo valor, así que no hay ' +
+        'variación de ninguna clase que repartir. Esto no dice que el instrumento sea bueno ni malo: ' +
+        'dice que este estudio no lo evalúa. Revisa que las piezas cubran el rango del proceso y que ' +
+        'la captura no se haya rellenado con un solo número.');
     } else if (d.state === 'censurado') {
       w.push('La repetibilidad no es medible con estos datos: en las ' + d.cells + ' celdas ' +
-        'operador-pieza, ninguna replica difirio de otra. El %GRR de 0 % es una COTA, no un ' +
-        'estimado: el error del sistema de medicion es menor que el escalon con que se anotaron ' +
-        'las lecturas, pero el estudio no puede decir cuanto. Caben dos explicaciones y estos datos ' +
-        'no las separan: un sistema mucho mas fino que ese escalon (bueno) o un escalon demasiado ' +
-        'grueso para estas piezas (malo). Para distinguirlas hace falta la resolucion nominal del ' +
+        'operador-pieza, ninguna réplica difirió de otra. El %GRR de 0 % es una COTA, no un ' +
+        'estimado: el error del sistema de medición es menor que el escalón con que se anotaron ' +
+        'las lecturas, pero el estudio no puede decir cuánto. Caben dos explicaciones y estos datos ' +
+        'no las separan: un sistema mucho más fino que ese escalón (bueno) o un escalón demasiado ' +
+        'grueso para estas piezas (malo). Para distinguirlas hace falta la resolución nominal del ' +
         'instrumento, o piezas que obliguen a la lectura a moverse.');
     } else if (d.state === 'gruesa') {
       var partes = [];
-      if (d.overStudyVar !== null) partes.push(pc(d.overStudyVar) + ' de la variacion del estudio');
+      if (d.overStudyVar !== null) partes.push(pc(d.overStudyVar) + ' de la variación del estudio');
       if (d.overTolerance !== null) partes.push(pc(d.overTolerance) + ' de la tolerancia');
-      w.push('Posible resolucion insuficiente o redondeo excesivo de los datos: el escalon mas fino ' +
-        'observado entre replicas es ' + d.step.toPrecision(4) + ', que es ' + partes.join(' y ') +
-        '. La regla de discriminacion AIAG pide que no pase del ' + (100 * d.limit).toFixed(0) +
-        ' %, y aqui se rebasa contra ' + d.exceeds.join(' y ') + '. Los datos no dicen cual de las ' +
-        'dos causas es: puede que el instrumento no resuelva mas fino, o que las lecturas se hayan ' +
-        'anotado o exportado redondeadas. Comprueba con que resolucion se registro antes de ' +
+      w.push('Posible resolución insuficiente o redondeo excesivo de los datos: el escalón más fino ' +
+        'observado entre réplicas es ' + d.step.toPrecision(4) + ', que es ' + partes.join(' y ') +
+        '. La regla de discriminación AIAG pide que no pase del ' + (100 * d.limit).toFixed(0) +
+        ' %, y aquí se rebasa contra ' + d.exceeds.join(' y ') + '. Los datos no dicen cuál de las ' +
+        'dos causas es: puede que el instrumento no resuelva más fino, o que las lecturas se hayan ' +
+        'anotado o exportado redondeadas. Comprueba con qué resolución se registró antes de ' +
         'concluir nada del equipo. En cualquiera de los dos casos el %GRR sale sesgado hacia abajo: ' +
-        'parte del error de medicion se pierde en el redondeo.');
+        'parte del error de medición se pierde en el redondeo.');
     }
     return w;
   }
@@ -721,19 +722,19 @@
     function aiag(v) {
       if (v === null) return null;
       if (v < 10) return { level: 'ok',   label: 'Aceptable (menor que 10 %)' };
-      if (v <= 30) return { level: 'warn', label: 'Condicional segun la aplicacion (10 a 30 %)' };
+      if (v <= 30) return { level: 'warn', label: 'Condicional según la aplicación (10 a 30 %)' };
       return { level: 'bad', label: 'No aceptable (mayor que 30 %)' };
     }
-    var empClass = icc >= 0.8 ? { level: 'ok',   label: 'Monitor de primera clase (ICC >= 0.80)' }
-                 : icc >= 0.5 ? { level: 'warn', label: 'Monitor de segunda clase (0.50 <= ICC < 0.80)' }
-                 : icc >= 0.2 ? { level: 'warn', label: 'Monitor de tercera clase (0.20 <= ICC < 0.50)' }
+    var empClass = icc >= 0.8 ? { level: 'ok',   label: 'Monitor de primera clase (ICC ≥ 0.80)' }
+                 : icc >= 0.5 ? { level: 'warn', label: 'Monitor de segunda clase (0.50 ≤ ICC < 0.80)' }
+                 : icc >= 0.2 ? { level: 'warn', label: 'Monitor de tercera clase (0.20 ≤ ICC < 0.50)' }
                  :              { level: 'bad',  label: 'Monitor de cuarta clase (ICC < 0.20)' };
     return {
       studyVar: aiag(pctSV),
       tolerance: aiag(pctPT),
       contribution: pctContrib === null ? null
                   : pctContrib < 1 ? { level: 'ok',   label: 'Aceptable (menor que 1 %)' }
-                  : pctContrib <= 9 ? { level: 'warn', label: 'Condicional segun la aplicacion (1 a 9 %)' }
+                  : pctContrib <= 9 ? { level: 'warn', label: 'Condicional según la aplicación (1 a 9 %)' }
                   :                   { level: 'bad',  label: 'No aceptable (mayor que 9 %)' },
       ndc: ndc === null ? null
          : ndc >= 5 ? { level: 'ok',  label: 'NDC = ' + ndc + ' (>= 5)' }

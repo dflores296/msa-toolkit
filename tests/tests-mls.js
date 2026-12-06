@@ -103,15 +103,15 @@
    * 2. El limite sin incertidumbre: la prueba que fija el multiplicador
    * ===================================================================== */
 
-  test('MLS: con g.l. enormes el intervalo colapsa sobre la razon puntual', function () {
+  test('MLS: con g.l. enormes el intervalo colapsa sobre la razón puntual', function () {
     var I = 10, J = 3, K = 3, sP = 1, sO = 0.2, sPO = 0.1, sE = 0.3;
     var s = esperados(I, J, K, sP, sO, sPO, sE);
     var BIG = 2e6;
     var r = M.partTotal(s, { 1: BIG, 2: BIG, 3: BIG, 4: BIG }, { I: I, J: J, K: K }, { conf: 0.95 });
     assert(r && r.method === 'MLS', 'deberia resolver por MLS');
     var real = sP / (sP + sO + sPO + sE);
-    near(r.lo, real, 0.005, 'limite inferior');
-    near(r.hi, real, 0.005, 'limite superior');
+    near(r.lo, real, 0.005, 'límite inferior');
+    near(r.hi, real, 0.005, 'límite superior');
   });
 
   test('MLS: el multiplicador es I (partes). Con J el colapso no ocurre', function () {
@@ -123,18 +123,18 @@
     var BIG = 2e6;
     var r = M.partTotal(s, { 1: BIG, 2: BIG, 3: BIG, 4: BIG }, { I: I, J: J, K: K }, { conf: 0.95 });
     var real = sP / (sP + sO + sPO + sE);
-    near(r.lo, real, 0.005, 'con I reproduce la razon');
+    near(r.lo, real, 0.005, 'con I reproduce la razón');
     /* Lo que habria dado la lectura literal: la misma raiz escalada por J/I. */
     var conJ = r.lo * J / I;
     assert(Math.abs(conJ - real) > 0.1,
-           'con J el resultado deberia estar lejos de la razon real, dio ' + conJ);
+           'con J el resultado deberia estar lejos de la razón real, dio ' + conJ);
   });
 
   /* =======================================================================
    * 3. Estructura de las cuadraticas
    * ===================================================================== */
 
-  test('MLS: sin G ni H la cuadratica es (W x - D)^2, con raiz doble D/W', function () {
+  test('MLS: sin G ni H la cuadrática es (W x - D)^2, con raiz doble D/W', function () {
     /* A -> W^2, B -> -2DW, C -> D^2 con W = a S1 + b S2 + c S3 + d S4 y
        D = S1 - S3. Es la identidad de la que sale todo lo demas, incluido el
        valor de a, b, c y d. Se comprueba con las constantes anuladas a mano. */
@@ -150,7 +150,7 @@
     near(q.C, D * D, 1e-9, 'C');
   });
 
-  test('MLS: sin interaccion es la misma formula con el termino de S4 apagado', function () {
+  test('MLS: sin interacción es la misma formula con el termino de S4 apagado', function () {
     /* d = 0 y S4 = 0 tienen que reducir los diez terminos de la variante con
        interaccion a los seis que Minitab imprime para la variante sin ella. Si
        hubiera dos caminos de codigo, aqui se veria la diferencia. */
@@ -161,8 +161,8 @@
     var esperadoC = (1 - k.G[1] * k.G[1]) * s4[1] * s4[1] +
                     (1 - k.H[3] * k.H[3]) * s4[3] * s4[3] -
                     (2 + k.Gqr(1, 3)) * s4[1] * s4[3];
-    near(q.C, esperadoC, 1e-12, 'C sin interaccion');
-    assert(isFinite(q.A) && isFinite(q.B), 'A y B finitas sin termino de interaccion');
+    near(q.C, esperadoC, 1e-12, 'C sin interacción');
+    assert(isFinite(q.A) && isFinite(q.B), 'A y B finitas sin termino de interacción');
   });
 
   /* =======================================================================
@@ -210,35 +210,35 @@
        el GPQ de la prueba siguiente, no este numero. */
     var res = global.MSAAnova.compute(AIAG_ROWS, { alpha: 0.25, interaction: 'auto' });
     var iv = global.MSAInterval.forResult(res, { conf: 0.95 });
-    near(iv.studyVar.lo, 14.72, 0.05, 'AIAG limite inferior del %GRR');
-    near(iv.studyVar.hi, 81.35, 0.05, 'AIAG limite superior del %GRR');
+    near(iv.studyVar.lo, 14.72, 0.05, 'AIAG límite inferior del %GRR');
+    near(iv.studyVar.hi, 81.35, 0.05, 'AIAG límite superior del %GRR');
   });
 
-  test('MLS y GPQ, dos metodos independientes, concuerdan sobre AIAG', function () {
+  test('MLS y GPQ, dos métodos independientes, concuerdan sobre AIAG', function () {
     /* La prueba que caza una regla de seleccion de raiz equivocada: con
        min/max en vez de la formula impresa, esto daba [0, 100] contra el
        [14.9, 81.7] del GPQ. */
     var res = global.MSAAnova.compute(AIAG_ROWS, { alpha: 0.25, interaction: 'auto' });
     var mls = global.MSAInterval.forResult(res, { conf: 0.95 });
     var gpq = global.MSAInterval.forResult(res, { conf: 0.95, method: 'GPQ' });
-    near(mls.studyVar.lo, gpq.studyVar.lo, 1.5, 'limite inferior MLS vs GPQ');
-    near(mls.studyVar.hi, gpq.studyVar.hi, 1.5, 'limite superior MLS vs GPQ');
+    near(mls.studyVar.lo, gpq.studyVar.lo, 1.5, 'límite inferior MLS vs GPQ');
+    near(mls.studyVar.hi, gpq.studyVar.hi, 1.5, 'límite superior MLS vs GPQ');
   });
 
-  test('MLS y GPQ concuerdan tambien en un diseno grande', function () {
+  test('MLS y GPQ concuerdan también en un diseño grande', function () {
     var res = global.MSAAnova.compute(
       crossed(maker(4242), 30, 10, 4, 1, 0.10, 0.12, 0.25), { interaction: 'include' });
     var mls = global.MSAInterval.forResult(res, { conf: 0.95 });
     var gpq = global.MSAInterval.forResult(res, { conf: 0.95, method: 'GPQ' });
-    near(mls.studyVar.lo, gpq.studyVar.lo, 1.0, 'limite inferior');
-    near(mls.studyVar.hi, gpq.studyVar.hi, 1.0, 'limite superior');
+    near(mls.studyVar.lo, gpq.studyVar.lo, 1.0, 'límite inferior');
+    near(mls.studyVar.hi, gpq.studyVar.hi, 1.0, 'límite superior');
   });
 
   /* =======================================================================
    * 5. Cobertura
    * ===================================================================== */
 
-  test('MLS cobertura: al 95 % cubre la razon verdadera alrededor del 95 %', function () {
+  test('MLS cobertura: al 95 % cubre la razón verdadera alrededor del 95 %', function () {
     var g = maker(20260831), dentro = 0, n = 0;
     var sP = 1, sO = 0.10, sI = 0, sE = 0.25;
     var real = (sO * sO + sI * sI + sE * sE) / (sO * sO + sI * sI + sE * sE + sP * sP);
@@ -256,7 +256,7 @@
     assert(cob >= 0.93, 'cobertura ' + (100 * cob).toFixed(1) + ' %, demasiado baja');
   });
 
-  test('MLS cobertura: al 99 % cubre mas que al 90 %, y es mas ancho', function () {
+  test('MLS cobertura: al 99 % cubre más que al 90 %, y es más ancho', function () {
     var g = maker(777), d90 = 0, d99 = 0, ancho90 = 0, ancho99 = 0, n = 0;
     var sP = 1, sO = 0.10, sE = 0.25;
     var real = (sO * sO + sE * sE) / (sO * sO + sE * sE + sP * sP);
@@ -273,14 +273,14 @@
       ancho99 += b.ratio.hi - b.ratio.lo;
     }
     assert(d99 >= d90, 'el 99 % deberia cubrir al menos tanto como el 90 %');
-    assert(ancho99 > ancho90, 'el 99 % deberia ser mas ancho');
+    assert(ancho99 > ancho90, 'el 99 % deberia ser más ancho');
   });
 
   /* =======================================================================
    * 6. La razon del sistema de medicion y sus escalas
    * ===================================================================== */
 
-  test('MLS: gage/total invierte los limites de parte/total', function () {
+  test('MLS: gage/total invierte los límites de parte/total', function () {
     /* La regla es 1 - x, que es decreciente: si no se intercambiaran los
        limites, el intervalo saldria del reves. La pagina es-mx los escribe sin
        intercambiar; aqui se comprueba que esta implementacion no copio eso. */
@@ -294,7 +294,7 @@
     near(gg.hi, 1 - p.lo, 1e-12, 'LS de gage = 1 - LI de parte');
   });
 
-  test('MLS: los limites quedan siempre dentro de [0,1], como manda la fuente', function () {
+  test('MLS: los límites quedan siempre dentro de [0,1], como manda la fuente', function () {
     var g = maker(31337);
     for (var t = 0; t < 60; t++) {
       var res = global.MSAAnova.compute(crossed(g, 5, 3, 2, 1, 0.5, 0, 0.8),
@@ -303,7 +303,7 @@
       var gg = M.gageTotal(x.ms, x.df, { I: 5, J: 3, K: 2 }, { conf: 0.95 });
       if (!gg) continue;
       assert(gg.lo >= 0 && gg.hi <= 1 && gg.lo <= gg.hi,
-             'razon fuera de [0,1]: [' + gg.lo + ',' + gg.hi + ']');
+             'razón fuera de [0,1]: [' + gg.lo + ',' + gg.hi + ']');
     }
   });
 
@@ -318,7 +318,7 @@
     assert(iv.hStar === 'zero', 'el intervalo deberia declarar que H* uso');
   });
 
-  test('MLS: H* mueve SOLO el limite inferior del %GRR', function () {
+  test('MLS: H* mueve SOLO el límite inferior del %GRR', function () {
     /* Es la propiedad que acota el hueco documental. El limite superior del
        %GRR sale del limite inferior de parte/total, que no contiene H* por
        ninguna parte; si algun dia esta prueba fallara, significaria que el
@@ -334,12 +334,12 @@
     var a = M.gageTotal(x.ms, x.df, dims, { conf: 0.95, hStar: 'zero' });
     var b = M.gageTotal(x.ms, x.df, dims, { conf: 0.95, hStar: 'hqr' });
     assert(a.method === 'MLS' && b.method === 'MLS', 'los dos tienen que salir por MLS');
-    near(b.hi, a.hi, 1e-12, 'el limite superior de gage/total no puede depender de H*');
+    near(b.hi, a.hi, 1e-12, 'el límite superior de gage/total no puede depender de H*');
     assert(Math.abs(b.lo - a.lo) > 1e-9,
            'y el inferior si tiene que moverse, o la prueba no valdria nada');
   });
 
-  test('MLS: un H* extremo tumba la cuadratica y cae a Satterthwaite', function () {
+  test('MLS: un H* extremo tumba la cuadrática y cae a Satterthwaite', function () {
     /* No es un fallo: es el disparador funcionando. Se documenta como prueba
        para que quede claro que la eleccion de H* puede cambiar de metodo, y no
        solo de numero. */
@@ -347,8 +347,8 @@
     var x = msdf(res), dims = { I: 10, J: 3, K: 3 };
     var c = M.gageTotal(x.ms, x.df, dims, { conf: 0.95, hStar: 'product' });
     assert(c.method === 'Satterthwaite',
-           'con H* = H_q*H_r la cuadratica no deberia tener solucion, dio ' + c.method);
-    assert(c.lo <= c.hi && c.lo >= 0 && c.hi <= 1, 'y aun asi devolver un intervalo valido');
+           'con H* = H_q*H_r la cuadrática no deberia tener solución, dio ' + c.method);
+    assert(c.lo <= c.hi && c.lo >= 0 && c.hi <= 1, 'y aun así devolver un intervalo valido');
   });
 
   /* =======================================================================
@@ -377,7 +377,7 @@
     return { 1: sE + K * sP + I * K * sO, 2: sE + K * sP, 3: sE };
   }
 
-  test('MLS anidado: con g.l. enormes el intervalo colapsa sobre la razon puntual', function () {
+  test('MLS anidado: con g.l. enormes el intervalo colapsa sobre la razón puntual', function () {
     var I = 5, J = 3, K = 3, sO = 0.2, sP = 1, sE = 0.3;
     var s = esperadosAnid(I, K, sO, sP, sE);
     var BIG = 2e6;
@@ -385,8 +385,8 @@
                         { conf: 0.95, model: 'nested' });
     assert(r && r.method === 'MLS', 'deberia resolver por MLS');
     var real = sP / (sP + sO + sE);
-    near(r.lo, real, 0.005, 'limite inferior');
-    near(r.hi, real, 0.005, 'limite superior');
+    near(r.lo, real, 0.005, 'límite inferior');
+    near(r.hi, real, 0.005, 'límite superior');
   });
 
   test('MLS anidado: el coeficiente de S3 es I(K-1), no (IK-1)', function () {
@@ -428,7 +428,7 @@
     near(q.C, D * D, 1e-9, 'C');
   });
 
-  test('MLS anidado: contiene al punto, y es mas ancho que el GPQ', function () {
+  test('MLS anidado: contiene al punto, y es más ancho que el GPQ', function () {
     /* En el anidado el MLS NO reproduce al GPQ como en el cruzado: sale
        sistematicamente mas ancho -unos 15 pp de mediana- y su limite inferior
        se va contra el cero a menudo. Es coherente con lo que la literatura dice
@@ -440,14 +440,14 @@
     var res = global.MSANested.compute(nestedRows(maker(6060), 10, 3, 3, 0.10, 1, 0.25), {});
     var mls = global.MSAInterval.forResult(res, { conf: 0.95 });
     var gpq = global.MSAInterval.forResult(res, { conf: 0.95, method: 'GPQ' });
-    assert(mls.method === 'MLS' || mls.method === 'Satterthwaite', 'metodo: ' + mls.method);
-    assert(mls.experimental === false, 'el anidado ya tiene metodo publicado');
+    assert(mls.method === 'MLS' || mls.method === 'Satterthwaite', 'método: ' + mls.method);
+    assert(mls.experimental === false, 'el anidado ya tiene método publicado');
     var punto = res.metrics.pctStudyVar;
     assert(mls.studyVar.lo <= punto && punto <= mls.studyVar.hi,
            'el punto ' + punto.toFixed(2) + ' fuera de [' + mls.studyVar.lo.toFixed(2) +
            ',' + mls.studyVar.hi.toFixed(2) + ']');
     assert(mls.studyVar.hi - mls.studyVar.lo >= gpq.studyVar.hi - gpq.studyVar.lo,
-           'el MLS anidado no deberia ser mas estrecho que el GPQ');
+           'el MLS anidado no deberia ser más estrecho que el GPQ');
     assert(mls.studyVar.lo <= gpq.studyVar.hi && gpq.studyVar.lo <= mls.studyVar.hi,
            'y los dos intervalos tienen que solaparse');
   });
@@ -467,7 +467,7 @@
     assert(cob >= 0.92, 'cobertura ' + (100 * cob).toFixed(1) + ' %, demasiado baja');
   });
 
-  test('MLS: los tres modelos salen por metodo publicado, ninguno experimental', function () {
+  test('MLS: los tres modelos salen por método publicado, ninguno experimental', function () {
     var cruz = global.MSAAnova.compute(AIAG_ROWS, { alpha: 0.25, interaction: 'auto' });
     var conInt = global.MSAAnova.compute(AIAG_ROWS, { interaction: 'include' });
     var anid = global.MSANested.compute(nestedRows(maker(9), 5, 3, 3, 0.1, 1, 0.25), {});
@@ -475,12 +475,12 @@
       var iv = global.MSAInterval.forResult(res, { conf: 0.95 });
       assert(iv, 'modelo ' + i + ': deberia haber intervalo');
       assert(iv.method === 'MLS' || iv.method === 'Satterthwaite',
-             'modelo ' + i + ': metodo ' + iv.method);
+             'modelo ' + i + ': método ' + iv.method);
       assert(iv.experimental === false, 'modelo ' + i + ': no deberia ser experimental');
     });
   });
 
-  test('GPQ: sigue disponible como segunda opinion independiente', function () {
+  test('GPQ: sigue disponible como segunda opinión independiente', function () {
     /* Ya no es el metodo de ningun modelo, pero es el juez que caza los
        errores de transcripcion del MLS. Si dejara de ser accesible, esa
        validacion desapareceria sin hacer ruido. */
@@ -490,10 +490,10 @@
     assert(gpq.experimental === true, 'y seguir rotulado como experimental');
   });
 
-  test('MLS: el rotulo viaja dentro del intervalo y nombra el metodo', function () {
+  test('MLS: el rótulo viaja dentro del intervalo y nombra el método', function () {
     var res = global.MSAAnova.compute(AIAG_ROWS, { alpha: 0.25, interaction: 'auto' });
     var iv = global.MSAInterval.forResult(res, { conf: 0.95 });
-    assert(/MLS/.test(iv.statusLabel), 'el rotulo deberia nombrar el MLS: ' + iv.statusLabel);
+    assert(/MLS/.test(iv.statusLabel), 'el rótulo deberia nombrar el MLS: ' + iv.statusLabel);
     assert(!/experimental/.test(iv.statusLabel), 'y no llamarlo experimental');
     assert(/No utilizado para el dictamen/.test(iv.statusLabel),
            'y seguir diciendo que no dictamina');
@@ -503,7 +503,7 @@
    * 9. La alternativa de Satterthwaite
    * ===================================================================== */
 
-  test('Satterthwaite: con g.l. enormes tambien colapsa sobre la razon puntual', function () {
+  test('Satterthwaite: con g.l. enormes también colapsa sobre la razón puntual', function () {
     /* El mismo control que el MLS, aplicado a la alternativa. Si los cuantiles
        valen 1, el parentesis se reduce a (g1/g2 - 1) y el resultado a
        (g1-g2)/g3, que es la razon. Sin multiplicador: la alternativa no lo lleva. */
@@ -513,11 +513,11 @@
     var spec = M._spec('crossed', { I: I, J: J, K: K }, true);
     var r = M._satterthwaite(s, spec, df, 0.025);
     var real = sP / (sP + sO + sPO + sE);
-    near(r.lo, real, 0.01, 'limite inferior');
-    near(r.hi, real, 0.01, 'limite superior');
+    near(r.lo, real, 0.01, 'límite inferior');
+    near(r.hi, real, 0.01, 'límite superior');
   });
 
-  test('Satterthwaite: se usa cuando la cuadratica no tiene solucion', function () {
+  test('Satterthwaite: se usa cuando la cuadrática no tiene solución', function () {
     /* Se busca un estudio donde de verdad se dispare, en vez de simularlo a
        mano: si el disparador estuviera roto, este bucle no encontraria ninguno
        y la prueba lo diria. */
@@ -530,7 +530,7 @@
         visto = true;
         assert(iv.ratio.lo <= iv.ratio.hi, 'ordenado');
         assert(iv.ratio.lo >= 0 && iv.ratio.hi <= 1, 'dentro de [0,1]');
-        assert(/Satterthwaite/.test(iv.statusLabel), 'y el rotulo lo dice');
+        assert(/Satterthwaite/.test(iv.statusLabel), 'y el rótulo lo dice');
       }
     }
     assert(visto, 'en 200 estudios chicos y ruidosos deberia haber saltado alguna vez');

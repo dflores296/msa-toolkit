@@ -418,7 +418,7 @@
     var names = { grr: 'Total Gage R&R', rep: 'Repetibilidad', repro: 'Reproducibilidad', part: 'Pieza a pieza' };
     var labels1 = order.map(function (k) { return names[k]; });
     var ds1 = [
-      { label: '% Contribucion', data: order.map(function (k) { return 100 * comps[k].pctContribution; }),
+      { label: '% Contribución', data: order.map(function (k) { return 100 * comps[k].pctContribution; }),
         backgroundColor: COMPONENT_COLORS[0] },
       { label: '% Study Variation', data: order.map(function (k) { return 100 * comps[k].pctStudyVar; }),
         backgroundColor: COMPONENT_COLORS[1] }
@@ -552,7 +552,7 @@
             return ['Mediana: ' + f(b.median), 'Media: ' + f(b.mean),
                     'Q1: ' + f(b.q1) + '  Q3: ' + f(b.q3),
                     'Bigotes: ' + f(b.whiskerLow) + ' a ' + f(b.whiskerHigh),
-                    'Atipicos: ' + b.outliers.length, 'n = ' + b.n];
+                    'Atípicos: ' + b.outliers.length, 'n = ' + b.n];
           } } }
         },
         // La barra solo abarca Q1-Q3, asi que el eje debe estirarse a mano hasta
@@ -596,7 +596,7 @@
       })
     });
 
-    /* 6. Interaccion operador x pieza. Solo cruzado: el diseno anidado no la
+    /* 6. Interaccion operador × pieza. Solo cruzado: el diseno anidado no la
           puede estimar porque ninguna pieza la miden dos operadores. */
     if (!ch.interaction) return;
     var allInter = [];
@@ -665,7 +665,7 @@
     };
 
     agreeChart('chartWithin', ch.withinAppraiser, 'Consigo mismo');
-    agreeChart('chartVsStandard', ch.vsStandard, 'Contra el estandar');
+    agreeChart('chartVsStandard', ch.vsStandard, 'Contra el estándar');
 
     /* Fuga y falsa alarma solo existen con estandar, escala binaria y una
        categoria de rechazo elegida (F-04: no se elige por el usuario). Sin

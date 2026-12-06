@@ -113,11 +113,11 @@ function guia(page) {
   check('resalta el nombre del estudio con el anillo', g.destino === 'studyName', g.destino);
   await page.click('[data-guide="next"]');
   g = await guia(page);
-  check('el tamano senala los tres campos, no la fila entera',
+  check('el tamaño senala los tres campos, no la fila entera',
     g.destino === 'numOperators,numParts,numReplicates' && !g.area, JSON.stringify(g));
   await page.click('[data-guide="next"]');
   g = await guia(page);
-  check('los nombres, una seccion, van con fondo tenue y sin anillo',
+  check('los nombres, una sección, van con fondo tenue y sin anillo',
     /namelist-cols/.test(g.area) && !g.destino, JSON.stringify(g));
   var cuenta = await page.evaluate(function () {
     var html = document.documentElement, antes = html.getAttribute('data-method'), out = {};
@@ -145,7 +145,7 @@ function guia(page) {
   await page.fill('#studyName', 'Prueba de la guia');
   await page.waitForTimeout(150);
   g = await guia(page);
-  check('Atras no rebota hacia adelante por un hito ya cumplido', g.titulo === 'Generar la tabla', g.titulo);
+  check('Atrás no rebota hacia adelante por un hito ya cumplido', g.titulo === 'Generar la tabla', g.titulo);
 
   await page.click('#demoBtn');
   await page.waitForTimeout(800);
@@ -163,7 +163,7 @@ function guia(page) {
   check('calcular lleva al dictamen, a la vista y sin marca encima',
     g.titulo === 'Leer el dictamen' && dictamen && !g.destino && !g.area, JSON.stringify(g));
 
-  console.log('\n===== CAMBIO DE METODO =====\n');
+  console.log('\n===== CAMBIO DE MÉTODO =====\n');
   await page.evaluate(function () {
     document.querySelector('.col-capture').scrollTop = 600;
     document.querySelector('.results-panel').scrollTop = 300;
@@ -188,7 +188,7 @@ function guia(page) {
   check('sin guardar nada en el navegador', guardado === null, guardado);
   await page.click('#guideBtn');
   g = await guia(page);
-  check('el boton Asistente lo vuelve a encender', g.visible && g.boton === 'true', JSON.stringify(g));
+  check('el botón Asistente lo vuelve a encender', g.visible && g.boton === 'true', JSON.stringify(g));
   await page.click('#guideBtn');
   g = await guia(page);
   check('y lo apaga', !g.visible && g.boton === 'false', JSON.stringify(g));
@@ -201,7 +201,7 @@ function guia(page) {
     var r = document.getElementById('guideCard').getBoundingClientRect();
     return { centro: Math.round(r.left + r.width / 2), mitad: Math.round(innerWidth / 2), pie: Math.round(innerHeight - r.bottom) };
   });
-  check('la tarjeta va centrada en la pagina, al pie', Math.abs(pos.centro - pos.mitad) <= 1 && pos.pie >= 8 && pos.pie <= 24,
+  check('la tarjeta va centrada en la página, al pie', Math.abs(pos.centro - pos.mitad) <= 1 && pos.pie >= 8 && pos.pie <= 24,
     JSON.stringify(pos));
 
   console.log('\n===== ENTER, CASILLA POR CASILLA =====\n');
@@ -216,24 +216,24 @@ function guia(page) {
   var pie = function () {
     return page.evaluate(function () { return (document.getElementById('guideHint') || {}).textContent || ''; });
   };
-  check('en un estudio nuevo el boton dice Generar tabla',
+  check('en un estudio nuevo el botón dice Generar tabla',
     (await page.textContent('#generateBtn')).trim() === 'Generar tabla', await page.textContent('#generateBtn'));
   check('el pie avisa que Enter sigue', /Enter para seguir/.test(await pie()), await pie());
   await page.focus('#studyName');
   await page.keyboard.press('Enter');
   g = await guia(page);
-  check('Enter en el nombre avanza al tamano, en su primera casilla',
-    g.titulo === 'Tamano del estudio' && (await foco()) === 'numOperators', g.titulo + ' / ' + await foco());
+  check('Enter en el nombre avanza al tamaño, en su primera casilla',
+    g.titulo === 'Tamaño del estudio' && (await foco()) === 'numOperators', g.titulo + ' / ' + await foco());
   await page.keyboard.press('Enter');
   check('Enter pasa de Operadores a Piezas sin cambiar de paso',
-    (await foco()) === 'numParts' && (await guia(page)).titulo === 'Tamano del estudio', await foco());
+    (await foco()) === 'numParts' && (await guia(page)).titulo === 'Tamaño del estudio', await foco());
   await page.keyboard.type('1');               // la casilla queda seleccionada: se sobrescribe
   await page.keyboard.press('Enter');
-  check('y de Piezas a Replicas', (await foco()) === 'numReplicates', await foco());
+  check('y de Piezas a Réplicas', (await foco()) === 'numReplicates', await foco());
   await page.keyboard.press('Enter');
   g = await guia(page);
-  check('en la ultima casilla, con el tamano invalido, no avanza y dice que falta',
-    g.titulo === 'Tamano del estudio' && /Para seguir/.test(await pie()), g.titulo + ' / ' + await pie());
+  check('en la ultima casilla, con el tamaño invalido, no avanza y dice que falta',
+    g.titulo === 'Tamaño del estudio' && /Para seguir/.test(await pie()), g.titulo + ' / ' + await pie());
   await page.fill('#numParts', '10');
   await page.focus('#numReplicates');
   await page.keyboard.press('Enter');
@@ -250,19 +250,19 @@ function guia(page) {
     await focoValor());
   await page.keyboard.press('Enter');
   g = await guia(page);
-  check('con un operador repetido, el ultimo Enter no avanza', g.titulo === 'Nombres' && /repetidos/.test(await pie()),
+  check('con un operador repetido, el último Enter no avanza', g.titulo === 'Nombres' && /repetidos/.test(await pie()),
     g.titulo + ' / ' + await pie());
   await page.fill('#operatorNames input >> nth=1', segundo);
   await page.focus('#partNames input >> nth=9');
   await page.keyboard.press('Enter');
   g = await guia(page);
-  check('sin repetidos, despues de los campos va al boton', g.titulo === 'Generar la tabla' && (await foco()) === 'generateBtn',
+  check('sin repetidos, después de los campos va al botón', g.titulo === 'Generar la tabla' && (await foco()) === 'generateBtn',
     g.titulo + ' / ' + await foco());
   await page.keyboard.press('Enter');          // el Enter del boton: lo pulsa
   await page.waitForTimeout(300);
   g = await guia(page);
   check('otro Enter genera la tabla y el asistente pasa a capturar', g.titulo === 'Capturar', g.titulo);
-  check('ya generada, el boton dice Regenerar tabla',
+  check('ya generada, el botón dice Regenerar tabla',
     (await page.textContent('#generateBtn')).trim() === 'Regenerar tabla', await page.textContent('#generateBtn'));
   check('con el foco en la primera celda', await page.evaluate(function () {
     return document.activeElement === document.querySelector('#dataTable input');
@@ -285,12 +285,12 @@ function guia(page) {
   await page.focus('#numOperators');
   for (var j = 0; j < 3 + nombres; j++) await page.keyboard.press('Enter');
   g = await guia(page);
-  check('volviendo a la configuracion con la tabla hecha, Enter llega al boton',
+  check('volviendo a la configuración con la tabla hecha, Enter llega al botón',
     g.titulo === 'Generar la tabla' && (await foco()) === 'generateBtn', g.titulo + ' / ' + await foco());
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   g = await guia(page);
-  check('y Regenerar tabla tambien lleva a la captura, con el foco en la primera celda vacia',
+  check('y Regenerar tabla también lleva a la captura, con el foco en la primera celda vacia',
     g.titulo === 'Capturar' && await page.evaluate(function () {
       var vacia = [].slice.call(document.querySelectorAll('#dataTable input'))
         .filter(function (i) { return i.value.trim() === ''; })[0];
@@ -306,14 +306,14 @@ function guia(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(600);
   g = await guia(page);
-  check('recalcular tambien lleva al dictamen', g.titulo === 'Leer el dictamen', g.titulo);
+  check('recalcular también lleva al dictamen', g.titulo === 'Leer el dictamen', g.titulo);
 
   await page.click('#resetBtn');
-  check('al reiniciar el estudio el boton vuelve a decir Generar tabla',
+  check('al reiniciar el estudio el botón vuelve a decir Generar tabla',
     (await page.textContent('#generateBtn')).trim() === 'Generar tabla', await page.textContent('#generateBtn'));
 
   console.log('\n===== ERRORES =====\n');
-  check('ningun error de pagina en todo el recorrido', errores.length === 0, errores.join(' | '));
+  check('ningún error de página en todo el recorrido', errores.length === 0, errores.join(' | '));
 
   await browser.close();
   srv.close();

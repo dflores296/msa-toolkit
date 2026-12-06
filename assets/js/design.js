@@ -17,7 +17,7 @@
  *   2. El validador del anidado rechazaba la captura con un mensaje que
  *      empujaba al metodo equivocado ("usa el metodo Cruzado").
  *   3. El motor cruzado aceptaba la matriz -esta balanceada- y publicaba un
- *      ANOVA con un termino operador x pieza que no existe fisicamente: la
+ *      ANOVA con un termino operador × pieza que no existe fisicamente: la
  *      pieza 1 de Ana y la pieza 1 de Beto nunca fueron la misma pieza.
  *
  * LA REGLA
@@ -68,10 +68,10 @@
   /* Los dos textos que la auditoria pide literalmente. Viven aqui, en un solo
      sitio, para que la pantalla y el motor digan lo mismo palabra por palabra. */
   var REPEATED_LABEL_NOTICE =
-    'En el metodo anidado, las piezas con el mismo identificador bajo operadores ' +
-    'diferentes se consideran objetos fisicos distintos.';
+    'En el método anidado, las piezas con el mismo identificador bajo operadores ' +
+    'diferentes se consideran objetos físicos distintos.';
   var CROSSED_HINT =
-    'Si los operadores midieron realmente las mismas piezas fisicas, utiliza el metodo cruzado.';
+    'Si los operadores midieron realmente las mismas piezas físicas, utiliza el método cruzado.';
 
   /* ------------------------------------------------------------------------
    * observe(partsByOperator) -> como se reparten los NOMBRES, y nada mas.
@@ -141,7 +141,7 @@
    * Detecta: datos numericos con pocos valores distintos y todos enteros.
    * NO detecta -- ni puede -- que sean atributos. "3 valores enteros" no es
    * evidencia de que un pasa/no pasa este codificado; es evidencia de que la
-   * captura ADMITE esa lectura. La diferencia importa porque el mismo patron
+   * captura ADMITE esa lectura. La diferencia importa porque el mismo patrón
    * lo produce, con toda legitimidad:
    *
    *   - un pasa/no pasa codificado 1/0, que es el caso que motivo F-06;
@@ -197,14 +197,14 @@
   function codedQuestion(coded, target) {
     return 'El archivo trae ' + coded.n + ' mediciones y solo ' + coded.levels +
       ' valores distintos, todos enteros (' + coded.values.join(', ') + ').\n\n' +
-      'Eso es COMPATIBLE con un pasa / no pasa capturado como numero. Analizado como ' +
-      'variables, se descompondria la varianza de una variable categorica y saldria un %GRR ' +
+      'Eso es COMPATIBLE con un pasa / no pasa capturado como número. Analizado como ' +
+      'variables, se descompondría la varianza de una variable categórica y saldría un %GRR ' +
       'que parece razonable y no significa nada.\n\n' +
-      'Pero el mismo patron lo da una medicion real de escala corta y unidad entera. Los datos ' +
+      'Pero el mismo patrón lo da una medición real de escala corta y unidad entera. Los datos ' +
       'no distinguen los dos casos: solo lo sabe quien hizo el estudio.\n\n' +
       (target === 'atributos'
-        ? 'Cambiar al metodo de atributos (concordancia)?'
-        : 'Son mediciones reales? Aceptar para analizarlas como variables.');
+        ? '¿Cambiar al método de atributos (concordancia)?'
+        : '¿Son mediciones reales? Pulsa Aceptar para analizarlas como variables.');
   }
 
   /* ------------------------------------------------------------------------
@@ -264,8 +264,8 @@
     //    Texto donde deberia haber numeros no se puede analizar con un ANOVA
     //    de variables de ninguna manera, asi que ahi no hay nada que consultar.
     if (ctx.categorical && active !== 'atributos') {
-      go('atributos', 'El archivo trae clasificaciones y no mediciones numericas, asi que se cambio ' +
-                      'al metodo de atributos.');
+      go('atributos', 'El archivo trae clasificaciones y no mediciones numéricas, así que se cambió ' +
+                      'al método de atributos.');
       return out;
     }
 
@@ -277,13 +277,13 @@
       if (coded) {
         /* Estando en atributos, un archivo codificado 0/1 es exactamente lo
            que se espera del metodo activo. Sacar de ahi era el defecto. */
-        out.notes.push('El archivo trae numeros, pero solo ' + coded.levels +
+        out.notes.push('El archivo trae números, pero solo ' + coded.levels +
           ' valores distintos y todos enteros (' + coded.values.join(', ') + '): tiene la forma de ' +
-          'un pasa / no pasa codificado. Se conserva el metodo de atributos. Si son mediciones ' +
+          'un pasa / no pasa codificado. Se conserva el método de atributos. Si son mediciones ' +
           'reales, cambia a Cruzado o Anidado desde el selector.');
         return out;
       }
-      go('cruzado', 'El archivo trae mediciones numericas, asi que se salio del metodo de atributos.');
+      go('cruzado', 'El archivo trae mediciones numéricas, así que se salió del método de atributos.');
       active = out.method;
     }
 
@@ -297,8 +297,8 @@
       out.coded = coded;                    // quien llama lo necesita para recordar la respuesta
       out.question = codedQuestion(coded, 'atributos');
       out.codedNote = 'El archivo trae solo ' + coded.levels + ' valores distintos, todos enteros (' +
-        coded.values.join(', ') + '), que es compatible con una codificacion categorica. ' +
-        'Confirmaste que son mediciones reales, asi que se analizan como variables y no se ' +
+        coded.values.join(', ') + '), que es compatible con una codificación categórica. ' +
+        'Confirmaste que son mediciones reales, así que se analizan como variables y no se ' +
         'vuelve a preguntar por estos datos.';
     }
 
@@ -307,8 +307,8 @@
     var declared = ctx.explicitMethod;
     if (declared && available(declared)) {
       out.explicit = true;
-      go(declared, 'El archivo declara el metodo ' + declared + ', asi que se cambio a ese metodo. ' +
-                   'El diseno no se dedujo de los nombres de las piezas.');
+      go(declared, 'El archivo declara el método ' + declared + ', así que se cambió a ese método. ' +
+                   'El diseño no se dedujo de los nombres de las piezas.');
       if (declared === 'anidado') repeatedLabelNotes(observed).forEach(function (n) { notes.push(n); });
       return out;
     }
@@ -329,11 +329,11 @@
          casos. Antes se cambiaba solo; ahora se pregunta. */
       out.proposal = 'anidado';
       out.question = 'El archivo trae ' + observed.operatorCount + ' operadores y ninguna pieza ' +
-        'aparece bajo mas de uno.\n\n' +
+        'aparece bajo más de uno.\n\n' +
         'Eso es lo que se espera de un estudio ANIDADO (destructivo: cada operador mide SUS ' +
-        'propias piezas). Pero tambien puede ser un estudio cruzado al que le faltan filas, y ' +
+        'propias piezas). Pero también puede ser un estudio cruzado al que le faltan filas, y ' +
         'los datos no distinguen los dos casos.\n\n' +
-        'Cambiar al metodo anidado?';
+        '¿Cambiar al método anidado?';
     }
     return out;
   }

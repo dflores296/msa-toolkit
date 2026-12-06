@@ -56,8 +56,8 @@ var N = parseInt(process.argv[2] || '3000', 10);
 var CONF = 0.95;
 var MODOS = ['zero', 'hqr', 'product'];
 var CASOS = [
-  { n: '10x3x3 con interaccion', p: 10, o: 3, r: 3, sO: 0.10, sI: 0.12, sE: 0.25, inter: 'include' },
-  { n: '10x3x3 sin interaccion', p: 10, o: 3, r: 3, sO: 0.10, sI: 0,    sE: 0.25, inter: 'exclude' },
+  { n: '10x3x3 con interacción', p: 10, o: 3, r: 3, sO: 0.10, sI: 0.12, sE: 0.25, inter: 'include' },
+  { n: '10x3x3 sin interacción', p: 10, o: 3, r: 3, sO: 0.10, sI: 0,    sE: 0.25, inter: 'exclude' },
   { n: '5x3x2   estudio chico',  p: 5,  o: 3, r: 2, sO: 0.05, sI: 0,    sE: 0.14, inter: 'exclude' },
   { n: '25x4x3  estudio grande', p: 25, o: 4, r: 3, sO: 0.06, sI: 0,    sE: 0.15, inter: 'exclude' },
   { n: '10x3x3  gage malo',      p: 10, o: 3, r: 3, sO: 0.30, sI: 0.25, sE: 0.45, inter: 'include' },
@@ -75,12 +75,12 @@ function msdf(res) {
   return { ms: ms, df: df };
 }
 
-console.log('MLS - eleccion de H* por cobertura medida');
+console.log('MLS - elección de H* por cobertura medida');
 console.log('Confianza nominal ' + fx(CONF, 0) + ', ' + N + ' estudios por caso.');
 console.log('La columna que decide es el fallo POR DEBAJO: nominal 2.50 %.');
 console.log('Un candidato muy por debajo regala anchura; uno por encima miente.\n');
 
-var cab = ['caso', 'razon real', 'zero', 'hqr', 'product', 'fallo arriba', 'Satt.'];
+var cab = ['caso', 'razón real', 'zero', 'hqr', 'product', 'fallo arriba', 'Satt.'];
 console.log(cab.join('\t'));
 CASOS.forEach(function (c, ci) {
   var grr = c.sO * c.sO + c.sI * c.sI + c.sE * c.sE;
@@ -108,9 +108,9 @@ CASOS.forEach(function (c, ci) {
                fx(alto / n), fx(satt / n, 1)].join('\t'));
 });
 
-console.log('\n\nContraste con el GPQ: dos metodos independientes sobre los mismos estudios.');
+console.log('\n\nContraste con el GPQ: dos métodos independientes sobre los mismos estudios.');
 console.log('Si el MLS estuviera mal transcrito, las anchuras se separarian.\n');
-console.log(['diseno', 'ancho MLS', 'ancho GPQ', 'LI=0', 'LS=100'].join('\t'));
+console.log(['diseño', 'ancho MLS', 'ancho GPQ', 'LI=0', 'LS=100'].join('\t'));
 [[10, 3, 3, 'include'], [10, 3, 3, 'exclude'], [10, 4, 3, 'exclude'],
  [10, 5, 3, 'exclude'], [25, 4, 4, 'exclude']].forEach(function (d, di) {
   var g = maker(555 + di * 131), wM = [], wG = [], z = 0, h = 0, n = 0;
@@ -134,7 +134,7 @@ console.log(['diseno', 'ancho MLS', 'ancho GPQ', 'LI=0', 'LS=100'].join('\t'));
 });
 
 console.log('\n\nModelo ANIDADO: cobertura y contraste con el GPQ.');
-console.log('Aqui el MLS NO reproduce al GPQ -sale mas ancho-, asi que la validacion');
+console.log('Aquí el MLS NO reproduce al GPQ -sale más ancho-, así que la validación');
 console.log('la lleva entera la cobertura y el reparto de las dos colas.\n');
 function nestedRows(g, I, J, K, sO, sP, sE) {
   var rows = [];
@@ -150,7 +150,7 @@ function nestedRows(g, I, J, K, sO, sP, sE) {
   }
   return rows;
 }
-console.log(['diseno', 'razon real', 'cobertura', 'fallo abajo', 'fallo arriba',
+console.log(['diseño', 'razón real', 'cobertura', 'fallo abajo', 'fallo arriba',
              'ancho MLS', 'ancho GPQ'].join('\t'));
 [{ n: '5x3x3',  I: 5,  J: 3, K: 3, sO: 0.10, sE: 0.25 },
  { n: '10x3x3', I: 10, J: 3, K: 3, sO: 0.10, sE: 0.25 },

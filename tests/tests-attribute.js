@@ -86,19 +86,19 @@
     assert(byOp(r.withinAppraiser, 'Beto').matched === 4, 'Beto: 4 piezas concordantes');
   });
 
-  test('atributos: evaluador contra el estandar (los dos 3/4, por razones distintas)', function () {
+  test('atributos: evaluador contra el estándar (los dos 3/4, por razones distintas)', function () {
     var r = A.compute(handRows(), CATS);
     /* Ana falla P2 por contradecirse; Beto falla P4 por equivocarse parejo.
        El mismo 75 % esconde dos problemas que se arreglan distinto. */
-    near(byOp(r.vsStandard, 'Ana').pct, 75, 1e-9, 'Ana vs estandar');
-    near(byOp(r.vsStandard, 'Beto').pct, 75, 1e-9, 'Beto vs estandar');
+    near(byOp(r.vsStandard, 'Ana').pct, 75, 1e-9, 'Ana vs estándar');
+    near(byOp(r.vsStandard, 'Beto').pct, 75, 1e-9, 'Beto vs estándar');
   });
 
-  test('atributos: entre evaluadores y todos contra el estandar (2/4 cada uno)', function () {
+  test('atributos: entre evaluadores y todos contra el estándar (2/4 cada uno)', function () {
     var r = A.compute(handRows(), CATS);
     /* Coinciden en P1 y P3. En P2 Ana se contradice; en P4 discrepan. */
     near(r.betweenAppraisers.pct, 50, 1e-9, 'entre evaluadores');
-    near(r.allVsStandard.pct, 50, 1e-9, 'todos vs estandar');
+    near(r.allVsStandard.pct, 50, 1e-9, 'todos vs estándar');
   });
 
   test('atributos: efectividad, fuga y falsa alarma se separan', function () {
@@ -119,7 +119,7 @@
     near(beto.falseAlarmRate, 0, 1e-9, 'Beto falsa alarma');
   });
 
-  test('atributos: la fuga se juzga mas duro que la falsa alarma', function () {
+  test('atributos: la fuga se juzga más duro que la falsa alarma', function () {
     var r = A.compute(handRows(), CATS);
     var ana = byOp(r.effectiveness, 'Ana'), beto = byOp(r.effectiveness, 'Beto');
     /* 25 % de falsa alarma y 50 % de fuga son los dos inaceptables, pero los
@@ -134,7 +134,7 @@
    * 2. Kappa: identidades exactas
    * ====================================================================*/
 
-  test('kappa de Cohen: caso de mano de Ana contra el estandar = 0.75 exacto', function () {
+  test('kappa de Cohen: caso de mano de Ana contra el estándar = 0.75 exacto', function () {
     /* Los 8 pares (clasificacion, verdad) de Ana forman la tabla
               verdad Pasa   verdad No pasa
        Pasa        3               0
@@ -204,7 +204,7 @@
    * 3. Propiedades
    * ====================================================================*/
 
-  test('propiedad: renombrar las categorias no cambia ningun resultado', function () {
+  test('propiedad: renombrar las categorías no cambia ningún resultado', function () {
     var base = A.compute(handRows(), CATS);
     var renamed = handRows().map(function (r) {
       var map = function (v) { return v === PASA ? 'OK' : 'NG'; };
@@ -214,7 +214,7 @@
     var alt = A.compute(renamed, { categories: ['OK', 'NG'], rejectCategory: 'NG' });
 
     near(alt.betweenAppraisers.pct, base.betweenAppraisers.pct, 1e-12, 'entre evaluadores');
-    near(alt.allVsStandard.pct, base.allVsStandard.pct, 1e-12, 'todos vs estandar');
+    near(alt.allVsStandard.pct, base.allVsStandard.pct, 1e-12, 'todos vs estándar');
     near(alt.kappaAllVsStandard.overall.kappa, base.kappaAllVsStandard.overall.kappa, 1e-12, 'kappa');
     near(byOp(alt.effectiveness, 'Beto').missRate,
          byOp(base.effectiveness, 'Beto').missRate, 1e-12, 'fuga de Beto');
@@ -249,9 +249,9 @@
     }
     var r = A.compute(rows, CATS);
     r.withinAppraiser.forEach(function (a) { near(a.pct, 100, 1e-9, 'dentro de ' + a.operator); });
-    r.vsStandard.forEach(function (a) { near(a.pct, 100, 1e-9, a.operator + ' vs estandar'); });
+    r.vsStandard.forEach(function (a) { near(a.pct, 100, 1e-9, a.operator + ' vs estándar'); });
     near(r.betweenAppraisers.pct, 100, 1e-9, 'entre evaluadores');
-    near(r.allVsStandard.pct, 100, 1e-9, 'todos vs estandar');
+    near(r.allVsStandard.pct, 100, 1e-9, 'todos vs estándar');
     near(r.kappaAllVsStandard.overall.kappa, 1, 1e-12, 'kappa perfecta');
     r.effectiveness.forEach(function (e) {
       near(e.effectiveness, 100, 1e-9, 'efectividad ' + e.operator);
@@ -272,12 +272,12 @@
       assert(ci.lo <= x / n && x / n <= ci.hi, 'el intervalo contiene la proporcion observada');
     });
     var all = S.proportionCI(10, 10, 0.05);
-    assert(all.hi === 1, '10 de 10 tiene limite superior exactamente 1');
+    assert(all.hi === 1, '10 de 10 tiene límite superior exactamente 1');
     var none = S.proportionCI(0, 10, 0.05);
-    assert(none.lo === 0, '0 de 10 tiene limite inferior exactamente 0');
+    assert(none.lo === 0, '0 de 10 tiene límite inferior exactamente 0');
   });
 
-  test('propiedad: el intervalo acompana al porcentaje y se angosta con mas piezas', function () {
+  test('propiedad: el intervalo acompaña al porcentaje y se angosta con más piezas', function () {
     var make = function (nParts) {
       var rows = [];
       for (var i = 1; i <= nParts; i++) {
@@ -292,7 +292,7 @@
     near(chico.withinAppraiser[0].pct, 100, 1e-9, 'los dos dan 100 %');
     near(grande.withinAppraiser[0].pct, 100, 1e-9, 'los dos dan 100 %');
     assert(anchoGrande < anchoChico,
-           'el mismo 100 % con 60 piezas es mas creible que con 10: ' +
+           'el mismo 100 % con 60 piezas es más creible que con 10: ' +
            anchoGrande.toFixed(2) + ' < ' + anchoChico.toFixed(2));
   });
 
@@ -300,7 +300,7 @@
    * 4. Validacion de entradas
    * ====================================================================*/
 
-  test('validacion: rechaza un estudio desbalanceado', function () {
+  test('validación: rechaza un estudio desbalanceado', function () {
     var rows = handRows();
     rows.push({ operator: 'Ana', part: 'P1', value: PASA, standard: PASA });
     var v = A.validate(rows);
@@ -308,15 +308,15 @@
     assert(/desbalanceado/i.test(v.errors.join(' ')), 'lo dice: ' + v.errors.join(' '));
   });
 
-  test('validacion: rechaza dos estandares distintos para la misma pieza', function () {
+  test('validación: rechaza dos estándares distintos para la misma pieza', function () {
     var rows = handRows();
     rows[0].standard = NOPASA;
     var v = A.validate(rows);
     assert(!v.ok, 'no debe pasar');
-    assert(/estandares distintos/i.test(v.errors.join(' ')), 'lo dice: ' + v.errors.join(' '));
+    assert(/estándares distintos/i.test(v.errors.join(' ')), 'lo dice: ' + v.errors.join(' '));
   });
 
-  test('validacion: rechaza el estandar a medias', function () {
+  test('validación: rechaza el estándar a medias', function () {
     var rows = handRows();
     rows.forEach(function (r) { if (r.part === 'P3') delete r.standard; });
     var v = A.validate(rows);
@@ -325,29 +325,29 @@
            'lo dice: ' + v.errors.join(' '));
   });
 
-  test('validacion: rechaza una sola categoria en todo el estudio', function () {
+  test('validación: rechaza una sola categoría en todo el estudio', function () {
     var rows = handRows().map(function (r) {
       return { operator: r.operator, part: r.part, value: PASA, standard: PASA };
     });
     var v = A.validate(rows);
     assert(!v.ok, 'no debe pasar');
-    assert(/dos categorias/i.test(v.errors.join(' ')), 'lo dice: ' + v.errors.join(' '));
+    assert(/dos categorías/i.test(v.errors.join(' ')), 'lo dice: ' + v.errors.join(' '));
   });
 
-  test('validacion: rechaza clasificaciones vacias y falta de evaluador', function () {
+  test('validación: rechaza clasificaciones vacías y falta de evaluador', function () {
     var v1 = A.validate([{ operator: 'Ana', part: 'P1', value: '' }]);
-    assert(!v1.ok && /falta la clasificacion/i.test(v1.errors.join(' ')), 'clasificacion vacia');
+    assert(!v1.ok && /falta la clasificación/i.test(v1.errors.join(' ')), 'clasificación vacia');
     var v2 = A.validate([{ operator: '', part: 'P1', value: PASA }]);
-    assert(!v2.ok && /falta el evaluador/i.test(v2.errors.join(' ')), 'evaluador vacio');
+    assert(!v2.ok && /falta el evaluador/i.test(v2.errors.join(' ')), 'evaluador vacío');
   });
 
   /* ======================================================================
    * 5. Avisos: lo que el estudio no puede ver
    * ====================================================================*/
 
-  test('avisos: sin estandar se dice que coincidir no es acertar', function () {
+  test('avisos: sin estándar se dice que coincidir no es acertar', function () {
     var r = A.compute(handRows({ noStandard: true }), CATS);
-    assert(r.meta.hasStandard === false, 'no hay estandar');
+    assert(r.meta.hasStandard === false, 'no hay estándar');
     assert(r.vsStandard.length === 0 && r.allVsStandard === null, 'no se inventa el contraste');
     assert(r.effectiveness.length === 0, 'sin verdad no hay efectividad');
     assert(/todos equivocados/i.test(r.warnings.join(' ')), 'lo avisa: ' + r.warnings.join(' '));
@@ -370,7 +370,7 @@
     assert(/un solo evaluador/i.test(w), 'avisa que no hay con quien comparar');
   });
 
-  test('avisos: con mas de dos categorias no se inventan fuga ni falsa alarma', function () {
+  test('avisos: con más de dos categorías no se inventan fuga ni falsa alarma', function () {
     var rows = [], cats = ['Bueno', 'Retrabajo', 'Chatarra'];
     for (var i = 1; i <= 9; i++) {
       var truth = cats[i % 3];
@@ -382,14 +382,14 @@
     }
     var r = A.compute(rows, { categories: cats });
     assert(r.effectiveness.length === 0, 'no se calculan cifras binarias');
-    assert(/decision binaria/i.test(r.warnings.join(' ')), 'y se explica por que');
+    assert(/decisión binaria/i.test(r.warnings.join(' ')), 'y se explica por que');
     /* Kappa y las concordancias si aplican con tres categorias. */
     near(r.allVsStandard.pct, 100, 1e-9, 'el acuerdo si se mide');
-    near(r.kappaAllVsStandard.overall.kappa, 1, 1e-12, 'y kappa tambien');
-    assert(r.kappaBetween.byCategory.length === 3, 'un kappa por categoria');
+    near(r.kappaAllVsStandard.overall.kappa, 1, 1e-12, 'y kappa también');
+    assert(r.kappaBetween.byCategory.length === 3, 'un kappa por categoría');
   });
 
-  test('atributos: una sola replica no inventa concordancia dentro del evaluador', function () {
+  test('atributos: una sola réplica no inventa concordancia dentro del evaluador', function () {
     var rows = [];
     for (var i = 1; i <= 6; i++) {
       var v = i % 2 ? PASA : NOPASA;
@@ -399,8 +399,8 @@
     }
     var r = A.compute(rows, CATS);
     assert(r.withinAppraiser.length === 0, 'no se reporta lo que no se puede medir');
-    assert(/una sola replica/i.test(r.warnings.join(' ')), 'y se dice: ' + r.warnings.join(' '));
-    near(r.betweenAppraisers.pct, 100, 1e-9, 'lo demas se calcula igual');
+    assert(/una sola réplica/i.test(r.warnings.join(' ')), 'y se dice: ' + r.warnings.join(' '));
+    near(r.betweenAppraisers.pct, 100, 1e-9, 'lo demás se calcula igual');
   });
 
   test('atributos: el resumen toma el peor evaluador, no el promedio', function () {
@@ -418,7 +418,7 @@
        si algun dia alguien agrega un %GRR aqui, esta prueba lo detiene. */
     assert(r.model === 'attribute', 'se identifica como atributos');
     ['anova', 'components', 'ndc', 'icc'].forEach(function (k) {
-      assert(r[k] === undefined, 'no publica ' + k + ': no existe en este diseno');
+      assert(r[k] === undefined, 'no publica ' + k + ': no existe en este diseño');
     });
   });
 
@@ -449,11 +449,11 @@
     return rows;
   }
 
-  test('F-04: sin categoria de rechazo no se inventan efectividad, fuga ni falsa alarma', function () {
+  test('F-04: sin categoría de rechazo no se inventan efectividad, fuga ni falsa alarma', function () {
     var r = A.compute(handRows(), { categories: [PASA, NOPASA] });   // sin rejectCategory
     assert(r.effectiveness.length === 0, 'no publica efectividad por evaluador');
-    assert(r.meta.rejectCategory === null, 'no elige una categoria de rechazo');
-    assert(r.meta.acceptCategory === null, 'no elige una categoria conforme');
+    assert(r.meta.rejectCategory === null, 'no elige una categoría de rechazo');
+    assert(r.meta.acceptCategory === null, 'no elige una categoría conforme');
     assert(r.metrics.worstMiss === null && r.metrics.worstFalseAlarm === null,
            'no hay cifras de fuga ni de falsa alarma en el resumen');
     var dijo = r.warnings.some(function (w) { return w.indexOf('NO CONFORME') >= 0; });
@@ -463,12 +463,12 @@
     assert(r.kappaAllVsStandard && r.kappaAllVsStandard.overall, 'kappa se calcula igual');
   });
 
-  test('F-04: una categoria de rechazo que no existe en el estudio se rechaza, no se sustituye', function () {
+  test('F-04: una categoría de rechazo que no existe en el estudio se rechaza, no se sustituye', function () {
     var r = A.compute(handRows(), { categories: [PASA, NOPASA], rejectCategory: 'Rechazo' });
     assert(r.effectiveness.length === 0, 'no publica efectividad');
     assert(r.meta.rejectCategory === null, 'no cae en un default posicional');
     var dijo = r.warnings.some(function (w) { return w.indexOf('"Rechazo"') >= 0; });
-    assert(dijo, 'nombra la categoria que no encontro');
+    assert(dijo, 'nombra la categoría que no encontro');
   });
 
   test('F-04: el orden de las filas ya no intercambia la fuga con la falsa alarma', function () {
@@ -488,10 +488,10 @@
     /* Y la deteccion de categorias si depende del orden, como siempre: es
        exactamente por eso que no se puede usar para elegir el rechazo. */
     assert(a.meta.categories[0] === PASA && b.meta.categories[0] === NOPASA,
-           'el orden de aparicion de las categorias si cambia; por eso no sirve de default');
+           'el orden de aparición de las categorías si cambia; por eso no sirve de default');
   });
 
-  test('F-04: elegir el otro lado da el resultado espejo, y es una eleccion, no un accidente', function () {
+  test('F-04: elegir el otro lado da el resultado espejo, y es una elección, no un accidente', function () {
     var rows = fugaVsFalsaAlarmaRows(false);
     var normal = A.compute(rows, { rejectCategory: NOPASA }).effectiveness[0];
     var invertido = A.compute(rows, { rejectCategory: PASA }).effectiveness[0];
@@ -520,7 +520,7 @@
     });
   });
 
-  test('atributos: cada cifra se acota contra SU denominador, no contra uno comun', function () {
+  test('atributos: cada cifra se acota contra SU denominador, no contra uno común', function () {
     /* El caso tiene 4 piezas, 1 evaluador, 2 replicas: 3 conformes y 1 no
        conforme. Los tres denominadores son distintos a proposito -4 piezas,
        2 decisiones sobre la no conforme, 6 sobre las conformes- y por eso las
@@ -534,7 +534,7 @@
     /* 2 decisiones dan un intervalo mas ancho que 6. Es la comprobacion de
        que cada una uso el suyo. */
     assert(anchoFuga > anchoFalsa,
-           'con 2 decisiones el intervalo debe ser mas ancho que con 6');
+           'con 2 decisiones el intervalo debe ser más ancho que con 6');
   });
 
   test('atributos: 0 % de fuga NO es un intervalo de cero, que es el punto', function () {
@@ -543,7 +543,7 @@
        secas seria decir que no hay fuga, y el estudio no lo demuestra. */
     var e = A.compute(fugaVsFalsaAlarmaRows(false), { rejectCategory: NOPASA }).effectiveness[0];
     near(e.missRate, 0, 1e-12, 'la fuga puntual es 0 %');
-    near(e.missRateCiLow, 0, 1e-12, 'y su limite inferior es exactamente 0');
+    near(e.missRateCiLow, 0, 1e-12, 'y su límite inferior es exactamente 0');
     assert(e.missRateCiHigh > 50, 'pero el superior es enorme: con 2 decisiones no se descarta nada');
   });
 

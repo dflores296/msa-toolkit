@@ -106,11 +106,11 @@
   function sizeRow(c, kind) {
     var nOp = Number(c.operators) || 0, nPt = Number(c.parts) || 0, nRep = Number(c.replicates) || 0;
     var total = nOp * nPt * nRep;
-    if (kind === null) return ['Estudio', nOp + ' x ' + nPt + ' x ' + nRep + ' = ' + total + ' celdas'];
+    if (kind === null) return ['Estudio', nOp + ' × ' + nPt + ' × ' + nRep + ' = ' + total + ' celdas'];
     var attr = kind === 'atributos';
     return ['Estudio',
-      nOp + (attr ? ' evaluadores x ' : ' operadores x ') + nPt + ' ' +
-      (c.countLabel || 'piezas') + ' x ' + nRep + ' ' + (c.repCountLabel || 'replicas') + ' = ' +
+      nOp + (attr ? ' evaluadores × ' : ' operadores × ') + nPt + ' ' +
+      (c.countLabel || 'piezas') + ' × ' + nRep + ' ' + (c.repCountLabel || 'réplicas') + ' = ' +
       total + ' ' +
       (attr ? 'clasificaciones' : 'mediciones')];
   }
@@ -119,8 +119,8 @@
      resultado, es un recuerdo. Se trata como "sin calcular" -- ninguna cifra
      suya llega al papel -- y se dice por que, en vez de imprimir el
      encabezado viejo junto a un anexo de mediciones nuevas. */
-  var STALE_TEXT = 'Resultados desactualizados: los datos cambiaron despues de calcular. ' +
-                   'Recalcula antes de usar este reporte.';
+  var STALE_TEXT = 'Resultados desactualizados: los datos cambiaron después de calcular. ' +
+                   'Vuelve a calcular antes de usar este reporte.';
 
   function headerRows(result, ctx) {
     var c = ctx || {};
@@ -142,16 +142,16 @@
    * Lo unico que se sabe antes de calcular es el tamano del estudio, que
    * metodo esta activo y si ya se eligio la categoria de rechazo. Se imprime
    * eso y nada mas: ni especificacion, ni multiplicador, ni alfa, ni modelo,
-   * ni NDC, ni %Study Variation -- no existen en concordancia -- y tampoco
+   * ni NDC, ni % Study Variation -- no existen en concordancia -- y tampoco
    * kappa, efectividad, fuga ni falsa alarma, que existen pero todavia no se
    * han calculado y ponerlas en blanco seria decir que fallaron. */
   function attributePendingRows(rows, c) {
-    rows.push(['Metodo', 'Attribute Agreement Analysis']);
+    rows.push(['Método', 'Attribute Agreement Analysis']);
     /* Mismo estado que el "sin elegir" de un estudio ya calculado (F-04),
        visto un momento antes: nadie la ha elegido todavia. */
     var reject = (c.rejectCategory === null || c.rejectCategory === undefined)
                  ? '' : String(c.rejectCategory).trim();
-    rows.push(['Categoria de rechazo', reject ? '"' + reject + '"' : 'No seleccionada']);
+    rows.push(['Categoría de rechazo', reject ? '"' + reject + '"' : 'No seleccionada']);
     rows.push(['Estado', 'Sin calcular']);
     return rows;
   }
@@ -166,7 +166,7 @@
 
   /* --- Variables: cruzado y anidado -------------------------------------- */
   function variableRows(rows, r, c) {
-    rows.push(['Especificacion', textOr(c.spec)]);
+    rows.push(['Especificación', textOr(c.spec)]);
     rows.push(['Multiplicador', textOr(c.multiplier) === NO_EVAL ? NO_EVAL : c.multiplier + ' sigma']);
     /* Alfa solo en el cruzado: es el nivel de la prueba F de la interaccion, y
        el anidado no tiene interaccion estimable que probar. Antes se imprimia
@@ -178,9 +178,9 @@
       return rows;
     }
     rows.push(['Modelo',
-      r.model === 'nested' ? 'Anidado (sin interaccion estimable)'
-      : r.model === 'with-interaction' ? 'Con interaccion'
-      : r.model === 'without-interaction' ? 'Sin interaccion (agrupada)'
+      r.model === 'nested' ? 'Anidado (sin interacción estimable)'
+      : r.model === 'with-interaction' ? 'Con interacción'
+      : r.model === 'without-interaction' ? 'Sin interacción (agrupada)'
       : NO_EVAL]);
     rows.push(['% Study Variation (GRR)',
       numOr(r.metrics && r.metrics.pctStudyVar, 2, ' %')]);
@@ -199,20 +199,20 @@
          `interval.method`, el mismo dato que lee la pantalla: papel y pantalla
          no pueden nombrar metodos distintos, que fue el fallo que abrio F-07.
          Sin metodo NO se inventa ninguno: la fila desaparece. */
-      if (r.interval.method) rows.push(['Metodo del intervalo', textOr(r.interval.method)]);
+      if (r.interval.method) rows.push(['Método del intervalo', textOr(r.interval.method)]);
       /* La regla de lectura, UNA vez, igual que en pantalla: antes iba pegada
          al metodo ("...No utilizado para el dictamen") y otra vez en la
          advertencia, asi que el papel la decia tres veces. */
-      rows.push(['Como leerlo',
-        'La clasificacion utiliza la estimacion puntual. El intervalo muestra su incertidumbre.']);
+      rows.push(['Cómo leerlo',
+        'La clasificación utiliza la estimación puntual. El intervalo muestra su incertidumbre.']);
       if (r.intervalCross) rows.push(['Alcance del estudio', textOr(r.intervalCross.label)]);
     }
-    rows.push(['% Contribucion equivalente',
+    rows.push(['% Contribución equivalente',
       numOr(r.metrics && r.metrics.pctContribution, 2, ' %')]);
     rows.push(['Intervalo de % Tolerance',
       'El intervalo de % Study Variation no aplica a este indicador']);
-    rows.push(['Categorias distintas', textOr(r.ndcLabel)]);
-    rows.push(['Discriminacion', textOr(r.discrimination && r.discrimination.label)]);
+    rows.push(['Categorías distintas', textOr(r.ndcLabel)]);
+    rows.push(['Discriminación', textOr(r.discrimination && r.discrimination.label)]);
     if (r.inconclusive) rows.push(['Veredicto', 'Estudio no concluyente']);
     return rows;
   }
@@ -223,8 +223,8 @@
    * las cifras con las que se decide un estudio por atributos. */
   function attributeRows(rows, r) {
     var m = r.meta || {}, k = r.metrics || {};
-    rows.push(['Categorias', (m.categories || []).join(', ') || NO_EVAL]);
-    rows.push(['Estandar', m.hasStandard
+    rows.push(['Categorías', (m.categories || []).join(', ') || NO_EVAL]);
+    rows.push(['Estándar', m.hasStandard
       ? 'si, ' + Object.keys(m.standardOf || {}).length + ' de ' + (m.parts || []).length + ' piezas'
       : 'no capturado']);
 
@@ -233,7 +233,7 @@
        se dice "sin elegir" y no "No evaluable": no es que no se pudiera
        calcular, es que nadie la eligio. */
     if (m.hasStandard && (m.categories || []).length === 2) {
-      rows.push(['Categoria de rechazo', m.rejectCategory
+      rows.push(['Categoría de rechazo', m.rejectCategory
         ? '"' + m.rejectCategory + '" (conforme: "' + m.acceptCategory + '")'
         : 'sin elegir']);
     }
@@ -242,7 +242,7 @@
       rows.push(['Dentro del evaluador (peor)', numOr(k.worstWithin, 2, ' %')]);
     }
     rows.push(['Entre evaluadores', numOr(k.between, 2, ' %')]);
-    if (m.hasStandard) rows.push(['Todos vs estandar', numOr(k.allVsStandard, 2, ' %')]);
+    if (m.hasStandard) rows.push(['Todos contra el estándar', numOr(k.allVsStandard, 2, ' %')]);
     rows.push(['Kappa (' + (k.kappaSource || 'sin fuente') + ')', numOr(k.kappa, 4)]);
 
     /* Las tres cifras de decision binaria solo si se calcularon. */

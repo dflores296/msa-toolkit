@@ -4,7 +4,7 @@
  * COMO SE VALIDA ESTE MOTOR
  *
  * El caso de referencia del motor cruzado es el dataset del apendice del
- * manual AIAG MSA 4a ed. (= gageaiag.mtw de Minitab), con valores publicados.
+ * manual AIAG MSA 4.ª ed. (= gageaiag.mtw de Minitab), con valores publicados.
  * Para el anidado se usan las MISMAS mediciones con las piezas renumeradas de
  * 1 a 30, de modo que ninguna pieza la miden dos operadores. Eso convierte el
  * layout en un anidado balanceado de 3 x 10 x 3.
@@ -91,7 +91,7 @@
   /* ---------------------------------------------------------------------- *
    * 1. Tabla ANOVA anidada contra los valores derivados de Minitab
    * ---------------------------------------------------------------------- */
-  test('anidado AIAG: sumas de cuadrados (SC_Pieza(Op) = SC_Pieza + SC_Interaccion)', function () {
+  test('anidado AIAG: sumas de cuadrados (SC_Pieza(Op) = SC_Pieza + SC_Interacción)', function () {
     var res = MSANested.compute(nestedRows());
     near(rowOf(res, 'Operador').ss, 3.1673, 5e-4, 'SC Operador');
     near(rowOf(res, 'Pieza (Operador)').ss, 88.3619 + 0.3590, 1e-3, 'SC Pieza(Operador)');
@@ -113,13 +113,13 @@
     function full(res, source) {
       return res.anovaFull.rows.filter(function (r) { return r.source === source; })[0];
     }
-    near(rowOf(nested, 'Operador').ss, full(crossed, 'Operador').ss, 1e-12, 'SC Operador identico');
-    near(rowOf(nested, 'Repetibilidad').ss, full(crossed, 'Repetibilidad').ss, 1e-12, 'SC Repetibilidad identico');
+    near(rowOf(nested, 'Operador').ss, full(crossed, 'Operador').ss, 1e-12, 'SC Operador idéntico');
+    near(rowOf(nested, 'Repetibilidad').ss, full(crossed, 'Repetibilidad').ss, 1e-12, 'SC Repetibilidad idéntico');
     near(rowOf(nested, 'Pieza (Operador)').ss,
          full(crossed, 'Parte').ss + full(crossed, 'Operador * Parte').ss, 1e-12, 'SC Pieza(Operador)');
     near(rowOf(nested, 'Pieza (Operador)').df,
          full(crossed, 'Parte').df + full(crossed, 'Operador * Parte').df, 0, 'gl Pieza(Operador)');
-    near(rowOf(nested, 'Total').ss, full(crossed, 'Total').ss, 1e-12, 'SC Total identico');
+    near(rowOf(nested, 'Total').ss, full(crossed, 'Total').ss, 1e-12, 'SC Total idéntico');
   });
 
   test('anidado AIAG: cuadrados medios', function () {
@@ -129,10 +129,10 @@
     near(rowOf(res, 'Repetibilidad').ms, 2.7589 / 60, 1e-5, 'CM Repetibilidad');
   });
 
-  test('anidado AIAG: la descomposicion cierra (SC_Total = Op + Pieza(Op) + Rep)', function () {
+  test('anidado AIAG: la descomposición cierra (SC_Total = Op + Pieza(Op) + Rep)', function () {
     var res = MSANested.compute(nestedRows());
     assert(res.anovaFull.decompositionError < 1e-12,
-      'error de descomposicion = ' + res.anovaFull.decompositionError);
+      'error de descomposición = ' + res.anovaFull.decompositionError);
   });
 
   test('anidado: la F del operador usa CM Pieza(Operador) como denominador', function () {
@@ -160,52 +160,52 @@
     near(res.variance.total, res.variance.grr + res.variance.part, 1e-12, 'total');
   });
 
-  test('anidado: sin interaccion estimable, reproducibilidad = efecto de operador', function () {
+  test('anidado: sin interacción estimable, reproducibilidad = efecto de operador', function () {
     var res = MSANested.compute(nestedRows());
     assert(res.model === 'nested', 'modelo = ' + res.model);
-    near(res.variance.interaction, 0, 0, 'varianza de interaccion');
+    near(res.variance.interaction, 0, 0, 'varianza de interacción');
     near(comp(res, 'repro').variance, comp(res, 'op').variance, 1e-12,
-      'reproducibilidad y operador deben ser el mismo numero');
+      'reproducibilidad y operador deben ser el mismo número');
     assert(res.anova.every(function (r) { return r.source.indexOf('*') < 0; }),
-      'la tabla ANOVA anidada no debe traer fila de interaccion');
+      'la tabla ANOVA anidada no debe traer fila de interacción');
   });
 
-  test('anidado AIAG: %Contribucion suma exactamente 100 %', function () {
+  test('anidado AIAG: % Contribución suma exactamente 100 %', function () {
     var res = MSANested.compute(nestedRows());
     var sum = comp(res, 'grr').pctContribution + comp(res, 'part').pctContribution;
     near(sum, 1, 1e-12, 'GRR + pieza a pieza');
     near(comp(res, 'rep').pctContribution + comp(res, 'repro').pctContribution,
          comp(res, 'grr').pctContribution, 1e-12, 'repetibilidad + reproducibilidad = GRR');
-    near(comp(res, 'total').pctContribution, 1, 1e-12, 'variacion total');
+    near(comp(res, 'total').pctContribution, 1, 1e-12, 'variación total');
   });
 
-  test('anidado AIAG: %Study Variation, NDC e ICC coherentes con los componentes', function () {
+  test('anidado AIAG: % Study Variation, NDC e ICC coherentes con los componentes', function () {
     var res = MSANested.compute(nestedRows());
     near(res.metrics.pctStudyVar,
-      100 * Math.sqrt(res.variance.grr) / Math.sqrt(res.variance.total), 1e-12, '%Study Variation');
-    near(res.metrics.pctContribution, 100 * res.variance.grr / res.variance.total, 1e-12, '%Contribucion');
+      100 * Math.sqrt(res.variance.grr) / Math.sqrt(res.variance.total), 1e-12, '% Study Variation');
+    near(res.metrics.pctContribution, 100 * res.variance.grr / res.variance.total, 1e-12, '% Contribución');
     near(res.ndcRaw, 1.41 * Math.sqrt(res.variance.part) / Math.sqrt(res.variance.grr), 1e-12, 'NDC crudo');
     near(res.ndc, Math.floor(res.ndcRaw), 0, 'NDC entero');
     near(res.icc, res.variance.part / res.variance.total, 1e-12, 'ICC');
   });
 
-  test('anidado AIAG: la variacion del estudio es 6 * sigma y 5.15 solo la reescala', function () {
+  test('anidado AIAG: la variación del estudio es 6 * sigma y 5.15 solo la reescala', function () {
     var a = MSANested.compute(nestedRows());
     var b = MSANested.compute(nestedRows(), { studyVarMultiplier: 5.15 });
     near(comp(a, 'total').studyVar, 6 * Math.sqrt(a.variance.total), 1e-12, '6 sigma');
     near(comp(b, 'total').studyVar, 5.15 * Math.sqrt(a.variance.total), 1e-12, '5.15 sigma');
-    near(b.metrics.pctStudyVar, a.metrics.pctStudyVar, 1e-12, '%Study Variation no cambia');
+    near(b.metrics.pctStudyVar, a.metrics.pctStudyVar, 1e-12, '% Study Variation no cambia');
     near(b.variance.grr, a.variance.grr, 1e-12, 'los componentes no cambian');
   });
 
-  test('anidado: %Tolerance usa la misma resolucion que el cruzado', function () {
+  test('anidado: % Tolerance usa la misma resolución que el cruzado', function () {
     var res = MSANested.compute(nestedRows(), { lsl: -5, usl: 5 });
     near(res.tolerance, 10, 1e-12, 'tolerancia');
-    near(res.metrics.pctTolerance, 100 * 6 * Math.sqrt(res.variance.grr) / 10, 1e-12, '%Tolerance');
+    near(res.metrics.pctTolerance, 100 * 6 * Math.sqrt(res.variance.grr) / 10, 1e-12, '% Tolerance');
     var uni = MSANested.compute(nestedRows(), { usl: 5, processMean: 0 });
     near(uni.tolerance, 5, 1e-12, 'margen unilateral');
     near(uni.metrics.pctTolerance, 100 * 3 * Math.sqrt(uni.variance.grr) / 5, 1e-12,
-      '%Tolerance unilateral usa media dispersion');
+      '% Tolerance unilateral usa media dispersión');
   });
 
   /* ---------------------------------------------------------------------- *
@@ -250,7 +250,7 @@
     near(res.variance.reproducibility, (128 - 26) / 4, 1e-12, 'Var reproducibilidad = 25.5');
     near(res.variance.grr, 26, 1e-12, 'GRR = 0.5 + 25.5');
     near(res.variance.total, 38.75, 1e-12, 'total');
-    near(res.metrics.pctContribution, 100 * 26 / 38.75, 1e-12, '%Contribucion');
+    near(res.metrics.pctContribution, 100 * 26 / 38.75, 1e-12, '% Contribución');
   });
 
   test('caso a mano: reproducibilidad negativa se trunca a cero y se registra', function () {
@@ -271,7 +271,7 @@
    * ---------------------------------------------------------------------- */
   function expectError(rows, fragment, what) {
     var v = MSANested.validate(rows);
-    assert(!v.ok, (what || '') + ': se esperaba un error y la validacion paso');
+    assert(!v.ok, (what || '') + ': se esperaba un error y la validación paso');
     assert(v.errors.join(' | ').indexOf(fragment) >= 0,
       (what || '') + ': el mensaje no menciona "' + fragment + '" -> ' + v.errors.join(' | '));
   }
@@ -282,15 +282,15 @@
      objetos que ya no existen, y ningun dato de la captura puede demostrar
      que fueran el mismo. Asi que se acepta y se avisa, que es lo unico que
      los datos sostienen. Los escenarios completos estan en tests-design.js. */
-  test('validacion anidada: un nombre repetido entre operadores se acepta y se avisa', function () {
+  test('validación anidada: un nombre repetido entre operadores se acepta y se avisa', function () {
     var rows = nestedRows();
     rows.forEach(function (r) { if (r.operator === 'B' && r.part === 'Pieza 11') r.part = 'Pieza 1'; });
     var v = MSANested.validate(rows);
     assert(v.ok, 'ya no es un error: ' + v.errors.join(' | '));
     assert(v.warnings.join(' | ').indexOf(MSADesign.REPEATED_LABEL_NOTICE) >= 0,
       'pero se avisa: ' + v.warnings.join(' | '));
-    assert(v.errors.join(' | ').indexOf('usa el metodo Cruzado') < 0,
-      'y no se ordena cambiar de metodo');
+    assert(v.errors.join(' | ').indexOf('usa el método Cruzado') < 0,
+      'y no se ordena cambiar de método');
 
     /* El dataset cruzado entero tambien pasa la validacion anidada, y tiene
        que pasarla: los datos no distinguen los dos disenos. Lo que separa un
@@ -300,43 +300,43 @@
     var vc = MSANested.validate(crossedRows());
     assert(vc.ok, 'la matriz cruzada es un anidado valido en forma: ' + vc.errors.join(' | '));
     assert(vc.warnings.join(' | ').indexOf(MSADesign.CROSSED_HINT) >= 0,
-      'y ahi el aviso ofrece justamente el cruzado: ' + vc.warnings.join(' | '));
+      'y ahí el aviso ofrece justamente el cruzado: ' + vc.warnings.join(' | '));
   });
 
-  test('validacion anidada: el aviso no afirma que las piezas sean las mismas', function () {
+  test('validación anidada: el aviso no afirma que las piezas sean las mismas', function () {
     var w = MSANested.compute(crossedRows(), {}).warnings.join(' | ');
     assert(w.indexOf('midieron las mismas piezas') < 0,
       'no se afirma identidad fisica desde la coincidencia de nombres: ' + w);
-    assert(w.indexOf('se consideran objetos fisicos distintos') >= 0,
+    assert(w.indexOf('se consideran objetos físicos distintos') >= 0,
       'se dice como los trata el modelo: ' + w);
   });
 
-  test('validacion anidada: rechaza distinto numero de piezas por operador', function () {
+  test('validación anidada: rechaza distinto número de piezas por operador', function () {
     var rows = nestedRows().filter(function (r) { return r.part !== 'Pieza 30'; });
-    expectError(rows, 'lotes por operador varia', 'lotes desbalanceados');
+    expectError(rows, 'lotes por operador varía', 'lotes desbalanceados');
   });
 
-  test('validacion anidada: rechaza distinto numero de replicas', function () {
+  test('validación anidada: rechaza distinto número de réplicas', function () {
     var rows = nestedRows();
     rows.splice(rows.map(function (r, i) { return r.part === 'Pieza 5' ? i : -1; })
       .filter(function (i) { return i >= 0; })[0], 1);
-    expectError(rows, 'muestras por lote) varia', 'replicas desbalanceadas');
+    expectError(rows, 'muestras por lote) varía', 'réplicas desbalanceadas');
   });
 
-  test('validacion anidada: rechaza una sola replica por pieza', function () {
+  test('validación anidada: rechaza una sola réplica por pieza', function () {
     var rows = [];
     ['A', 'B'].forEach(function (op, oi) {
       for (var i = 0; i < 3; i++) rows.push({ operator: op, part: 'P' + (oi * 3 + i), value: i + oi });
     });
-    expectError(rows, 'al menos 2 replicas', 'una replica');
+    expectError(rows, 'al menos 2 réplicas', 'una réplica');
     /* El minimo de 2 no pide lo imposible: en una destructiva la replica es
        OTRA pieza del mismo lote, no la misma medida dos veces. El mensaje lo
        tiene que decir, o el usuario lee "replica" y concluye que el metodo
        le pide volver a medir lo que ya rompio. */
-    expectError(rows, 'otra pieza del mismo lote', 'la replica es otra pieza');
+    expectError(rows, 'otra pieza del mismo lote', 'la réplica es otra pieza');
   });
 
-  test('validacion anidada: rechaza un solo operador y menos de 2 piezas por operador', function () {
+  test('validación anidada: rechaza un solo operador y menos de 2 piezas por operador', function () {
     var one = [];
     for (var i = 0; i < 3; i++) {
       one.push({ operator: 'A', part: 'P' + i, value: i });
@@ -352,35 +352,35 @@
     expectError(thin, 'al menos 2 lotes por operador', 'un lote por operador');
   });
 
-  test('validacion anidada: rechaza mediciones no numericas y celdas vacias', function () {
+  test('validación anidada: rechaza mediciones no numéricas y celdas vacías', function () {
     var rows = nestedRows();
     rows[0].value = 'x';
-    expectError(rows, 'no es un numero valido', 'medicion no numerica');
+    expectError(rows, 'no es un número válido', 'medición no numerica');
     var sinOp = nestedRows();
     sinOp[5].operator = '';
-    expectError(sinOp, 'falta el operador', 'operador vacio');
+    expectError(sinOp, 'falta el operador', 'operador vacío');
   });
 
-  test('supuestos fijos: van aparte de los avisos, y dicen homogeneidad e interaccion', function () {
+  test('supuestos fijos: van aparte de los avisos, y dicen homogeneidad e interacción', function () {
     /* Lo que el metodo supone siempre no es un aviso sobre ESTOS datos: se
        publica en result.assumptions, que la pantalla muestra plegado, para
        que los avisos que si dependen del estudio no se pierdan entre ellos. */
     var res = MSANested.compute(nestedRows());
     var sup = (res.assumptions || []).join(' | ');
-    assert(sup.indexOf('lote es homogeneo') >= 0, 'supuesto de lote homogeneo: ' + sup);
+    assert(sup.indexOf('lote es homogéneo') >= 0, 'supuesto de lote homogéneo: ' + sup);
     assert(sup.indexOf('al azar') >= 0, 'supuesto de reparto al azar: ' + sup);
     assert(sup.indexOf('rango del proceso') >= 0, 'supuesto de representatividad: ' + sup);
-    assert(sup.indexOf('No se separa la interaccion') >= 0, 'sin interaccion estimable: ' + sup);
+    assert(sup.indexOf('No se separa la interacción') >= 0, 'sin interacción estimable: ' + sup);
     var avisos = res.warnings.join(' | ');
     res.assumptions.forEach(function (a) {
       assert(avisos.indexOf(a) < 0, 'un supuesto no se repite entre los avisos: ' + a);
     });
   });
 
-  test('avisos: tamano del estudio y NDC, con los mismos umbrales del cruzado', function () {
+  test('avisos: tamaño del estudio y NDC, con los mismos umbrales del cruzado', function () {
     var chico = MSANested.compute(handRows([-4, 4]));
     var all = chico.warnings.join(' | ');
-    assert(all.indexOf('Solo 8 mediciones') >= 0, 'debe avisar del tamano: ' + all);
+    assert(all.indexOf('Solo 8 mediciones') >= 0, 'debe avisar del tamaño: ' + all);
     assert(all.indexOf('2 operadores') >= 0, 'debe avisar de los 2 operadores: ' + all);
     assert(all.indexOf('NDC = 0') >= 0, 'con GRR grande el NDC cae por debajo de 5: ' + all);
   });
@@ -402,15 +402,15 @@
     return rows;
   }
 
-  test('propiedad: la descomposicion cierra en 200 disenos anidados aleatorios', function () {
+  test('propiedad: la descomposición cierra en 200 disenos anidados aleatorios', function () {
     for (var t = 0; t < 200; t++) {
       var o = 2 + (t % 3), n = 2 + (t % 8), r = 2 + (t % 3);
       var res = MSANested.compute(randomNested(9876 + t, o, n, r));
       assert(res.anovaFull.decompositionError < 1e-10,
-        'diseno ' + o + 'x' + n + 'x' + r + ': error ' + res.anovaFull.decompositionError);
+        'diseño ' + o + 'x' + n + 'x' + r + ': error ' + res.anovaFull.decompositionError);
       near(res.variance.repeatability + res.variance.reproducibility + res.variance.part,
         res.variance.total, 1e-12, 'los componentes suman la varianza total');
-      near(res.design.n, o * n * r, 0, 'numero de mediciones');
+      near(res.design.n, o * n * r, 0, 'número de mediciones');
       near(rowOf(res, 'Total').df, o * n * r - 1, 0, 'gl total');
       near(rowOf(res, 'Operador').df + rowOf(res, 'Pieza (Operador)').df +
            rowOf(res, 'Repetibilidad').df, o * n * r - 1, 0, 'los gl suman los del total');
@@ -445,20 +445,20 @@
     var b = MSANested.compute(nestedRows().reverse());
     near(b.variance.grr, a.variance.grr, 1e-12, 'GRR');
     near(b.variance.part, a.variance.part, 1e-12, 'pieza a pieza');
-    near(b.metrics.pctContribution, a.metrics.pctContribution, 1e-12, '%Contribucion');
+    near(b.metrics.pctContribution, a.metrics.pctContribution, 1e-12, '% Contribución');
   });
 
   /* ---------------------------------------------------------------------- *
    * 6. Series de las graficas
    * ---------------------------------------------------------------------- */
-  test('graficas anidadas: se van la interaccion y las agrupaciones por pieza compartida', function () {
+  test('gráficas anidadas: se van la interacción y las agrupaciones por pieza compartida', function () {
     var ch = MSANested.compute(nestedRows()).charts;
-    assert(ch.interaction === undefined, 'no debe haber serie de interaccion');
+    assert(ch.interaction === undefined, 'no debe haber serie de interacción');
     assert(ch.partMeans === undefined, 'no debe haber promedio por pieza compartida');
     assert(ch.rangesByPart === undefined, 'no debe haber rangos por pieza compartida');
   });
 
-  test('graficas anidadas: bloques por operador y rangos consistentes con la carta R', function () {
+  test('gráficas anidadas: bloques por operador y rangos consistentes con la carta R', function () {
     var res = MSANested.compute(nestedRows()), ch = res.charts;
     assert(ch.operatorGroups.length === 3, 'tres bloques');
     ch.operatorGroups.forEach(function (g, i) {
@@ -478,7 +478,7 @@
       1e-12, 'LCS de la carta X-barra');
   });
 
-  test('graficas anidadas: cada operador trae su resumen de caja sobre sus propias piezas', function () {
+  test('gráficas anidadas: cada operador trae su resumen de caja sobre sus propias piezas', function () {
     var res = MSANested.compute(nestedRows());
     res.charts.byOperator.forEach(function (o) {
       assert(o.box && o.box.n === 30, 'la caja de ' + o.operator + ' cubre sus 30 mediciones');
@@ -486,7 +486,7 @@
     });
   });
 
-  test('anidado: el diseno reporta las piezas de cada operador por separado', function () {
+  test('anidado: el diseño reporta las piezas de cada operador por separado', function () {
     var res = MSANested.compute(nestedRows());
     near(res.design.partsPerOperator, 10, 0, 'piezas por operador');
     near(res.design.parts.length, 30, 0, 'piezas en total');
@@ -543,7 +543,7 @@
     assert(r.discrimination.state === 'degenerado', 'estado degenerado, se obtuvo ' + r.discrimination.state);
     assert(r.inconclusive === true, 'se marca como no concluyente');
     assert(r.ndcLabel === 'No evaluable', 'NDC no evaluable, se obtuvo "' + r.ndcLabel + '"');
-    assert(r.assessment.studyVar === null, 'no se califica sobre cero informacion');
+    assert(r.assessment.studyVar === null, 'no se califica sobre cero información');
     var dice = r.warnings.some(function (w) { return w.indexOf('Estudio no concluyente') === 0; });
     assert(dice, 'reporta el caso degenerado');
   });
@@ -553,17 +553,17 @@
     assert(r.discrimination.state === 'censurado', 'estado censurado, se obtuvo ' + r.discrimination.state);
     assert(r.inconclusive === false, 'no es no concluyente');
     assert(r.assessment.studyVar && r.assessment.studyVar.level === 'ok', 'conserva el veredicto');
-    assert(!r.warnings.some(function (w) { return w.indexOf('resolucion insuficiente') >= 0; }),
-           'no levanta alarma de resolucion sobre un instrumento excelente');
+    assert(!r.warnings.some(function (w) { return w.indexOf('resolución insuficiente') >= 0; }),
+           'no levanta alarma de resolución sobre un instrumento excelente');
   });
 
   test('F-01 anidado: el ejemplo de referencia no cambia ni gana avisos', function () {
     var r = MSANested.compute(nestedRows(), { lsl: -5, usl: 5 });
-    assert(r.discrimination.state === 'ok', 'discriminacion ok, se obtuvo ' + r.discrimination.state);
-    assert(r.ndcLabel === String(r.ndc), 'la etiqueta del NDC es su numero');
+    assert(r.discrimination.state === 'ok', 'discriminación ok, se obtuvo ' + r.discrimination.state);
+    assert(r.ndcLabel === String(r.ndc), 'la etiqueta del NDC es su número');
     assert(!/inf/i.test(r.ndcLabel) && !/\d{4,}/.test(r.ndcLabel), 'NDC legible: "' + r.ndcLabel + '"');
     var nuevos = r.warnings.filter(function (w) {
-      return /no concluyente|no es medible|resolucion insuficiente/.test(w);
+      return /no concluyente|no es medible|resolución insuficiente/.test(w);
     });
     assert(nuevos.length === 0, 'sin avisos nuevos: ' + nuevos.join(' | '));
   });

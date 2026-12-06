@@ -111,7 +111,8 @@ function imprimirPorCtrlP(page) {
     window.dispatchEvent(new Event('beforeprint'));
     var h = document.getElementById('printHeader');
     var a = document.getElementById('printAnnex');
-    var out = { encabezado: h ? h.textContent : '', anexo: a ? a.textContent : '' };
+    var rr = document.getElementById('rrReport');
+    var out = { encabezado: h ? h.textContent : '', anexo: a ? a.textContent : '', rr: rr ? rr.textContent : '' };
     window.dispatchEvent(new Event('afterprint'));
     return out;
   });
@@ -212,11 +213,8 @@ function editarPrimeraCelda(page, nuevo) {
   check('y el veredicto ya es otro: se recalculo de verdad',
         recalculado.veredictos !== fresco.veredictos);
   var tras = await imprimirPorCtrlP(page);
-  var dictTras = await page.evaluate(function () {
-    var el = document.querySelector('#resultBody .verdict-line'); return el ? el.textContent : '';
-  });
   check('tras recalcular, el reporte vuelve a publicar cifras',
-        dictTras.indexOf('Study Variation') >= 0 && tras.encabezado.indexOf('Desactualizados') < 0, dictTras);
+        tras.rr.indexOf('% Study Variation') >= 0 && tras.rr.indexOf('Tabla 1') >= 0, tras.rr.slice(0, 200));
   check('y el anexo recupera su frase',
         tras.anexo.indexOf(FRASE_VIEJA) >= 0);
 

@@ -1297,5 +1297,63 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   #printAnnex .annex-note { font-size: 8.5pt; color: #555; margin-top: 8px; }
   #printAnnex .annex-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; align-items: start; }
   #printAnnex .annex-cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+  /* --- Reporte de R&R (rediseño aprobado, 6-dic-2026) ----------------- */
+  html.rr-print #printHeader, html.rr-print .workbench, html.rr-print #printAnnex { display: none !important; }
+  html:not(.rr-print) #rrReport { display: none !important; }
+  .rr-report { font-family: var(--sans); color: #1c1917; font-size: 10pt; }
+  .rr-sheet { display: flex; flex-direction: column; gap: 14px; }
+  .rr-break { break-before: page; }
+  .rr-head-top { display: flex; justify-content: space-between; font: 600 8pt var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #44403c; }
+  .rr-head-top span:last-child { font-weight: 400; color: #57534e; }
+  .rr-head h1 { margin: 8px 0 0; font-size: 20pt; font-weight: 700; letter-spacing: -.015em; }
+  .rr-sub { margin: 3px 0 0; font-size: 9.5pt; color: #57534e; }
+  .rr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 4px; }
+  .rr-card { border: 1px solid #d6d3d1; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; break-inside: avoid; }
+  .rr-card-h { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .rr-k { font: 600 7.5pt var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #57534e; }
+  .rr-v { margin-top: 6px; font-size: 19pt; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rr-foot { margin: auto 0 0; padding-top: 6px; font-size: 8.5pt; color: #44403c; }
+  .rr-body { margin: 10px 0 0; font-size: 8.5pt; line-height: 1.45; color: #44403c; }
+  .rr-b { font-size: 8pt; font-weight: 600; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .rr-b.ok { color: #166534; background: #dcfce7; } .rr-b.warn { color: #8a4b00; background: #fdf0d9; } .rr-b.bad { color: #9f1d1d; background: #fde8e8; }
+  .rr-scale { position: relative; height: 10px; background: #f1efee; border-radius: 6px; margin-top: 18px; }
+  .rr-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #d97706; border-radius: 6px; }
+  .rr-cut { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px solid #57534e; }
+  .rr-cutl { position: absolute; top: -14px; transform: translateX(-50%); font-size: 7pt; color: #57534e; }
+  .rr-ends { display: flex; justify-content: space-between; font-size: 7pt; color: #78716c; margin-top: 2px; }
+  .rr-ci { position: relative; height: 9px; margin-top: 2px; }
+  .rr-ci-line { position: absolute; top: 4px; border-top: 1.5px solid #1c1917; }
+  .rr-ci-cap { position: absolute; top: 0; height: 9px; border-left: 1.5px solid #1c1917; }
+  .rr-ci-dot { position: absolute; top: 1px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #1c1917; }
+  .rr-smalls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .rr-small { border: 1px solid #e7e5e4; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .rr-small .rr-foot { padding-top: 2px; }
+  .rr-small-v { display: flex; align-items: center; gap: 8px; }
+  .rr-small-v > span:first-child { font-size: 13pt; font-weight: 650; white-space: nowrap; }
+  .rr-crit { margin: 0; font-size: 8.5pt; line-height: 1.5; color: #57534e; border-top: 1px solid #e7e5e4; padding-top: 8px; }
+  .rr-crit strong { color: #292524; }
+  .rr-t { width: 100%; border-collapse: collapse; font-size: 9pt; break-inside: avoid; }
+  .rr-t caption { text-align: left; font-weight: 600; font-size: 9.5pt; padding: 0 0 4px; }
+  .rr-t th { font: 500 7.5pt var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #57534e; text-align: right; padding: 4px 6px; border-bottom: 1px solid #a8a29e; }
+  .rr-t th.c, .rr-t td.c { text-align: center; }
+  .rr-t td { padding: 5px 6px; border-bottom: 1px solid #e7e5e4; text-align: right; font-variant-numeric: tabular-nums; }
+  .rr-t th:first-child, .rr-t td:first-child { text-align: left; }
+  .rr-t tr.ind-1 td:first-child { padding-left: 16px; color: #44403c; }
+  .rr-t tr.ind-2 td:first-child { padding-left: 26px; color: #44403c; }
+  .rr-annex td { padding: 3px 6px; }
+  .rr-annex.rr-t th[colspan] { text-align: center; }
+  .rr-tn { margin: -8px 0 0; font-size: 8pt; color: #57534e; }
+  .rr-fig { margin: 0; break-inside: avoid; }
+  .rr-fig figcaption { font-size: 9.5pt; font-weight: 600; }
+  .rr-fig img { width: 100%; height: auto; display: block; margin-top: 4px; }
+  .rr-fig p { margin: 4px 0 0; font-size: 8pt; line-height: 1.4; color: #57534e; }
+  .rr-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rr-figs .rr-fig { border: 1px solid #d6d3d1; border-radius: 8px; padding: 8px 10px; }
+  .rr-method { font-size: 8.5pt; line-height: 1.45; color: #292524; }
+  .rr-mh { margin: 0 0 5px; font-weight: 600; font-size: 9.5pt; color: #1c1917; }
+  .rr-cols { columns: 2; column-gap: 22px; }
+  .rr-cols p { margin: 0 0 4px; break-inside: avoid; }
+  .rr-note { font-size: 11pt; }
   .attr-summary, .results-panel .card.attr-summary { break-inside: auto; }
 }

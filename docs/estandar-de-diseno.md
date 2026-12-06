@@ -836,3 +836,24 @@ usarla; la confirmación avisa qué se va a perder.**
 - «Método y notas» define cada indicador y su criterio; no lleva consejos de uso.
 - Impresión: los paneles corren sin hoja nueva cada uno; el anexo va en su hoja,
   en columnas cuando es largo.
+
+### Reporte impreso de R&R (rediseño aprobado, 6-dic-2026)
+
+Cruzado y anidado imprimen un documento propio (`#rrReport`, `buildRrReport`
+en app.js), no la pantalla:
+
+- **Hoja 1.** Encabezado, tres tarjetas (% Study Variation con escala de 0 a
+  100 % y su intervalo, % Tolerance con escala, NDC con su cálculo), dos
+  tarjetas chicas (% Contribución, ICC), la línea del criterio de referencia, la
+  Tabla 1 (desviación, variación, % Study Var., % Tolerance y % Contribución en
+  una sola tabla) y la gráfica de componentes a lo ancho. **Sin dictamen**: las
+  tarjetas ya dicen cifra y banda.
+- **Hoja 2.** Seis gráficas de Chart.js (2 × 3): X-barra, R, cajas por
+  operador, interacción (anidado: rangos por operador) y los dos residuos. La
+  nota de la prueba de interacción va al pie de su gráfica. Rangos por
+  operador, rangos por pieza y promedio por pieza no se imprimen en el cruzado
+  porque repiten datos de otras gráficas; siguen en pantalla.
+- **Hoja 3.** ANOVA, método en dos columnas y anexo ancho (pieza × operador ×
+  réplica).
+- Las gráficas se toman como imagen al tamaño del papel con
+  `MSACharts.snapshot`. En la carta R del R&R los rangos sobre el LSC van en rojo.

@@ -1639,7 +1639,6 @@
         foot: 'El intervalo mostrado para % Study Variation no aplica a este indicador.'
       }));
     }
-    h.push(verdictHtml(r));
     h.push('</div>');
 
     /* --- Indicadores complementarios ------------------------------------
@@ -3045,6 +3044,8 @@
       unfolded.forEach(function (el) { el.open = false; });
       if (theme === 'dark') applyTheme('dark', false);
       document.documentElement.classList.remove('printing');
+      document.documentElement.classList.remove('rr-print');
+      $('rrReport').innerHTML = '';
       MSACharts.resizeAll();
       printRestore = null;
     };
@@ -3068,6 +3069,10 @@
       document.documentElement.classList.add('printing');
       buildPrintHeader();
       buildPrintAnnex();
+      /* R&R: el reporte es un documento propio (rediseño aprobado). */
+      if ((state.method === 'cruzado' || state.method === 'anidado') && buildRrReport()) {
+        document.documentElement.classList.add('rr-print');
+      }
       void document.body.offsetHeight;              // fuerza el reflujo antes de medir
       MSACharts.resizeAll();
     } catch (e) {
@@ -3138,6 +3143,210 @@
     if (lsl) return 'LSL = ' + lsl + ' (unilateral)';
     if (usl) return 'USL = ' + usl + ' (unilateral)';
     return 'Sin especificación';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Reporte impreso de R&R (cruzado y anidado), rediseño aprobado el
+   * 6-dic-2026. Es un documento propio, no la pantalla impresa: tres hojas
+   * con tarjetas, la tabla de evaluación, componentes a lo ancho, seis
+   * gráficas, ANOVA, método y anexo. Las gráficas son las de Chart.js,
+   * tomadas como imagen al tamaño del papel (MSACharts.snapshot).
+   * ------------------------------------------------------------------ */
+  function rrLevelTag(t, fallback) {
+    if (!t) return '';
+    var lvl = t.level, txt = fallback || BAND_SHORT[lvl] || String(t.label).split('(')[0].trim();
+    return '<span class="rr-b ' + lvl + '">' + esc(txt) + '</span>';
+  }
+  function rrScale(value, ci) {
+    var pc = function (v) { return Math.max(0, Math.min(100, v)).toFixed(2) + '%'; };
+    var h = '<div class="rr-scale"><div class="rr-fill" style="width:' + pc(value) + '"></div>' +
+      [10, 30].map(function (c) {
+        return '<div class="rr-cut" style="left:' + c + '%"></div><div class="rr-cutl" style="left:' + c + '%">' + c + ' %</div>';
+      }).join('') + '</div><div class="rr-ends"><span>0 %</span><span>100 %</span></div>';
+    if (ci) {
+      h += '<div class="rr-ci"><div class="rr-ci-line" style="left:' + pc(ci.lo) + ';width:calc(' + pc(ci.hi) + ' - ' + pc(ci.lo) + ')"></div>' +
+        '<div class="rr-ci-cap" style="left:' + pc(ci.lo) + '"></div><div class="rr-ci-cap" style="left:' + pc(ci.hi) + '"></div>' +
+        '<div class="rr-ci-dot" style="left:' + pc(value) + '"></div></div>';
+    }
+    return h;
+  }
+  function rrCard(label, value, tag, body, foot) {
+    return '<div class="rr-card"><div class="rr-card-h"><span class="rr-k">' + label + '</span>' + tag + '</div>' +
+      '<div class="rr-v">' + value + '</div>' + body + '<p class="rr-foot">' + foot + '</p></div>';
+  }
+  function rrSmall(label, value, tag, foot) {
+    return '<div class="rr-small"><div><span class="rr-k">' + label + '</span><p class="rr-foot">' + foot + '</p></div>' +
+      '<div class="rr-small-v"><span>' + value + '</span>' + tag + '</div></div>';
+  }
+  function rrHead(title, sub, sheet, total, date) {
+    return '<header class="rr-head"><div class="rr-head-top"><span>MSA Toolkit / ' + esc(activeMethod().badge) + '</span>' +
+      '<span>' + esc(date) + ' · Hoja ' + sheet + ' de ' + total + '</span></div>' +
+      '<h1>' + esc(title) + '</h1>' + (sub ? '<p class="rr-sub">' + esc(sub) + '</p>' : '') + '</header>';
+  }
+  function rrFig(title, id, cap, w, h) {
+    var url = MSACharts.snapshot(id, w, h);
+    if (!url) return '';
+    return '<figure class="rr-fig"><figcaption>' + esc(title) + '</figcaption><img src="' + url + '" alt="' + esc(title) + '">' +
+      (cap ? '<p>' + esc(cap) + '</p>' : '') + '</figure>';
+  }
+
+  function buildRrReport() {
+    var box = $('rrReport');
+    box.innerHTML = '';
+    var r = state.result;
+    if (!r || !r.metrics || r.model === 'attribute' || r.model === 'capability' || resultIsStale()) return false;
+    var nested = r.model === 'nested', m = r.metrics, a = r.assessment || {};
+    var date = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+    var rows = MSAReport.printRows(r, { method: state.method, operators: state.operators.length, parts: partsPerOperator(),
+      replicates: state.replicates, countLabel: activeMethod().countLabel, repCountLabel: activeMethod().repCountLabel,
+      spec: specLabel(), multiplier: $('svMultiplier').value, alpha: $('alpha').value, date: date });
+    var meta = {};
+    rows.forEach(function (row) { meta[row[0]] = row[1]; });
+    var spec = String(meta['Especificación'] || '').replace(/ ,/g, ',').replace(/ = /g, ' ').replace(/-/g, '−');
+    var sub = [nested ? 'ANOVA anidado' : 'ANOVA', meta['Estudio'], spec,
+               meta['Multiplicador'] ? 'Multiplicador ' + meta['Multiplicador'] : '',
+               meta['Alfa'] ? 'Alfa ' + meta['Alfa'] : ''].filter(Boolean).join(' · ');
+    var title = studyName() || (nested ? 'Estudio Gage R&R anidado' : 'Estudio Gage R&R cruzado');
+    var h = '<section class="rr-sheet">' + rrHead(title, sub, 1, 3, date);
+
+    if (r.inconclusive) {
+      h += '<p class="rr-note">Estudio no concluyente: las mediciones no tienen variación con la cual estimar la ' +
+        'repetibilidad, así que no se clasifica.</p></section>';
+      box.innerHTML = h;
+      return true;
+    }
+
+    /* --- Tarjetas */
+    var iv = r.interval && r.interval.studyVar && r.interval.studyVar.lo !== null ? r.interval.studyVar : null;
+    var conf = r.interval ? Math.round(100 * r.interval.conf) : 95;
+    var fmtP = function (v) { return v === null || v === undefined ? '-' : v.toFixed(2) + ' %'; };
+    h += '<div class="rr-cards">' +
+      rrCard('% Study Variation', fmtP(m.pctStudyVar), rrLevelTag(a.studyVar),
+        rrScale(m.pctStudyVar, iv ? { lo: iv.lo, hi: iv.hi } : null),
+        iv ? 'Intervalo al ' + conf + ' % (' + esc(r.interval.method || '') + '): ' + iv.lo.toFixed(2) + ' a ' + iv.hi.toFixed(2) + ' %' : 'Sin intervalo.') +
+      (m.pctTolerance !== null
+        ? rrCard('% Tolerance (P/T)', fmtP(m.pctTolerance), rrLevelTag(a.tolerance), rrScale(m.pctTolerance, null),
+            'Sin intervalo: el de % Study Variation no aplica aquí.')
+        : rrCard('% Tolerance (P/T)', '-', '', '<p class="rr-body">Sin LSL y USL ni tolerancia directa.</p>', 'No se calcula.')) +
+      rrCard('Categorías distintas (NDC)', r.ndc === null ? '-' : String(r.ndc), rrLevelTag(a.ndc, a.ndc && a.ndc.level === 'ok' ? 'Suficiente' : 'Insuficiente'),
+        r.ndcRaw !== null && isFinite(r.ndcRaw)
+          ? '<p class="rr-body">1.41 × σ piezas / σ Gage R&amp;R = ' + r.ndcRaw.toFixed(2) + ', parte entera ' + r.ndc + '.</p>' : '',
+        'Criterio AIAG: 5 o más.') +
+      '</div><div class="rr-smalls">' +
+      rrSmall('% Contribución, Gage R&amp;R', fmtP(m.pctContribution), rrLevelTag(a.contribution), 'Referencia Minitab: 1 a 9 %') +
+      rrSmall('ICC (Wheeler)', r.icc === null || r.icc === undefined ? '-' : r.icc.toFixed(3),
+        a.emp ? '<span class="rr-b ' + a.emp.level + '">' + esc(String(a.emp.label).replace(/^Monitor de /, '').split(' (')[0].replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>' : '',
+        'Complementario al criterio AIAG') +
+      '</div>';
+    h += '<p class="rr-crit"><strong>Criterio de referencia AIAG:</strong> menos de 10 %, Aceptable · 10 a 30 %, Condicional · ' +
+      'más de 30 %, No aceptable. La clasificación sale del valor puntual.</p>';
+
+    /* --- Tabla 1: evaluación (las tres bases en una tabla) */
+    var showTol = r.tolerance !== null;
+    var t = '<table class="rr-t"><caption>Tabla 1. Evaluación del sistema de medición</caption><thead><tr><th>Fuente</th>' +
+      '<th>Desv. estándar</th><th>Variación (' + r.studyVarMultiplier + ' s)</th><th>% Study Var.</th>' +
+      (showTol ? '<th>% Tolerance</th>' : '') + '<th>% Contribución</th></tr></thead><tbody>';
+    r.components.forEach(function (c) {
+      var strong = c.key === 'grr' || c.key === 'total';
+      var cell = function (v) { return strong && c.key === 'grr' ? '<strong>' + v + '</strong>' : v; };
+      t += '<tr class="ind-' + c.indent + '"><td>' + (strong ? '<strong>' + esc(c.source) + '</strong>' : esc(c.source)) + '</td>' +
+        '<td>' + num(c.stdDev, 4) + '</td><td>' + num(c.studyVar, 4) + '</td><td>' + cell(pct(c.pctStudyVar)) + '</td>' +
+        (showTol ? '<td>' + cell(pct(c.pctTolerance)) + '</td>' : '') + '<td>' + pct(c.pctContribution) + '</td></tr>';
+    });
+    t += '</tbody></table>';
+    if (!nested && r.model !== 'with-interaction') t += '<p class="rr-tn">Modelo sin interacción: la reproducibilidad es el componente Operador.</p>';
+    h += t;
+    h += rrFig('Componentes de variación · porcentaje de cada fuente en las tres bases', 'chartComponents', '', 980, 270);
+    h += '</section>';
+
+    /* --- Hoja 2: seis gráficas */
+    var it = r.interactionTest;
+    var figs = [
+      ['Carta X-barra por operador', 'chartXbar', 'Promedio de las réplicas de cada pieza. Líneas: promedio general y límites de control.'],
+      ['Carta R por operador', 'chartR', 'Rango de las réplicas de cada pieza; en rojo, los rangos sobre el límite superior.'],
+      ['Mediciones por operador', 'chartByOperator', 'Caja del primer al tercer cuartil y mediana.'],
+      nested ? ['Rangos por operador', 'chartRangesByOperator', 'Rango de las réplicas de cada lote, por operador.']
+             : ['Interacción operador × pieza', 'chartInteraction', it ? 'F = ' + it.f.toFixed(3) + ', p = ' + (it.p < 0.001 ? '< 0.001' : it.p.toFixed(3)) +
+                 (it.p > it.alpha ? ', mayor que alfa = ' + it.alpha + ': la interacción se agrupa con la repetibilidad.'
+                                  : ', no mayor que alfa = ' + it.alpha + ': la interacción se conserva en el modelo.') : ''],
+      ['Residuos: gráfica normal', 'chartResidualQQ', 'Residuos ordenados contra el cuantil normal.'],
+      ['Residuos contra ajustados', 'chartResidualFit', 'Residuo de cada medición contra su valor ajustado. Línea: cero.']
+    ];
+    h += '<section class="rr-sheet rr-break">' + rrHead('Gráficas del estudio', nested
+        ? 'Cartas por operador, distribución, rangos y residuos' : 'Cartas por operador, distribución, interacción y residuos', 2, 3, date) +
+      '<div class="rr-figs">' + figs.map(function (f) { return rrFig(f[0], f[1], f[2], 640, 330); }).join('') + '</div></section>';
+
+    /* --- Hoja 3: ANOVA, método y anexo */
+    h += '<section class="rr-sheet rr-break">' + rrHead('ANOVA, método y datos', 'Análisis de varianza, definiciones y mediciones capturadas', 3, 3, date);
+    var an = '<table class="rr-t"><caption>Tabla 2. ' + (nested ? 'ANOVA anidado' : 'Análisis de varianza (' +
+      (r.model === 'with-interaction' ? 'con interacción' : 'sin interacción') + ')') + '</caption>' +
+      '<thead><tr><th>Fuente</th><th>GL</th><th>SC</th><th>CM</th><th>F</th><th>p</th></tr></thead><tbody>';
+    r.anova.forEach(function (row) {
+      an += '<tr><td>' + (row.source === 'Total' ? '<strong>Total</strong>' : esc(row.source)) + '</td><td>' + row.df + '</td><td>' + num(row.ss, 4) +
+        '</td><td>' + (row.ms === null ? '' : num(row.ms, 4)) + '</td><td>' + (row.f === null ? '' : row.f.toFixed(3)) + '</td><td>' + pval(row.p) + '</td></tr>';
+    });
+    an += '</tbody></table>';
+    if (!nested && r.model !== 'with-interaction' && r.anovaFull && it) {
+      var ix = r.anovaFull.rows.filter(function (x) { return x.source === 'Operador * Parte'; })[0];
+      if (ix) an += '<p class="rr-tn">Con interacción: Operador × Pieza, GL ' + ix.df + ', SC ' + num(ix.ss, 4) + ', CM ' + num(ix.ms, 4) +
+        ', F ' + it.f.toFixed(3) + ', p = ' + (it.p < 0.001 ? '< 0.001' : it.p.toFixed(3)) + '.</p>';
+    }
+    h += an;
+    var k = r.studyVarMultiplier;
+    var mn = [
+      ['% Study Variation', 'sigma de cada fuente entre sigma total; no suma 100 %.'],
+      ['% Contribución', 'varianza de cada fuente entre varianza total; suma 100 %.'],
+      ['% Tolerance', '(' + k + ' × sigma del Gage R&amp;R) / (USL − LSL).'],
+      ['NDC', 'parte entera de 1.41 × sigma de piezas / sigma del Gage R&amp;R.'],
+      ['ICC (Wheeler)', 'varianza de piezas entre varianza total. 0.80 o más, primera clase.'],
+      ['Intervalo', r.interval && r.interval.method ? esc(r.interval.method) + ' al ' + conf + ' % sobre % Study Variation.' : 'no disponible para este estudio.'],
+      ['Piezas', '% Study Variation depende de que las piezas cubran el rango del proceso; los datos no permiten comprobarlo.'],
+      ['Residuos', r.residuals && r.residuals.model === 'celda' ? 'ajustado = media de la celda operador-pieza.'
+        : nested ? 'ajustado = media del lote.' : 'modelo aditivo: ajustado = media del operador + media de la pieza − media global.']
+    ];
+    if (nested) mn.push(['Modelo anidado', 'cada operador mide sus propios lotes; Pieza (Operador) es la variación entre lotes y la ' +
+      'repetibilidad incluye cualquier diferencia real entre muestras de un mismo lote.']);
+    h += '<div class="rr-method"><p class="rr-mh">Método</p><div class="rr-cols">' +
+      mn.map(function (x) { return '<p><strong>' + x[0] + ':</strong> ' + x[1] + '</p>'; }).join('') + '</div></div>';
+    h += rrAnnex(nested);
+    h += '</section>';
+    box.innerHTML = h;
+    return true;
+  }
+
+  /* Anexo ancho: un renglón por pieza y las réplicas de cada operador en
+     columnas (cruzado). En el anidado cada operador tiene sus lotes: un
+     renglón por lote, con su operador. */
+  function rrAnnex(nested) {
+    var vals = readValues(), k = state.replicates, n = 0;
+    var cell = function (op, pt, j) {
+      var v = (vals[op + '\u0000' + pt + '\u0000' + j] || '').trim();
+      if (v !== '') n++;
+      return '<td>' + esc(v || '-') + '</td>';
+    };
+    var h = '<table class="rr-t rr-annex"><caption>Anexo. Mediciones capturadas</caption><thead>';
+    if (!nested) {
+      h += '<tr><th rowspan="2">' + esc(activeMethod().partWord) + '</th>' + state.operators.map(function (op) {
+        return '<th colspan="' + k + '" class="c">' + esc(op) + '</th>'; }).join('') + '</tr><tr>' +
+        state.operators.map(function () { var s = ''; for (var i = 1; i <= k; i++) s += '<th class="c">' + i + '</th>'; return s; }).join('') +
+        '</tr></thead><tbody>';
+      partsOfOperator(0).forEach(function (pt) {
+        h += '<tr><td>' + esc(pt) + '</td>' + state.operators.map(function (op) {
+          var s = ''; for (var j = 0; j < k; j++) s += cell(op, pt, j); return s; }).join('') + '</tr>';
+      });
+    } else {
+      h += '<tr><th>Operador</th><th>' + esc(activeMethod().partWord) + '</th>';
+      for (var i = 1; i <= k; i++) h += '<th class="c">' + i + '</th>';
+      h += '</tr></thead><tbody>';
+      state.operators.forEach(function (op, oi) {
+        partsOfOperator(oi).forEach(function (pt) {
+          h += '<tr><td>' + esc(op) + '</td><td>' + esc(pt) + '</td>';
+          for (var j = 0; j < k; j++) h += cell(op, pt, j);
+          h += '</tr>';
+        });
+      });
+    }
+    return h + '</tbody></table><p class="rr-tn">' + n + ' mediciones. Los cálculos del reporte salen de estos datos.</p>';
   }
 
   /* Capacidad: sin columna de operador (es uno solo y oculto). Individuales

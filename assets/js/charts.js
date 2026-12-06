@@ -454,6 +454,31 @@
     };
   }
 
+  /* Carta R del R&R: un rango sobre el limite superior es una señal de
+     repetibilidad y va en rojo, como en las cartas de capacidad. (En la
+     X-barra del R&R los puntos fuera de limites son lo esperado: no se
+     marcan.) */
+  function rSignals(series, rc) {
+    var colors = rc.values.map(function (v) { return v !== null && v > rc.ucl ? SEM_BAD() : series.borderColor; });
+    series.pointBackgroundColor = colors; series.pointBorderColor = colors;
+    series.pointRadius = rc.values.map(function (v) { return v !== null && v > rc.ucl ? 4 : 2; });
+    return series;
+  }
+
+  /* Imagen de una grafica a un tamaño dado, para el reporte impreso. Se
+     redibuja a ese tamaño, se toma la imagen y se devuelve a su caja. */
+  function snapshot(id, w, h) {
+    var c = registry[id];
+    if (!c) return null;
+    var dpr = c.options.devicePixelRatio;
+    c.options.devicePixelRatio = 3;
+    c.resize(w, h);
+    var url = c.toBase64Image('image/png', 1);
+    c.options.devicePixelRatio = dpr;
+    c.resize();
+    return url;
+  }
+
   function pointSeries(label, values, color) {
     return {
       label: label, data: values, borderColor: color, backgroundColor: color,
@@ -565,10 +590,10 @@
         data: {
           labels: partAxis,
           datasets: [
-            pointSeries('Rango', ch.rChart.values, PALETTE[0]),
-            limitSeries('LCS = ' + fmt(ch.rChart.ucl), ch.rChart.ucl, n, PALETTE[1], true),
+            rSignals(pointSeries('Rango', ch.rChart.values, PALETTE[0]), ch.rChart),
+            limitSeries('LSC = ' + fmt(ch.rChart.ucl), ch.rChart.ucl, n, PALETTE[1], true),
             limitSeries('R promedio = ' + fmt(ch.rChart.center), ch.rChart.center, n, PALETTE[2], false),
-            limitSeries('LCI = ' + fmt(ch.rChart.lcl), ch.rChart.lcl, n, PALETTE[1], true)
+            limitSeries('LIC = ' + fmt(ch.rChart.lcl), ch.rChart.lcl, n, PALETTE[1], true)
           ]
         },
         options: baseOptions(merge({
@@ -593,9 +618,9 @@
           labels: partAxis,
           datasets: [
             pointSeries('Media', ch.xbarChart.values, PALETTE[0]),
-            limitSeries('LCS = ' + fmt(ch.xbarChart.ucl), ch.xbarChart.ucl, m, PALETTE[1], true),
+            limitSeries('LSC = ' + fmt(ch.xbarChart.ucl), ch.xbarChart.ucl, m, PALETTE[1], true),
             limitSeries('X doble barra = ' + fmt(ch.xbarChart.center), ch.xbarChart.center, m, PALETTE[2], false),
-            limitSeries('LCI = ' + fmt(ch.xbarChart.lcl), ch.xbarChart.lcl, m, PALETTE[1], true)
+            limitSeries('LIC = ' + fmt(ch.xbarChart.lcl), ch.xbarChart.lcl, m, PALETTE[1], true)
           ]
         },
         options: baseOptions(merge({
@@ -1081,5 +1106,5 @@
     return String(Number(v.toPrecision(4)));
   }
 
-  global.MSACharts = { render: render, destroyAll: destroyAll, resizeAll: resizeAll, PALETTE: PALETTE };
+  global.MSACharts = { render: render, destroyAll: destroyAll, resizeAll: resizeAll, snapshot: snapshot, PALETTE: PALETTE };
 })(typeof window !== 'undefined' ? window : globalThis);

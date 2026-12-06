@@ -232,12 +232,27 @@ var METODOS = [
 
     /* Las cifras ya no se repiten en el encabezado: salen en las tarjetas y en
        el dictamen, que se imprime debajo de ellas. */
-    var dict = await page.evaluate(function () {
-      var el = document.querySelector('#resultBody .verdict-line');
-      return el && el.offsetParent !== null ? el.textContent : '';
-    });
-    check(m.nombre + ': el dictamen se imprime con sus cifras',
-          m.dictamen.every(function (p) { return dict.indexOf(p) >= 0; }), dict);
+    if (m.id === 'atributos') {
+      var dict = await page.evaluate(function () {
+        var el = document.querySelector('#resultBody .verdict-line');
+        return el && el.offsetParent !== null ? el.textContent : '';
+      });
+      check(m.nombre + ': el dictamen se imprime con sus cifras',
+            m.dictamen.every(function (p) { return dict.indexOf(p) >= 0; }), dict);
+    } else {
+      /* R&R: reporte propio (rediseño aprobado). Tarjetas, Tabla 1, 7 gráficas
+         como imagen, ANOVA, método y anexo; la pantalla no se imprime. */
+      var rr = await page.evaluate(function () {
+        var el = document.getElementById('rrReport');
+        return { txt: el.textContent, imgs: el.querySelectorAll('img').length,
+                 activo: document.documentElement.classList.contains('rr-print'),
+                 hojas: el.querySelectorAll('.rr-sheet').length };
+      });
+      check(m.nombre + ': el reporte de R&R se arma en 3 hojas con 7 gráficas',
+            rr.activo && rr.hojas === 3 && rr.imgs === 7 &&
+            ['% Study Variation', 'Tabla 1', 'Tabla 2', 'Método', 'Anexo'].every(function (p) { return rr.txt.indexOf(p) >= 0; }),
+            JSON.stringify({ a: rr.activo, h: rr.hojas, i: rr.imgs }));
+    }
     check(m.nombre + ': el encabezado no repite las cifras del dictamen',
           hdr.texto.indexOf('Study Variation') < 0 && hdr.texto.indexOf('Kappa') < 0, hdr.texto.slice(0, 300));
 

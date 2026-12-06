@@ -1077,27 +1077,37 @@
       var d = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) + 1 : 3;
       return function (v) { return isFinite(v) ? (v === 0 ? '0' : Number(v).toFixed(d)) : '-'; };
     })();
+    /* Mismo criterio que las cartas de R&R: limites en gris detras de los
+       datos, rotulados con su valor en un margen propio a la derecha (dentro
+       del area el de LC caia sobre los puntos), y cada punto fuera de los
+       limites en rojo con su nota. */
+    series.order = 0;
+    var notes = [];
+    (c.signals || []).forEach(function (s) {
+      if (s.test === 1) notes.push({ datasetIndex: 0, index: s.index,
+        text: (xTitle === 'Número de medición' ? 'Medición ' : 'Subgrupo ') + (s.index + 1) + ': ' + fmtL(c.values[s.index]) });
+    });
     make(id, {
       type: 'line',
       data: {
         labels: labels,
         datasets: [
           series,
-          limitSeries('LSC = ' + fmt6(c.ucl), c.ucl, n, PALETTE[1], true),
-          limitSeries('LC = ' + fmt6(c.center), c.center, n, PALETTE[2], false),
-          limitSeries('LIC = ' + fmt6(c.lcl), c.lcl, n, PALETTE[1], true)
+          limitSeries('LSC', c.ucl, n, LIMIT_GRAY, true),
+          limitSeries('LC', c.center, n, CENTER_GRAY, false),
+          limitSeries('LIC', c.lcl, n, LIMIT_GRAY, true)
         ]
       },
       options: baseOptions({
+        layout: { padding: { top: 10, right: 74 } },
         plugins: {
           legend: { display: false },
-          limitLabels: { items: [
-            { value: c.ucl, text: 'LSC ' + fmtL(c.ucl), color: TICK() },
-            { value: c.center, text: 'LC ' + fmtL(c.center), color: TICK() },
-            /* Un LIC de 0 en la carta de dispersion se queda pegado al eje: se
-               rotula igual, el fondo lo separa de los puntos. */
-            { value: c.lcl, text: 'LIC ' + fmtL(c.lcl), color: TICK() }
+          limitLabelsOut: { items: [
+            { value: c.ucl, text: 'LSC ' + fmtL(c.ucl), color: LIMIT_GRAY },
+            { value: c.center, text: 'LC ' + fmtL(c.center), color: CENTER_GRAY },
+            { value: c.lcl, text: 'LIC ' + fmtL(c.lcl), color: LIMIT_GRAY }
           ] },
+          pointNotes: { items: notes.slice(0, 3) },
           tooltip: { callbacks: {
           title: function (items) { return c.labels[items[0].dataIndex]; },
           afterBody: function (items) {
@@ -1109,7 +1119,7 @@
           } } } },
         scales: {
           x: { title: axisTitle(xTitle || 'Subgrupo, en orden de tiempo'), ticks: { autoSkip: true, maxRotation: 0 } },
-          y: { ticks: { callback: tickFormatter(finite) } }
+          y: { title: axisTitle(valueLabel), ticks: { callback: tickFormatter(finite) } }
         }
       })
     });

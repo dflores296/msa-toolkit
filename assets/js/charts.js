@@ -98,6 +98,38 @@
   };
   if (global.Chart) global.Chart.register(thresholdLines);
 
+  /* Rotulo sobre cada linea de una carta de control (LSC, LC, LIC), dentro
+     del area de trazado y pegado al extremo derecho, como en el reporte
+     rediseñado: el valor se lee junto a la linea y no en una leyenda aparte.
+     Un fondo del color del lienzo evita que un punto lo tape. */
+  var limitLabels = {
+    id: 'limitLabels',
+    afterDatasetsDraw: function (chart, args, opts) {
+      var items = (opts && opts.items) || [];
+      var area = chart.chartArea, y = chart.scales.y;
+      if (!items.length || !area || !y) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '600 10px ' + (themeVar('--sans', '') || 'sans-serif');
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      items.forEach(function (it) {
+        if (!isFinite(it.value)) return;
+        var py = y.getPixelForValue(it.value);
+        if (py < area.top || py > area.bottom) return;
+        var w = ctx.measureText(it.text).width, x = area.right - 4, top = Math.max(area.top + 12, py - 2);
+        ctx.fillStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(x - w - 3, top - 12, w + 6, 12);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.text, x, top);
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(limitLabels);
+
   /* Plugin: diagrama de caja. Chart.js no trae boxplot y no vamos a cargar un
      paquete extra (la app corre sin conexion), asi que la caja Q1-Q3 se dibuja
      como barra flotante -el propio Chart.js soporta datos [min, max]- y este
@@ -633,7 +665,7 @@
      poner LSL, USL y las dos curvas normales en la misma escala. */
   function SEM_BAD() { return themeVar('--sem-bad', '#d1453b'); }
 
-  function controlChart(id, c, valueLabel) {
+  function controlChart(id, c, valueLabel, xTitle) {
     var n = c.values.length;
     var labels = c.labels.map(function (l, i) { return String(i + 1); });
     var bad = {};
@@ -650,13 +682,22 @@
         labels: labels,
         datasets: [
           series,
-          limitSeries('LCS = ' + fmt6(c.ucl), c.ucl, n, PALETTE[1], true),
-          limitSeries('Central = ' + fmt6(c.center), c.center, n, PALETTE[2], false),
-          limitSeries('LCI = ' + fmt6(c.lcl), c.lcl, n, PALETTE[1], true)
+          limitSeries('LSC = ' + fmt6(c.ucl), c.ucl, n, PALETTE[1], true),
+          limitSeries('LC = ' + fmt6(c.center), c.center, n, PALETTE[2], false),
+          limitSeries('LIC = ' + fmt6(c.lcl), c.lcl, n, PALETTE[1], true)
         ]
       },
       options: baseOptions({
-        plugins: { tooltip: { callbacks: {
+        plugins: {
+          legend: { display: false },
+          limitLabels: { items: [
+            { value: c.ucl, text: 'LSC ' + fmt6(c.ucl), color: TICK() },
+            { value: c.center, text: 'LC ' + fmt6(c.center), color: TICK() },
+            /* Un LIC de 0 en la carta de dispersion se queda pegado al eje: se
+               rotula igual, el fondo lo separa de los puntos. */
+            { value: c.lcl, text: 'LIC ' + fmt6(c.lcl), color: TICK() }
+          ] },
+          tooltip: { callbacks: {
           title: function (items) { return c.labels[items[0].dataIndex]; },
           afterBody: function (items) {
             var i = items[0].dataIndex, out = [];
@@ -666,7 +707,7 @@
             return out;
           } } } },
         scales: {
-          x: { title: axisTitle('Subgrupo, en orden de tiempo'), ticks: { autoSkip: true, maxRotation: 0 } },
+          x: { title: axisTitle(xTitle || 'Subgrupo, en orden de tiempo'), ticks: { autoSkip: true, maxRotation: 0 } },
           y: { ticks: { callback: tickFormatter(finite) } }
         }
       })
@@ -680,8 +721,9 @@
   function renderCapability(result) {
     var ch = result.charts;
     var isI = ch.kind === 'I-MR';
-    controlChart('chartCapLocation', ch.location, isI ? 'Medición' : 'Promedio');
-    controlChart('chartCapDispersion', ch.dispersion, isI ? 'Rango móvil' : ch.kind === 'Xbar-S' ? 'Desviación' : 'Rango');
+    var xT = isI ? 'Número de medición' : 'Subgrupo, en orden de tiempo';
+    controlChart('chartCapLocation', ch.location, isI ? 'Medición' : 'Promedio', xT);
+    controlChart('chartCapDispersion', ch.dispersion, isI ? 'Rango móvil' : ch.kind === 'Xbar-S' ? 'Desviación' : 'Rango', xT);
 
     /* Histograma */
     var v = ch.values.slice().sort(function (a, b) { return a - b; });

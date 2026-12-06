@@ -941,12 +941,11 @@
       var pOps = [];
       result.residuals.items.forEach(function (q) { if (pOps.indexOf(q.operator) < 0) pOps.push(q.operator); });
       var pAll = result.residuals.items.map(function (q) { return q.value; });
-      var off = function (oi) { return (oi - (pOps.length - 1) / 2) * 0.14; };
       var bySets = pOps.map(function (op, oi) {
         return { type: 'scatter', label: op, order: 1, toggle: true,
           data: result.residuals.items.filter(function (q) { return q.operator === op; })
-            .map(function (q) { return { x: pParts.indexOf(q.part) + off(oi), y: q.value }; }),
-          backgroundColor: opColor(oi), borderColor: opColor(oi), pointRadius: 2.4, pointHoverRadius: 4 };
+            .map(function (q) { return { x: pParts.indexOf(q.part), y: q.value }; }),
+          backgroundColor: rgba(opColor(oi), '.75'), borderColor: opColor(oi), pointRadius: 2.6, pointHoverRadius: 4 };
       });
       bySets.push({ type: 'line', label: 'Promedio de la pieza', order: 2,
         data: ch.partMeans.values.map(function (v, i) { return { x: i, y: v }; }),

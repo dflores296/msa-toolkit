@@ -1021,6 +1021,17 @@ label.field[title] > span { cursor: help; }
 .results-panel .card.chart-box { padding: 14px 14px 12px; }
 .chart-box h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
 .chart-box .holder { position: relative; height: 220px; }
+/* Capacidad en pantalla: el histograma es el protagonista (ocupa lo de
+   cuatro graficas), debajo las dos cartas y la grafica de probabilidad a lo
+   ancho. Solo en pantalla: el reporte impreso conserva su cuadricula. */
+@media screen {
+  /* .printing: los lienzos se redibujan al tamaño del papel ANTES de que
+     el navegador cambie a impresión, así que la cuadrícula de pantalla se
+     apaga en ese momento y no solo con @media print. */
+  html:not(.printing) .chart-box.cap-hero { grid-column: 1 / -1; order: -1; }
+  html:not(.printing) .chart-box.cap-hero .holder { height: 470px; }
+  html:not(.printing) .chart-box.cap-wide { grid-column: 1 / -1; }
+}
 .chart-box p.cap { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-soft); text-align: center; }
 .chart-subcap { font-weight: 400; font-size: 11.5px; color: var(--ink-soft); margin: 2px 0 12px; }
 

@@ -3044,6 +3044,7 @@
       revealed.forEach(function (el) { el.hidden = true; });
       unfolded.forEach(function (el) { el.open = false; });
       if (theme === 'dark') applyTheme('dark', false);
+      document.documentElement.classList.remove('printing');
       MSACharts.resizeAll();
       printRestore = null;
     };
@@ -3064,6 +3065,7 @@
       // El tema oscuro se imprimiria con fondos negros; los lienzos son mapas
       // de bits, así que no basta con CSS: hay que redibujar en claro.
       if (theme === 'dark') applyTheme('light', false);
+      document.documentElement.classList.add('printing');
       buildPrintHeader();
       buildPrintAnnex();
       void document.body.offsetHeight;              // fuerza el reflujo antes de medir

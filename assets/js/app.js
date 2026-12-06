@@ -3264,7 +3264,8 @@
     var figs = [
       ['Carta X-barra por operador', 'chartXbar', 'Promedio de las réplicas de cada pieza. Líneas: promedio general y límites de control.'],
       ['Carta R por operador', 'chartR', 'Rango de las réplicas de cada pieza; en rojo, los rangos sobre el límite superior.'],
-      ['Mediciones por operador', 'chartByOperator', 'Caja del primer al tercer cuartil y mediana.'],
+      nested ? ['Mediciones por operador', 'chartByOperator', 'Caja del primer al tercer cuartil y mediana.']
+             : ['Mediciones por pieza', 'chartByPart', 'Mediciones de cada pieza, un color por operador. Línea: promedio de la pieza.'],
       nested ? ['Rangos por operador', 'chartRangesByOperator', 'Rango de las réplicas de cada lote, por operador.']
              : ['Interacción operador × pieza', 'chartInteraction', it ? 'F = ' + it.f.toFixed(3) + ', p = ' + (it.p < 0.001 ? '< 0.001' : it.p.toFixed(3)) +
                  (it.p > it.alpha ? ', mayor que alfa = ' + it.alpha + ': la interacción se agrupa con la repetibilidad.'
@@ -3273,7 +3274,7 @@
       ['Residuos contra ajustados', 'chartResidualFit', 'Residuo de cada medición contra su valor ajustado. Línea: cero.']
     ];
     h += '<section class="rr-sheet rr-break">' + rrHead('Gráficas del estudio', nested
-        ? 'Cartas por operador, distribución, rangos y residuos' : 'Cartas por operador, distribución, interacción y residuos', 2, 3, date) +
+        ? 'Cartas por operador, distribución, rangos y residuos' : 'Cartas por operador, mediciones por pieza, interacción y residuos', 2, 3, date) +
       '<div class="rr-figs">' + figs.map(function (f) { return rrFig(f[0], f[1], f[2], 640, 330); }).join('') + '</div></section>';
 
     /* --- Hoja 3: ANOVA, método y anexo */

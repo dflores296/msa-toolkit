@@ -810,7 +810,7 @@
           label: 'Mediciones', boxes: boxes,
           data: boxes.map(function (b) { return b ? [b.q1, b.q3] : [0, 0]; }),
           backgroundColor: opLabels.map(function (o, i) { return rgba(opColor(i), '.18'); }),
-          borderColor: opLabels.map(function (o, i) { return opColor(i); }), borderWidth: 1.2,
+          borderColor: opLabels.map(function (o, i) { return opColor(i); }), borderWidth: 1.2, borderSkipped: false,
           whiskerColor: opLabels.map(function (o, i) { return opColor(i); }), barPercentage: 0.5, categoryPercentage: 0.7
         }]
       },

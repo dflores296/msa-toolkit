@@ -2928,10 +2928,6 @@
     $('tolerance').value = ''; $('processMean').value = ''; $('historicalSigma').value = '';
     loadPayload({ data: rows });
     guideToCalculate();
-    if (nested) {
-      showMessages($('configMsg'), [], ['Ejemplo AIAG renumerado como 30 lotes para mostrar el método; ' +
-        'no es una prueba destructiva real.']);
-    }
   }
 
   /* Ejemplo de capacidad: 25 subgrupos de 5, generados con NumPy (semilla 2,

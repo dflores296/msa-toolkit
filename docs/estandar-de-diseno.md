@@ -857,3 +857,20 @@ en app.js), no la pantalla:
   réplica).
 - Las gráficas se toman como imagen al tamaño del papel con
   `MSACharts.snapshot`. En la carta R del R&R los rangos sobre el LSC van en rojo.
+
+### Gráficas de R&R (rediseño aprobado, 6-dic-2026)
+
+- **Un color por operador** (`OP_COLORS` en charts.js): azul #2563eb, naranja
+  #d97706, verde azulado #0f766e; del cuarto en adelante morado, rosa y verde
+  olivo. Se usa en las cartas X-barra y R, cajas por operador, mediciones por
+  pieza, interacción y residuos.
+- **Cartas X-barra y R:** un tramo por operador (la línea no salta de un
+  operador al siguiente), el eje X nombra al operador al centro de su bloque,
+  límites en gris (punteado LSC/LIC, continuo LC/R̄) detrás de los datos y sus
+  rótulos con valor en un margen propio a la derecha (`limitLabelsOut`). Las
+  señales de la carta R van en rojo con una nota «B / pieza 4: 1.02»
+  (`pointNotes`).
+- **Componentes:** misma orientación y colores; valor encima de cada barra con
+  halo (`barValues`); 10 % y 30 % detrás de las barras con rótulo en el margen.
+- **Mediciones por pieza** (cruzado, solo en pantalla): las mediciones de cada
+  pieza por operador y la línea de promedios de pieza.

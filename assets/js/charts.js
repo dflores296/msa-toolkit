@@ -13,6 +13,12 @@
      ambar del semaforo para % Tolerance. Es un requisito tecnico, no estetico:
      esos colores se cotejan contra reportes anteriores y contra Minitab. */
   var COMPONENT_COLORS = ['#0b5cad', '#b3261e'];
+  /* Un color por operador (rediseño de gráficas, 6-dic-2026): azul, naranja y
+     verde azulado difieren en tono y en claridad, asi que tambien se separan
+     impresos en gris. Del cuarto en adelante, morado, rosa y verde olivo. */
+  var OP_COLORS = ['#2563eb', '#d97706', '#0f766e', '#7c3aed', '#be185d', '#4d7c0f'];
+  function opColor(i) { return OP_COLORS[i % OP_COLORS.length]; }
+  var LIMIT_GRAY = '#57534e', CENTER_GRAY = '#a8a29e';
   var registry = {};
 
   /* La hoja de estilo puede sustituir la paleta con --chart-series: una lista
@@ -130,6 +136,98 @@
   };
   if (global.Chart) global.Chart.register(limitLabels);
 
+  /* Rotulos de los limites FUERA del area de trazado, en un margen propio a
+     la derecha (layout.padding.right), con una marquita que los une a su
+     linea: asi no tapan puntos ni se enciman con ellos. */
+  var limitLabelsOut = {
+    id: 'limitLabelsOut',
+    afterDraw: function (chart, args, opts) {
+      var items = (opts && opts.items) || [];
+      var area = chart.chartArea, y = chart.scales.y;
+      if (!items.length || !area || !y) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '600 10px ' + (themeVar('--sans', '') || 'sans-serif');
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      var placed = [];
+      items.forEach(function (it) {
+        if (!isFinite(it.value)) return;
+        var py = y.getPixelForValue(it.value);
+        if (py < area.top - 1 || py > area.bottom + 1) return;
+        // Dos rotulos muy juntos se separan lo justo para no encimarse.
+        var ty = py;
+        placed.forEach(function (q) { if (Math.abs(q - ty) < 11) ty = q + (ty >= q ? 11 : -11); });
+        placed.push(ty);
+        ctx.strokeStyle = it.color; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(area.right, py); ctx.lineTo(area.right + 5, ty); ctx.stroke();
+        ctx.fillStyle = TICK();
+        ctx.fillText(it.text, area.right + 8, ty);
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(limitLabelsOut);
+
+  /* Nota junto a un punto con señal: punto rojo y texto con operador, pieza y
+     valor, unido por una linea corta. */
+  var pointNotes = {
+    id: 'pointNotes',
+    afterDatasetsDraw: function (chart, args, opts) {
+      var items = (opts && opts.items) || [];
+      if (!items.length) return;
+      var ctx = chart.ctx, area = chart.chartArea;
+      ctx.save();
+      ctx.font = '600 10.5px ' + (themeVar('--sans', '') || 'sans-serif');
+      ctx.textBaseline = 'middle';
+      items.forEach(function (it) {
+        var el = chart.getDatasetMeta(it.datasetIndex).data[it.index];
+        if (!el) return;
+        var w = ctx.measureText(it.text).width;
+        // A la derecha si cabe; si no, a la izquierda, pero nunca fuera del area.
+        var right = el.x + 26 + w < area.right || el.x - 26 - w < area.left;
+        var tx = right ? el.x + 22 : el.x - 22, ty = Math.max(area.top + 8, el.y - 14);
+        ctx.strokeStyle = SEM_BAD(); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(el.x, el.y); ctx.lineTo(right ? tx - 3 : tx + 3, ty); ctx.stroke();
+        ctx.fillStyle = SEM_BAD();
+        ctx.textAlign = right ? 'left' : 'right';
+        ctx.fillText(it.text, tx, ty);
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(pointNotes);
+
+  /* Valor encima de cada barra, con halo del color del fondo para que se lea
+     aunque una linea de referencia pase detras. */
+  var barValues = {
+    id: 'barValues',
+    afterDatasetsDraw: function (chart, args, opts) {
+      if (!opts || !opts.enabled) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '9.5px ' + (themeVar('--sans', '') || 'sans-serif');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+      ctx.fillStyle = TICK();
+      chart.data.datasets.forEach(function (ds, di) {
+        var meta = chart.getDatasetMeta(di);
+        if (meta.hidden) return;
+        meta.data.forEach(function (bar, i) {
+          var v = ds.data[i];
+          if (v === null || !isFinite(v)) return;
+          var t = (opts.format || function (x) { return x.toFixed(1); })(v);
+          ctx.strokeText(t, bar.x, bar.y - 3);
+          ctx.fillText(t, bar.x, bar.y - 3);
+        });
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(barValues);
+
   /* Lo mismo para lineas verticales (LSL y USL del histograma): el rotulo va
      arriba, del lado de adentro de la especificacion. */
   var specLabels = {
@@ -177,12 +275,12 @@
         var meta = chart.getDatasetMeta(di);
         if (meta.hidden) return;
         ctx.save();
-        ctx.strokeStyle = ds.whiskerColor || ds.borderColor || '#000';
-        ctx.fillStyle = ctx.strokeStyle;
         ctx.lineWidth = 1.4;
         meta.data.forEach(function (bar, i) {
           var b = ds.boxes[i];
           if (!b) return;
+          var wc = Array.isArray(ds.whiskerColor) ? ds.whiskerColor[i] : (ds.whiskerColor || ds.borderColor || '#000');
+          ctx.strokeStyle = wc; ctx.fillStyle = wc;
           var x = bar.x, half = (bar.width || 24) / 2;
           function line(x1, y1, x2, y2) {
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -197,9 +295,12 @@
           line(x - half, y.getPixelForValue(b.median), x + half, y.getPixelForValue(b.median));
           ctx.lineWidth = 1.4;
           // media: circulo relleno, como el marcador de Minitab
+          // media: circulo blanco con borde del color de la caja
           ctx.beginPath();
-          ctx.arc(x, y.getPixelForValue(b.mean), 3, 0, 2 * Math.PI);
-          ctx.fill();
+          ctx.arc(x, y.getPixelForValue(b.mean), 3.2, 0, 2 * Math.PI);
+          ctx.fillStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = wc;
           // atipicos: circulos huecos
           b.outliers.forEach(function (v) {
             ctx.beginPath();
@@ -241,7 +342,7 @@
     afterDatasetsDraw: function (chart, args, opts) {
       var groups = (opts && opts.groups) || [];
       var area = chart.chartArea, x = chart.scales.x;
-      if (!groups.length || !area || !x) return;
+      if (!groups.length || !area || !x || opts.noLabels) return;
       var ctx = chart.ctx;
       ctx.save();
       ctx.font = '600 10px ' + (themeVar('--sans', '') || 'sans-serif');
@@ -450,7 +551,7 @@
     return {
       label: label, data: new Array(n).fill(value),
       borderColor: color, borderWidth: 1, borderDash: dashed ? [5, 4] : [],
-      pointRadius: 0, fill: false, tension: 0
+      pointRadius: 0, fill: false, tension: 0, order: 10
     };
   }
 
@@ -477,6 +578,17 @@
     c.options.devicePixelRatio = dpr;
     c.resize();
     return url;
+  }
+
+  /* Un tramo por operador: cada dataset trae sus valores y null en los demas
+     bloques, asi la linea no salta de un operador al siguiente. Los limites
+     (order 10) se dibujan detras de los datos. */
+  function operatorSeries(groups, values, label) {
+    return groups.map(function (g, gi) {
+      var s = pointSeries(label + ' · ' + g.label, values.map(function (v, i) { return i >= g.from && i <= g.to ? v : null; }), opColor(gi));
+      s.spanGaps = false; s.order = 0;
+      return s;
+    });
   }
 
   function pointSeries(label, values, color) {
@@ -530,26 +642,28 @@
     var labels1 = order.map(function (k) { return names[k]; });
     var ds1 = [
       { label: '% Contribución', data: order.map(function (k) { return 100 * comps[k].pctContribution; }),
-        backgroundColor: COMPONENT_COLORS[0] },
+        backgroundColor: COMPONENT_COLORS[0], barPercentage: 0.86, categoryPercentage: 0.78 },
       { label: '% Study Variation', data: order.map(function (k) { return 100 * comps[k].pctStudyVar; }),
-        backgroundColor: COMPONENT_COLORS[1] }
+        backgroundColor: COMPONENT_COLORS[1], barPercentage: 0.86, categoryPercentage: 0.78 }
     ];
     if (result.tolerance) {
       // Ambar del semaforo, no el cafe de la paleta general: el color de esta
       // barra es el mismo en tema claro y oscuro.
       ds1.push({ label: '% Tolerance', data: order.map(function (k) { return 100 * comps[k].pctTolerance; }),
-                 backgroundColor: SEM_WARN() });
+                 backgroundColor: SEM_WARN(), barPercentage: 0.86, categoryPercentage: 0.78 });
     }
     make('chartComponents', {
       type: 'bar',
       data: { labels: labels1, datasets: ds1 },
       options: baseOptions({
         // Espacio a la derecha para los rotulos "10 %" y "30 %" de los umbrales.
-        layout: { padding: { right: 38 } },
+        layout: { padding: { right: 38, top: 12 } },
         scales: {
           y: { beginAtZero: true, ticks: { callback: function (v) { return v + ' %'; } } }
         },
         plugins: {
+          legend: { labels: { boxWidth: 10, boxHeight: 10 } },
+          barValues: { enabled: true },
           tooltip: { callbacks: { label: function (c) {
             return c.dataset.label + ': ' + c.parsed.y.toFixed(2) + ' %'; } } },
           // Criterio AIAG: 10 % (verde) y 30 % (ambar), como rotulos
@@ -583,55 +697,102 @@
     // bandOptions por JSON, que no conserva funciones: se agrega aparte,
     // igual que ya se hace con el callback del eje y.
     var partTickCallback = blockTickLabels(ch.operatorGroups, partAxis);
+    var nestedModel = result.model === 'nested';
+    /* El eje X solo nombra al operador, al centro de su bloque. */
+    var opTick = function (v, idx) {
+      var g = ch.operatorGroups.filter(function (gg) { return idx === Math.floor((gg.from + gg.to) / 2); })[0];
+      return g ? g.label : '';
+    };
+    var blockTitle = 'Operador (' + (nestedModel ? 'lotes' : 'piezas') + ' en orden dentro de cada bloque)';
+    /* Nombre corto del operador para la nota de señal ("B" en vez de
+       "Operador B" cuando todos comparten el prefijo). */
+    var opShort = shortPartLabels(ch.operatorGroups.map(function (g) { return g.label; }),
+                                  ch.operatorGroups.map(function (g) { return g.label; }));
+    /* Rotulos de limites con los decimales que pide el rango de la carta. */
+    var limFmt = function (vals) {
+      var f = vals.filter(isFinite), span = Math.max.apply(null, f) - Math.min.apply(null, f);
+      var d = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) + 2 : 3;
+      return function (v) { return isFinite(v) ? (v === 0 ? '0' : Number(v).toFixed(d)).replace('-', '−') : '-'; };
+    };
     if (ch.rChart.available) {
-      var n = ch.labels.length;
+      var n = ch.labels.length, rc = ch.rChart;
+      var rSets = operatorSeries(ch.operatorGroups, rc.values, 'Rango');
+      var fmtR = limFmt(rc.values.concat([rc.ucl, rc.lcl]));
+      var notes = [];
+      rSets.forEach(function (ds, gi) {
+        ds.pointBackgroundColor = ds.data.map(function (v) { return v !== null && v > rc.ucl ? SEM_BAD() : ds.borderColor; });
+        ds.pointBorderColor = ds.pointBackgroundColor;
+        ds.pointRadius = ds.data.map(function (v) { return v !== null && v > rc.ucl ? 4.5 : 2; });
+        ds.data.forEach(function (v, i) {
+          if (v !== null && v > rc.ucl) notes.push({ datasetIndex: gi, index: i,
+            text: opShort[gi] + ' / ' + (nestedModel ? 'lote ' : 'pieza ') + partAxis[i] + ': ' + fmtR(v) });
+        });
+      });
       make('chartR', {
         type: 'line',
         data: {
           labels: partAxis,
-          datasets: [
-            rSignals(pointSeries('Rango', ch.rChart.values, PALETTE[0]), ch.rChart),
-            limitSeries('LSC = ' + fmt(ch.rChart.ucl), ch.rChart.ucl, n, PALETTE[1], true),
-            limitSeries('R promedio = ' + fmt(ch.rChart.center), ch.rChart.center, n, PALETTE[2], false),
-            limitSeries('LIC = ' + fmt(ch.rChart.lcl), ch.rChart.lcl, n, PALETTE[1], true)
-          ]
+          datasets: rSets.concat([
+            limitSeries('LSC', rc.ucl, n, LIMIT_GRAY, true),
+            limitSeries('R̄', rc.center, n, CENTER_GRAY, false),
+            limitSeries('LIC', rc.lcl, n, LIMIT_GRAY, true)
+          ])
         },
         options: baseOptions(merge({
-          // El tooltip si nombra al operador: el eje ya no lo repite.
-          plugins: { tooltip: { callbacks: { title: function (items) {
-            return ch.labels[items[0].dataIndex]; } } } },
+          layout: { padding: { top: 14, right: 74 } },
+          plugins: {
+            legend: { display: false },
+            operatorBands: { groups: ch.operatorGroups, noLabels: true },
+            limitLabelsOut: { items: [
+              { value: rc.ucl, text: 'LSC ' + fmtR(rc.ucl), color: LIMIT_GRAY },
+              { value: rc.center, text: 'R̄ ' + fmtR(rc.center), color: CENTER_GRAY },
+              { value: rc.lcl, text: 'LIC ' + fmtR(rc.lcl), color: LIMIT_GRAY }
+            ] },
+            pointNotes: { items: notes },
+            tooltip: { callbacks: { title: function (items) { return ch.labels[items[0].dataIndex]; } } }
+          },
           scales: {
-            x: { ticks: { callback: partTickCallback } },
-            y: { ticks: { callback: tickFormatter(
-              ch.rChart.values.concat([ch.rChart.ucl, ch.rChart.lcl])) } }
+            x: { title: axisTitle(blockTitle), ticks: { callback: opTick, autoSkip: false, maxRotation: 0 } },
+            y: { suggestedMax: Math.max.apply(null, rc.values.filter(isFinite).concat([rc.ucl])) * 1.12,
+                 title: axisTitle('Rango'),
+                 ticks: { callback: tickFormatter(rc.values.concat([rc.ucl, rc.lcl])) } }
           }
-        }, clone(bandOptions)))
+        }, {}))
       });
     }
 
     /* 3. Carta X-barra por operador */
     if (ch.xbarChart.available) {
       var m = ch.labels.length;
+      var xc = ch.xbarChart, fmtX = limFmt(xc.values.concat([xc.ucl, xc.lcl]));
       make('chartXbar', {
         type: 'line',
         data: {
           labels: partAxis,
-          datasets: [
-            pointSeries('Media', ch.xbarChart.values, PALETTE[0]),
-            limitSeries('LSC = ' + fmt(ch.xbarChart.ucl), ch.xbarChart.ucl, m, PALETTE[1], true),
-            limitSeries('X doble barra = ' + fmt(ch.xbarChart.center), ch.xbarChart.center, m, PALETTE[2], false),
-            limitSeries('LIC = ' + fmt(ch.xbarChart.lcl), ch.xbarChart.lcl, m, PALETTE[1], true)
-          ]
+          datasets: operatorSeries(ch.operatorGroups, xc.values, 'Media').concat([
+            limitSeries('LSC', xc.ucl, m, LIMIT_GRAY, true),
+            limitSeries('LC', xc.center, m, CENTER_GRAY, false),
+            limitSeries('LIC', xc.lcl, m, LIMIT_GRAY, true)
+          ])
         },
         options: baseOptions(merge({
-          plugins: { tooltip: { callbacks: { title: function (items) {
-            return ch.labels[items[0].dataIndex]; } } } },
+          layout: { padding: { top: 14, right: 74 } },
+          plugins: {
+            legend: { display: false },
+            operatorBands: { groups: ch.operatorGroups, noLabels: true },
+            limitLabelsOut: { items: [
+              { value: xc.ucl, text: 'LSC ' + fmtX(xc.ucl), color: LIMIT_GRAY },
+              { value: xc.center, text: 'LC ' + fmtX(xc.center), color: CENTER_GRAY },
+              { value: xc.lcl, text: 'LIC ' + fmtX(xc.lcl), color: LIMIT_GRAY }
+            ] },
+            tooltip: { callbacks: { title: function (items) { return ch.labels[items[0].dataIndex]; } } }
+          },
           scales: {
-            x: { ticks: { callback: partTickCallback } },
-            y: { ticks: { callback: tickFormatter(
-              ch.xbarChart.values.concat([ch.xbarChart.ucl, ch.xbarChart.lcl])) } }
+            x: { title: axisTitle(blockTitle), ticks: { callback: opTick, autoSkip: false, maxRotation: 0 } },
+            y: { title: axisTitle(nestedModel ? 'Media por lote' : 'Media por pieza'),
+                 ticks: { callback: tickFormatter(xc.values.concat([xc.ucl, xc.lcl])) } }
           }
-        }, clone(bandOptions)))
+        }, {}))
       });
     }
 
@@ -648,8 +809,9 @@
         datasets: [{
           label: 'Mediciones', boxes: boxes,
           data: boxes.map(function (b) { return b ? [b.q1, b.q3] : [0, 0]; }),
-          backgroundColor: rgba(PALETTE[0], '.30'), borderColor: PALETTE[0], borderWidth: 1.2,
-          whiskerColor: PALETTE[0], barPercentage: 0.5, categoryPercentage: 0.7
+          backgroundColor: opLabels.map(function (o, i) { return rgba(opColor(i), '.18'); }),
+          borderColor: opLabels.map(function (o, i) { return opColor(i); }), borderWidth: 1.2,
+          whiskerColor: opLabels.map(function (o, i) { return opColor(i); }), barPercentage: 0.5, categoryPercentage: 0.7
         }]
       },
       options: baseOptions({
@@ -680,6 +842,41 @@
         } }
       })
     });
+
+    /* 4a. Mediciones por pieza (Minitab «By Part»), solo cruzado: las
+          mediciones de cada pieza en columna, un color por operador, y la
+          linea de los promedios de pieza. Lo apretado de cada columna es la
+          repetibilidad; que un color quede siempre de un lado, la
+          reproducibilidad. */
+    if (result.model !== 'nested' && result.residuals && result.residuals.items && ch.partMeans) {
+      var pParts = ch.partMeans.labels, pShort = shortPartLabels(pParts, pParts);
+      var pOps = [];
+      result.residuals.items.forEach(function (q) { if (pOps.indexOf(q.operator) < 0) pOps.push(q.operator); });
+      var pAll = result.residuals.items.map(function (q) { return q.value; });
+      var off = function (oi) { return (oi - (pOps.length - 1) / 2) * 0.14; };
+      var bySets = pOps.map(function (op, oi) {
+        return { type: 'scatter', label: op, order: 1,
+          data: result.residuals.items.filter(function (q) { return q.operator === op; })
+            .map(function (q) { return { x: pParts.indexOf(q.part) + off(oi), y: q.value }; }),
+          backgroundColor: opColor(oi), borderColor: opColor(oi), pointRadius: 2.4, pointHoverRadius: 4 };
+      });
+      bySets.push({ type: 'line', label: 'Promedio de la pieza', order: 2,
+        data: ch.partMeans.values.map(function (v, i) { return { x: i, y: v }; }),
+        borderColor: '#44403c', backgroundColor: '#1c1917', borderWidth: 1.2, pointRadius: 3, fill: false });
+      make('chartByPart', {
+        type: 'scatter',
+        data: { datasets: bySets },
+        options: baseOptions({
+          plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true } } },
+          scales: {
+            x: { type: 'linear', min: -0.5, max: pParts.length - 0.5, title: axisTitle('Pieza'),
+                 afterBuildTicks: function (axis) { axis.ticks = pParts.map(function (_, i) { return { value: i }; }); },
+                 ticks: { callback: function (v) { return pShort[v] || ''; }, autoSkip: false, maxRotation: 0 } },
+            y: { title: axisTitle('Medición'), ticks: { callback: tickFormatter(pAll) } }
+          }
+        })
+      });
+    } else { skip('chartByPart'); }
 
     /* 4b. Rangos por operador y por pieza (Test-Retest Ranges de Minitab):
           los mismos rangos de la carta R, agrupados para ver quien repite peor
@@ -721,11 +918,15 @@
       data: {
         labels: shortPartLabels(ch.interaction.parts, ch.interaction.parts),
         datasets: ch.interaction.series.map(function (s, i) {
-          return pointSeries(s.operator, s.values, PALETTE[i % PALETTE.length]);
+          var ds = pointSeries(s.operator, s.values, opColor(i));
+          ds.borderWidth = 1.6;
+          return ds;
         })
       },
       options: baseOptions({
-        plugins: { tooltip: { callbacks: { title: function (items) {
+        plugins: {
+          legend: { position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'line' } },
+          tooltip: { callbacks: { title: function (items) {
           return ch.interaction.parts[items[0].dataIndex]; } } } },
         scales: {
           x: { title: axisTitle('Pieza'), ticks: { maxRotation: 0, autoSkip: false } },
@@ -915,7 +1116,7 @@
     if (!d || !d.n || !(d.standardError > 0)) { skip('chartResidualQQ'); skip('chartResidualFit'); return; }
     var ops = [];
     d.vsFitted.forEach(function (q) { if (ops.indexOf(q.operator) < 0) ops.push(q.operator); });
-    var color = function (op) { return PALETTE[ops.indexOf(op) % PALETTE.length]; };
+    var color = function (op) { return opColor(ops.indexOf(op)); };
     var partWord = result.model === 'nested' ? 'Lote' : 'Pieza';
     var tip = function (pts, xName) {
       return { callbacks: { label: function (item) {
@@ -935,7 +1136,7 @@
     });
     qqSets.push({ type: 'line', label: 'Normal de referencia',
       data: [{ x: zMin, y: d.line.intercept + d.line.slope * zMin }, { x: zMax, y: d.line.intercept + d.line.slope * zMax }],
-      borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
+      borderColor: LIMIT_GRAY, borderWidth: 1.1, borderDash: [5, 4], pointRadius: 0, fill: false });
     make('chartResidualQQ', {
       type: 'scatter',
       data: { datasets: qqSets },
@@ -957,7 +1158,7 @@
                backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4 };
     });
     fitSets.push({ type: 'line', label: 'Cero', data: [{ x: fMin, y: 0 }, { x: fMax, y: 0 }],
-      borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
+      borderColor: CENTER_GRAY, borderWidth: 1.2, pointRadius: 0, fill: false });
     make('chartResidualFit', {
       type: 'scatter',
       data: { datasets: fitSets },

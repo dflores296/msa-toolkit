@@ -144,7 +144,16 @@
       countLabel: 'subgrupos', partWord: 'Subgrupo',
       repsLabel: 'Tamaño de subgrupo', repWord: 'Medición', repCountLabel: 'mediciones por subgrupo',
       help: 'Evalúa la estabilidad y la distribución del proceso y calcula los índices de capacidad ' +
-            'aplicables (Cp, Cpk, Pp, Ppk).' }
+            'aplicables (Cp, Cpk, Pp, Ppk).' },
+    /* Identificacion de distribucion (Minitab: Individual Distribution
+       Identification): una columna de mediciones, sin especificacion. Por
+       dentro usa la captura de capacidad en una columna con subgrupos de 1. */
+    { id: 'distribucion', badge: 'Individual Distribution Identification', available: true,
+      engine: function () { return MSADist; },
+      partsLabel: 'Mediciones', partNamesLabel: 'Mediciones',
+      countLabel: 'mediciones', partWord: 'Medición',
+      repsLabel: 'Tamaño de subgrupo', repWord: 'Medición', repCountLabel: 'mediciones',
+      help: 'Compara qué distribución describe mejor una columna de mediciones.' }
   ];
 
   function methodById(id) {
@@ -155,10 +164,15 @@
   function isNested() { return state.method === 'anidado'; }
   function isAttribute() { return state.method === 'atributos'; }
   function isCapability() { return state.method === 'capacidad'; }
+  function isDist() { return state.method === 'distribucion'; }
+  /* Capacidad y distribucion comparten la captura: una columna, sin
+     operadores. Lo que cambia es el calculo y la vista de resultados. */
+  function colStudy() { return isCapability() || isDist(); }
   /* Limites de la configuracion por metodo. Capacidad no tiene operadores
      (uno oculto), admite subgrupos de 1 (individuales) y muchos mas
      renglones: 25 subgrupos o 100 individuales son lo usual. */
   function sizeLimits() {
+    if (isDist()) return { opMin: 1, opMax: 1, partMin: 8, partMax: 5000, repMin: 1, repMax: 1, partDefault: 100, repDefault: 1 };
     return isCapability()
       ? { opMin: 1, opMax: 1, partMin: 2, partMax: 200, repMin: 1, repMax: 25, partDefault: 25, repDefault: 5 }
       : { opMin: 2, opMax: 20, partMin: 2, partMax: 50, repMin: 2, repMax: 25, partDefault: 10, repDefault: 3 };
@@ -168,12 +182,16 @@
     $('numOperators').min = L.opMin; $('numOperators').max = L.opMax;
     $('numParts').min = L.partMin; $('numParts').max = L.partMax;
     $('numReplicates').min = L.repMin; $('numReplicates').max = L.repMax;
-    if (isCapability()) $('numOperators').value = 1;
+    if (colStudy()) $('numOperators').value = 1;
     else if (Number($('numOperators').value) < 2) $('numOperators').value = 3;
+    if (isDist()) {
+      setSubgroupSize(1); $('numReplicates').value = 1;
+      $('capFormat').value = 'column'; syncCapFormat();
+    }
     if (isUserAction) {
       $('numParts').value = L.partDefault;
       $('numReplicates').value = L.repDefault;
-      if (isCapability()) {
+      if (colStudy()) {
         $('numMeasurements').value = L.partDefault * L.repDefault;
         setSubgroupSize(L.repDefault);
         capDerive(false);
@@ -308,6 +326,10 @@
       return 'Método cambiado a anidado; la tabla quedó vacía. Cada renglón es un lote y cada muestra ' +
         'es otra pieza de ese lote.';
     }
+    if (m.id === 'distribucion') {
+      return 'Método cambiado a identificación de distribución; la tabla quedó vacía. Las mediciones van ' +
+        'en una columna, sin especificación.';
+    }
     if (m.id === 'capacidad') {
       return 'Método cambiado a capacidad; la tabla quedó vacía. Las mediciones van en el orden en que ' +
         'se tomaron las piezas.';
@@ -430,10 +452,10 @@
     var L = sizeLimits();
     var nOp = clamp(parseInt($('numOperators').value, 10), L.opMin, L.opMax, L.opMin === 1 ? 1 : 3);
     var nPart = clamp(parseInt($('numParts').value, 10), L.partMin, L.partMax, L.partDefault);
-    state.operators = isCapability() ? ['Proceso'] : defaultNames('Operador', nOp, state.operators);
+    state.operators = colStudy() ? ['Proceso'] : defaultNames('Operador', nOp, state.operators);
     /* Los nombres por omision siguen al metodo: "Subgrupo 3" en capacidad,
        "Pieza 3" en los demas. Un nombre escrito a mano se conserva. */
-    var partPrefix = isCapability() ? 'Subgrupo' : 'Pieza';
+    var partPrefix = colStudy() ? 'Subgrupo' : 'Pieza';
     state.parts = defaultNames(partPrefix, nPart, (state.parts || []).map(function (v) {
       return /^(Pieza|Subgrupo) \d+$/.test(v) ? '' : v;
     }));
@@ -577,7 +599,7 @@
 
   function configErrors() {
     var errs = [];
-    if (isCapability() && $('capFormat') && $('capFormat').value === 'column') {
+    if (columnMode()) {
       var el = $('numMeasurements'), n = parseInt($('subgroupSize').value, 10) || 1;
       var L = sizeLimits(), v = parseInt(el.value, 10);
       var bad = !isFinite(v) || String(el.value).trim() === '' || Math.floor(v / n) < L.partMin || Math.floor(v / n) > L.partMax;
@@ -702,7 +724,7 @@
     var SL = sizeLimits();
     state.replicates = clamp(parseInt($('numReplicates').value, 10), SL.repMin, SL.repMax, SL.repDefault);
 
-    var ops = isCapability() ? ['Proceso'] : state.operators.map(trimOrDefault('Operador'));
+    var ops = colStudy() ? ['Proceso'] : state.operators.map(trimOrDefault('Operador'));
     state.operators = ops;
     if (isNested()) {
       state.partsByOperator = state.partsByOperator.map(function (g, o) {
@@ -712,7 +734,7 @@
         });
       });
     } else {
-      state.parts = state.parts.map(trimOrDefault(isCapability() ? 'Subgrupo' : 'Pieza'));
+      state.parts = state.parts.map(trimOrDefault(colStudy() ? 'Subgrupo' : 'Pieza'));
     }
     /* Nombres repetidos. Que cuenta como repetido depende del metodo, y ahi
        estaba F-02: en el anidado la identidad de una pieza es el par
@@ -742,7 +764,7 @@
     // distinto la primera fila de cada operador: ahi la celda de pieza es el
     // segundo hijo, porque el th del operador ocupa el primero.
     var words = activeMethod();
-    var cap = isCapability();
+    var cap = colStudy();
     var thead = '<thead><tr>' + (cap ? '' : '<th class="col-op">Operador</th>') + '<th class="col-part">' +
                 words.partWord + '</th>';
     for (var k = 1; k <= state.replicates; k++) {
@@ -911,7 +933,7 @@
           validateLive();
           return;
         }
-        if (isCapability() && oneColumn && inputs().indexOf(inp) === 0 &&
+        if (colStudy() && oneColumn && inputs().indexOf(inp) === 0 &&
             (state.replicates === 1 ? colCells.length !== state.parts.length : colCells.length > state.parts.length)) {
           try {
             loadCapabilityColumn(colCells.map(function (l) { return l[0]; }), 'pegada');
@@ -977,7 +999,7 @@
         ' un subgrupo de ' + n + (extra.length === 1 ? ': quedó fuera del estudio.' : ': quedaron fuera del estudio.'));
     }
     state.parts = [];
-    loadPayload({ method: 'capacidad', data: rows }, notes);
+    loadPayload({ method: isDist() ? 'distribucion' : 'capacidad', data: rows }, notes);
     if (columnMode()) { $('numMeasurements').value = vals.length; capDerive(false); }
   }
 
@@ -986,7 +1008,7 @@
      subgrupo (desplegable), y la tabla sale en UNA columna, en orden de
      tiempo. Por dentro sigue siendo la rejilla subgrupo x medicion: los
      campos ocultos numParts y numReplicates salen de estos dos. */
-  function columnMode() { return isCapability() && $('capFormat').value === 'column'; }
+  function columnMode() { return isDist() || (isCapability() && $('capFormat').value === 'column'); }
   function syncCapFormat() {
     document.documentElement.setAttribute('data-cap-format', $('capFormat').value);
   }
@@ -1001,7 +1023,7 @@
   /** Rellena los campos ocultos y explica cuantos subgrupos salen. Con
       `user` = true (lo cambio la persona) revalida y rehace los nombres. */
   function capDerive(user) {
-    if (!isCapability()) return;
+    if (!colStudy()) return;
     var box = $('capDerived');
     if (!columnMode()) { box.textContent = ''; if (user) validateConfig(); return; }
     var N = parseInt($('numMeasurements').value, 10), n = parseInt($('subgroupSize').value, 10) || 1;
@@ -1181,6 +1203,80 @@
     if (ms) { ms.innerHTML = ''; ms.hidden = true; }
     var cs = $('capSummary');
     if (cs) { cs.innerHTML = ''; cs.hidden = true; }
+    var ds = $('distSummary');
+    if (ds) { ds.innerHTML = ''; ds.hidden = true; }
+  }
+
+  /* --- Identificacion de distribucion ---------------------------------- */
+  function distP(c) { return MSADist.pText(c); }
+  function g6(v) { return v === null || !isFinite(v) ? '-' : String(Number(v.toPrecision(5))); }
+  function renderDistSummary(r) {
+    var box = $('distSummary');
+    if (!box) return;
+    var best = null;
+    r.candidates.forEach(function (c) { if (c.id === r.best) best = c; });
+    var fitting = r.candidates.filter(function (c) { return c.fits; });
+    var h = ['<div class="card"><div class="card-head"><h3 class="card-title">Identificación de distribución</h3></div>'];
+    h.push('<div class="cap-leads">');
+    h.push(leadBlock({
+      k: 'Mejor ajuste', value: best ? best.name : 'Ninguna',
+      foot: best ? 'AIC ' + best.aic.toFixed(1) + ' · Anderson-Darling p ' + (distP(best).charAt(0) === '<' ? '' : '= ') + distP(best)
+                 : 'Todas las candidatas con p < ' + r.alpha + ' en Anderson-Darling.'
+    }));
+    h.push(leadBlock({
+      k: 'Candidatas que se ajustan', value: fitting.length + ' de ' + r.candidates.filter(function (c) { return c.ad; }).length,
+      foot: fitting.length ? fitting.map(function (c) { return esc(c.name); }).join(', ') : 'Anderson-Darling rechaza todas al ' + Math.round(100 * r.alpha) + ' %.'
+    }));
+    h.push('</div>');
+    h.push('<p class="conditions">Mejor ajuste: AIC más bajo entre las candidatas con p ≥ ' + r.alpha +
+      ' en Anderson-Darling. El AIC compara candidatas entre sí; no prueba que el modelo describa las colas.</p>');
+    h.push('</div>');
+    h.push('<div class="card support-card"><div class="card-head"><h3 class="card-title">Datos</h3></div><div class="support">');
+    h.push(supportItem('Mediciones', String(r.n), null, 'De ' + g6(r.min) + ' a ' + g6(r.max)));
+    h.push(supportItem('Media', g6(r.mean), null, 'Desv. est. ' + g6(r.sd)));
+    h.push(supportItem('Sesgo', r.skewness === null ? '-' : k2(r.skewness), null, 'Curtosis en exceso ' + (r.kurtosis === null ? '-' : k2(r.kurtosis))));
+    h.push('</div></div>');
+    box.innerHTML = h.join('');
+    box.hidden = false;
+  }
+  function renderDistTables(r) {
+    var rows = r.candidates.slice().sort(function (a, b) {
+      var fa = isFinite(a.aic) ? a.aic : Infinity, fb = isFinite(b.aic) ? b.aic : Infinity;
+      return fa - fb;
+    });
+    var t1 = '<caption>Tabla 1. Bondad de ajuste, de menor a mayor AIC</caption><thead><tr><th>Distribución</th>' +
+      '<th class="num">AD</th><th class="num">p</th><th class="num">AIC</th><th>Ajuste al ' + Math.round(100 * r.alpha) + ' %</th></tr></thead><tbody>';
+    rows.forEach(function (c) {
+      var isBest = c.id === r.best;
+      if (!c.ad) {
+        t1 += '<tr><td>' + esc(c.name) + '</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td>' + esc(c.reason || '') + '</td></tr>';
+        return;
+      }
+      t1 += '<tr' + (isBest ? ' class="row-strong"' : '') + '><td>' + (isBest ? '<strong>' + esc(c.name) + '</strong>' : esc(c.name)) + '</td>' +
+        '<td class="num">' + c.ad.toFixed(3) + '</td><td class="num">' + distP(c) + (c.pMethod === 'simulacion' ? '*' : '') + '</td>' +
+        '<td class="num">' + c.aic.toFixed(1) + '</td><td>' + (c.fits ? 'Se ajusta' : 'No se ajusta') + (isBest ? ', mejor ajuste' : '') + '</td></tr>';
+    });
+    t1 += '</tbody>';
+    $('distFitTable').innerHTML = t1 + '<tfoot><tr><td colspan="5" class="table-foot">* Valor p por simulación con ' +
+      r.mcSamples + ' muestras del modelo ajustado.</td></tr></tfoot>';
+    var t2 = '<caption>Tabla 2. Parámetros estimados</caption><thead><tr><th>Distribución</th><th>Parámetro</th><th class="num">Valor</th></tr></thead><tbody>';
+    r.candidates.forEach(function (c) {
+      if (!c.params) return;
+      c.params.forEach(function (p, i) {
+        t2 += '<tr' + (i === 0 ? ' class="group-start"' : '') + '><td>' + (i === 0 ? esc(c.name) : '') + '</td><td>' + esc(p.name) + '</td><td class="num">' + g6(p.value) + '</td></tr>';
+      });
+    });
+    $('distParamTable').innerHTML = t2 + '</tbody>';
+    var t3 = '<caption>Tabla 3. Datos</caption><tbody>' +
+      '<tr><td>Mediciones</td><td class="num">' + r.n + '</td></tr>' +
+      '<tr><td>Media</td><td class="num">' + g6(r.mean) + '</td></tr>' +
+      '<tr><td>Desviación estándar</td><td class="num">' + g6(r.sd) + '</td></tr>' +
+      '<tr><td>Mínimo / máximo</td><td class="num">' + g6(r.min) + ' / ' + g6(r.max) + '</td></tr>' +
+      '<tr><td>Sesgo / curtosis en exceso</td><td class="num">' + (r.skewness === null ? '-' : k2(r.skewness)) + ' / ' + (r.kurtosis === null ? '-' : k2(r.kurtosis)) + '</td></tr>' +
+      '</tbody>';
+    $('distStatsTable').innerHTML = t3;
+    $('resultNotes').innerHTML = '<h3 class="notes-h">Método</h3>' +
+      r.notes.map(function (n) { return '<p class="note">' + esc(n) + '</p>'; }).join('');
   }
 
   function calculate() {
@@ -1200,6 +1296,8 @@
       /* Atributos no usa nada de la caja de especificaciones: no hay
          tolerancia contra la cual comparar una dispersion que no existe. */
       opts = { categories: parseCategories(), rejectCategory: $('rejectCategory').value };
+    } else if (isDist()) {
+      opts = {};
     } else if (isCapability()) {
       opts = { lsl: specs.values.lsl, usl: specs.values.usl, within: $('withinMethod').value,
                target: $('target').value.trim().replace(',', '.'), conf: parseFloat($('capConf').value) || 0.90,
@@ -1215,7 +1313,7 @@
     }
     // Alfa, interaccion y denominador de F solo existen en el cruzado: sin
     // interaccion estimable no hay nada que probar, agrupar ni elegir.
-    if (!isNested() && !isAttribute() && !isCapability()) {
+    if (!isNested() && !isAttribute() && !colStudy()) {
       opts.alpha = Number($('alpha').value);
       opts.interaction = $('interactionMode').value;
       opts.fDenominator = $('fDenominator').value;
@@ -1235,7 +1333,7 @@
        la importacion, y el ANOVA de una variable binaria es igual de vacio.
        Aqui ya no se puede preguntar -- el calculo se pidio -- asi que se
        avisa junto al resultado, que es donde alguien lo va a leer. */
-    if (!isAttribute() && !isCapability()) {
+    if (!isAttribute() && !colStudy()) {
       var coded = MSADesign.looksCoded(rows);
       /* Si el usuario ya confirmo que ESTOS datos son mediciones reales, no se
          insiste. La firma incluye los valores, asi que un archivo distinto
@@ -1256,7 +1354,7 @@
     /* F-07: el intervalo del %GRR. Se calcula fuera de los motores, leyendo su
        tabla ANOVA, asi que ningun motor cambia por esto. Es determinista: la
        semilla sale de los propios cuadrados medios. */
-    if (result.model !== 'attribute' && result.model !== 'capability') {
+    if (result.model !== 'attribute' && result.model !== 'capability' && result.model !== 'distribution') {
       result.interval = MSAInterval.forResult(result, { conf: readConfLevel() });
       /* El intervalo NO clasifica. Lo unico que aporta ademas del rango es una
          advertencia cuando cruza un limite de evaluacion, para que nadie lea
@@ -1310,6 +1408,9 @@
     } else if (result.model === 'capability') {
       renderCapabilitySummary(result);
       renderCapabilityTables(result);
+    } else if (result.model === 'distribution') {
+      renderDistSummary(result);
+      renderDistTables(result);
     } else {
       renderMsaSummary(result);
       renderTables(result);
@@ -1665,7 +1766,9 @@
         'centrado. Solo existe con los dos límites.',
     pp: 'Lo mismo que Cp, con la variación total (6 σ total).',
     cpm: 'Índice de Taguchi: como Pp, pero mide la dispersión alrededor del valor objetivo y no de la media. ' +
-         'Baja si el proceso está descentrado del objetivo.'
+         'Baja si el proceso está descentrado del objetivo.',
+    ppkPct: 'Ppk con los percentiles 0.135 %, 50 % y 99.865 % de la distribución de mejor ajuste, en lugar de ' +
+         'μ ± 3σ de la normal. Se calcula cuando Anderson-Darling rechaza la normal.'
   };
 
   var CHART_NAME = { 'I-MR': 'I-MR', 'Xbar-R': 'X-barra y R', 'Xbar-S': 'X-barra y s' };
@@ -1698,7 +1801,8 @@
           ' (puntos fuera de los límites o rachas de 9 del mismo lado): los índices se muestran sin clasificar.'),
       '<strong>Normalidad.</strong> ' + (isNaN(p) ? 'No se pudo aplicar la prueba de Anderson-Darling.'
         : 'Anderson-Darling: A² = ' + r.normality.a2.toFixed(3) + ', ' + (p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3)) +
-          (r.normal === false ? '. La prueba rechaza la distribución normal: los índices se muestran sin clasificar.'
+          (r.normal === false ? '. La prueba rechaza la distribución normal: los índices de la normal se muestran sin clasificar' +
+            (r.nonNormal && r.nonNormal.model ? '; Ppk por percentiles usa la distribución ' + r.nonNormal.name + '.' : '.')
                               : '. La prueba no rechaza la distribución normal.'))
     ];
     if (r.within) {
@@ -1718,7 +1822,7 @@
       '</div>');
     if (hasSpec) {
       var ci = r.cpkInterval, pi = r.ppkInterval;
-      h.push('<div class="cap-leads">');
+      h.push('<div class="cap-leads' + (r.nonNormal ? ' three' : '') + '">');
       h.push(leadBlock({
         k: 'Cpk · corto plazo' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.within.k), help: CAP_HELP.cpk,
         tag: capTag(r.assessment.cpk, reason), scale: '',
@@ -1731,6 +1835,19 @@
         foot: (pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) + ' · ' : '') +
               'σ total = ' + num(r.sigmaOverall, 4)
       }));
+      /* Fase 3: datos no normales. Ppk con los percentiles del modelo de
+         mejor ajuste, o el aviso de que no hay modelo defendible. */
+      var nn = r.nonNormal;
+      if (nn) {
+        h.push(leadBlock(nn.model ? {
+          k: 'Ppk · percentiles, ' + nn.name, value: k2(nn.ppk), help: CAP_HELP.ppkPct,
+          tag: capTag(nn.assessment, !r.stable ? 'Sin clasificar' : null), scale: '',
+          foot: 'PPM esperadas con el modelo: ' + ppmFmt(nn.ppm.total)
+        } : {
+          k: 'Ppk · percentiles', value: '-', help: CAP_HELP.ppkPct,
+          foot: 'Sin modelo defendible: ninguna distribución candidata se ajusta a los datos.'
+        }));
+      }
       h.push('</div>');
       h.push(verdictHtml(r));
     }
@@ -1782,6 +1899,15 @@
               '</td><td class="num"><strong>' + k2(r.overall.k) + '</strong></td><td class="num">' + iv(I.ppk) + '</td></tr>';
       if (r.cpm) t1 += '<tr><td>Cpm (objetivo ' + esc(String(r.spec.target)) + ')</td><td class="num">-</td><td class="num">-</td><td class="num">' +
               k2(r.cpm.value) + '</td><td class="num">' + iv(r.cpm.interval) + '</td></tr>';
+      if (r.nonNormal && r.nonNormal.model) {
+        var nn = r.nonNormal;
+        t1 += '<tr class="group-start"><td>Pp, percentiles (' + esc(nn.name) + ')</td><td class="num">-</td><td class="num">-</td><td class="num">' +
+                k2(nn.pp) + '</td><td class="num">-</td></tr>' +
+              '<tr><td>PPL / PPU, percentiles</td><td class="num">-</td><td class="num">-</td><td class="num">' +
+                k2(nn.ppl) + ' / ' + k2(nn.ppu) + '</td><td class="num">-</td></tr>' +
+              '<tr><td><strong>Ppk, percentiles</strong></td><td class="num">-</td><td class="num">-</td><td class="num"><strong>' +
+                k2(nn.ppk) + '</strong></td><td class="num">-</td></tr>';
+      }
     } else {
       t1 += '<tr><td colspan="5">Sin límites de especificación no se calculan índices.</td></tr>';
     }
@@ -1789,13 +1915,15 @@
     $('capIndexTable').innerHTML = t1;
 
     var t2 = '<caption>Tabla 2. Partes por millón fuera de especificación</caption><thead><tr><th></th>' +
-      '<th class="num">Observadas</th><th class="num">Esperadas, corto plazo</th><th class="num">Esperadas, largo plazo</th></tr></thead><tbody>';
+      '<th class="num">Observadas</th><th class="num">Esperadas, corto plazo</th><th class="num">Esperadas, largo plazo</th>' +
+      (r.nonNormal && r.nonNormal.model ? '<th class="num">Esperadas, ' + esc(r.nonNormal.name) + '</th>' : '') + '</tr></thead><tbody>';
     if (r.within) {
       [['Debajo de LSL', 'below', lsl !== null && !r.bound.lower], ['Arriba de USL', 'above', usl !== null && !r.bound.upper], ['Total', 'total', true]]
         .forEach(function (row) {
           if (!row[2]) return;
           t2 += '<tr><td>' + row[0] + '</td><td class="num">' + ppmFmt(r.ppmObserved[row[1]]) + '</td><td class="num">' +
-                ppmFmt(r.ppmWithin[row[1]]) + '</td><td class="num">' + ppmFmt(r.ppmOverall[row[1]]) + '</td></tr>';
+                ppmFmt(r.ppmWithin[row[1]]) + '</td><td class="num">' + ppmFmt(r.ppmOverall[row[1]]) + '</td>' +
+                (r.nonNormal && r.nonNormal.model ? '<td class="num">' + ppmFmt(r.nonNormal.ppm[row[1]]) + '</td>' : '') + '</tr>';
         });
     } else {
       t2 += '<tr><td colspan="4">Sin especificación no hay partes fuera de ella que contar.</td></tr>';
@@ -1825,7 +1953,8 @@
                                      .replace(/<tr><td>Valor objetivo<\/td>.*?<\/tr>/, '');
     var ob = r.ppmObserved;
     $('capPpmNote').textContent = ob ? 'Observadas: ' + (ob.countBelow + ob.countAbove) + ' de ' + r.meta.n +
-      ' mediciones fuera de especificación. Esperadas: área de la normal fuera de los límites, con σ dentro y con σ total.' : '';
+      ' mediciones fuera de especificación. Esperadas: área de la normal fuera de los límites, con σ dentro y con σ total' +
+      (r.nonNormal && r.nonNormal.model ? '; y área del modelo ' + r.nonNormal.name + ' fuera de los límites.' : '.') : '';
 
     $('resultNotes').innerHTML = '<h3 class="notes-h">Método</h3>' +
       r.notes.map(function (n) { return '<p class="note">' + esc(n) + '</p>'; }).join('');
@@ -2578,11 +2707,11 @@
     /* Capacidad no tiene operadores: basta subgrupo (o pieza) y medicion. */
     /* Una sola columna de mediciones, sin subgrupo: se reparte con el tamano
        de subgrupo elegido, como la captura en una columna de JASP. */
-    if (isCapability() && iPt < 0 && iVal >= 0) {
+    if (colStudy() && iPt < 0 && iVal >= 0) {
       loadCapabilityColumn(lines.slice(1).map(function (l) { return splitCSV(l, sep)[iVal]; }), 'importada');
       return;
     }
-    var noOp = iOp < 0 && isCapability();
+    var noOp = iOp < 0 && colStudy();
     if ((iOp < 0 && !noOp) || iPt < 0 || iVal < 0) {
       throw new Error('se esperan columnas operador, pieza y medición o clasificación ' +
                       '(encabezado leído: ' + head.join(', ') + ')');
@@ -2674,9 +2803,12 @@
        llega estando en capacidad, se queda en capacidad. Sin esto, la regla
        del anidado (ninguna pieza bajo dos operadores) preguntaria si cambiar. */
     var declared = MSADesign.methodOfPayload(p);
-    var stayCapability = declared === 'capacidad' || (!declared && isCapability() && ops.length === 1);
-    var routed = stayCapability ? { notes: [], changed: declared === 'capacidad' && !isCapability(),
-                                    method: 'capacidad', question: null }
+    /* Lo mismo para identificacion de distribucion: una columna, un proceso. */
+    var colTarget = declared === 'capacidad' || declared === 'distribucion' ? declared
+                  : (!declared && colStudy() && ops.length === 1 ? state.method : null);
+    var stayCapability = !!colTarget;
+    var routed = stayCapability ? { notes: [], changed: colTarget !== state.method,
+                                    method: colTarget, question: null }
                                 : MSADesign.route({
       activeMethod: state.method,
       explicitMethod: MSADesign.methodOfPayload(p),
@@ -2788,20 +2920,20 @@
       if (p.config.target !== undefined) $('target').value = p.config.target;
     }
 
-    state.operators = isCapability() ? ['Proceso'] : ops;
-    if (isCapability()) rows.forEach(function (r) { r.operator = 'Proceso'; });
+    state.operators = colStudy() ? ['Proceso'] : ops;
+    if (colStudy()) rows.forEach(function (r) { r.operator = 'Proceso'; });
     /* Cada método se queda con la estructura que le toca, y no se pisa la del
        otro: en el cruzado la lista de piezas es una sola y compartida; en el
        anidado cada operador trae la suya, y ahí los nombres si pueden
        coincidir entre operadores porque la identidad es el par. */
     if (isNested()) state.partsByOperator = partsByOp.map(function (g) { return g.slice(); });
     else state.parts = parts;
-    $('numOperators').value = isCapability() ? 1 : ops.length;
+    $('numOperators').value = colStudy() ? 1 : ops.length;
     $('numParts').value = isNested() ? perOp[0] : parts.length;
     $('numReplicates').value = maxRep;
-    if (isCapability()) {
+    if (colStudy()) {
       $('numMeasurements').value = parts.length * maxRep;
-      setSubgroupSize(maxRep);
+      setSubgroupSize(isDist() ? 1 : maxRep);
       capDerive(false);
     }
     renderNameInputs();
@@ -2909,6 +3041,7 @@
   function loadDemo() {
     if (isAttribute()) return loadAttributeDemo();
     if (isCapability()) return loadCapabilityDemo();
+    if (isDist()) return loadDistDemo();
     var rows = [], ops = ['Operador A', 'Operador B', 'Operador C'], nested = isNested();
     AIAG.forEach(function (vals, i) {
       ops.forEach(function (op, oi) {
@@ -2949,6 +3082,26 @@
     loadPayload({ method: 'capacidad', data: rows });
     showMessages($('configMsg'), [], ['Ejemplo cargado: 25 subgrupos de 5 mediciones generados para mostrar ' +
       'el método, con especificación 10.00 ± 0.06. No es un conjunto de datos publicado.']);
+    guideToCalculate();
+  }
+
+  /* Ejemplo de identificacion de distribucion: 80 mediciones de planicidad
+     (mm) generadas con NumPy (semilla 2026) de una Weibull desplazada,
+     redondeadas a 3 decimales. Sesgadas a la derecha a proposito: la normal
+     no se ajusta y otras candidatas si. */
+  var DIST_DEMO = [0.026, 0.064, 0.039, 0.048, 0.056, 0.059, 0.065, 0.016, 0.054, 0.046, 0.074, 0.097, 0.067, 0.039,
+    0.027, 0.043, 0.032, 0.055, 0.036, 0.058, 0.103, 0.04, 0.054, 0.019, 0.065, 0.062, 0.051, 0.079, 0.037, 0.094,
+    0.057, 0.055, 0.044, 0.061, 0.036, 0.079, 0.095, 0.026, 0.089, 0.029, 0.024, 0.025, 0.034, 0.097, 0.054, 0.07,
+    0.073, 0.044, 0.038, 0.067, 0.051, 0.066, 0.088, 0.071, 0.041, 0.103, 0.03, 0.033, 0.013, 0.101, 0.045, 0.037,
+    0.044, 0.034, 0.089, 0.117, 0.041, 0.11, 0.07, 0.048, 0.082, 0.052, 0.051, 0.096, 0.07, 0.025, 0.054, 0.028,
+    0.058, 0.043];
+  function loadDistDemo() {
+    var rows = DIST_DEMO.map(function (v, i) {
+      return { operator: 'Proceso', part: 'Subgrupo ' + (i + 1), replicate: 1, value: v };
+    });
+    loadPayload({ method: 'distribucion', data: rows });
+    showMessages($('configMsg'), [], ['Ejemplo cargado: 80 mediciones de planicidad (mm) generadas para mostrar ' +
+      'el método. No es un conjunto de datos publicado.']);
     guideToCalculate();
   }
 
@@ -3122,7 +3275,7 @@
     var date = rows.length && rows[0][0] === 'Fecha' ? rows.shift()[1] : '';
     $('printHeader').innerHTML =
       '<div class="rep-top"><div><p class="rep-kicker">' + esc(m.badge) + ' &middot; MSA Toolkit</p>' +
-      '<h1 class="rep-title">' + esc(studyName() || (isCapability() ? 'Estudio de capacidad del proceso' : 'Estudio MSA')) + '</h1></div>' +
+      '<h1 class="rep-title">' + esc(studyName() || (isCapability() ? 'Estudio de capacidad del proceso' : isDist() ? 'Identificación de distribución' : 'Estudio MSA')) + '</h1></div>' +
       '<p class="rep-date">' + esc(date) + '</p></div>' +
       '<div class="rep-meta">' + rows.map(function (row) {
         return '<div><span>' + esc(row[0]) + '</span><strong>' + esc(row[1]) + '</strong></div>';
@@ -3394,7 +3547,7 @@
   }
 
   function buildPrintAnnex() {
-    if (isCapability()) { buildCapabilityAnnex(); return; }
+    if (colStudy()) { buildCapabilityAnnex(); return; }
     var vals = readValues(), k = state.replicates;
     var attr = isAttribute(), std = attr ? readStandard() : {};
     var withStd = Object.keys(std).length > 0;

@@ -307,6 +307,11 @@ html[data-method="capacidad"][data-cap-format="column"] #numPartsField,
 html[data-method="capacidad"][data-cap-format="column"] #numRepsField,
 html[data-method="capacidad"][data-cap-format="column"] #partNamesBlock { display: none; }
 html[data-cap-format="grid"] .cap-col { display: none; }
+/* Identificacion de distribucion: siempre una columna y sin subgrupos. */
+html[data-method="distribucion"] #numPartsField,
+html[data-method="distribucion"] #numRepsField,
+html[data-method="distribucion"] #partNamesBlock,
+html[data-method="distribucion"] #dataTable .col-part { display: none; }
 #dataTable.cap-column-table { max-width: 420px; }
 #dataTable.cap-column-table td.col-part { vertical-align: top; padding-top: 12px; }
 #dataTable.cap-column-table td.col-idx { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; width: 3.5em; }
@@ -314,6 +319,8 @@ html[data-cap-format="grid"] .cap-col { display: none; }
 
 /* Capacidad: Cpk y Ppk lado a lado, cada uno en su recuadro (rediseño). */
 .cap-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cap-leads.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cap-leads.three .lead-t-pre { display: none; }
 .cap-leads .lead { border: 1px solid var(--border); border-radius: var(--r-field); padding: 14px 16px; }
 .cap-leads .lead + .lead { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--border); }
 .cap-leads .lead-v { margin-top: 8px; }
@@ -1038,6 +1045,13 @@ label.field[title] > span { cursor: help; }
   html:not(.printing) .chart-box.cap-hero .holder { height: 470px; }
   html:not(.printing) .chart-box.cap-wide { grid-column: 1 / -1; }
 }
+.dist-prob-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.dist-prob-cell { border: 1px solid var(--border); border-radius: 8px; padding: 8px 8px 4px; }
+.dist-prob-cell.best { border-color: var(--ink); }
+.dist-prob-cell h4 { margin: 0 0 4px; font-size: 12px; font-weight: 600; text-align: center; }
+.dist-prob-cell h4 span { font-weight: 400; color: var(--ink-soft); }
+.dist-prob-cell h4 em { font-style: normal; font-size: 10.5px; color: var(--ink); background: var(--surface-2); border-radius: 4px; padding: 1px 5px; margin-left: 2px; }
+.dist-prob-cell .holder.small { height: 190px; }
 .chart-box p.cap { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-soft); text-align: center; }
 .chart-subcap { font-weight: 400; font-size: 11.5px; color: var(--ink-soft); margin: 2px 0 12px; }
 
@@ -1282,6 +1296,14 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   }
   .chart-box h3 { font-size: 10pt; }
   .chart-box p.cap { font-size: 8pt; margin-top: 6px; }
+  /* Identificacion de distribucion: histograma y probabilidades a lo ancho;
+     las de probabilidad, tres por fila. */
+  html[data-method="distribucion"] .dist-prob-box { grid-column: 1 / -1; break-inside: auto; }
+  .dist-prob-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .dist-prob-cell { break-inside: avoid; border-color: #e8e6e5; padding: 6px; }
+  .dist-prob-cell.best { border-color: #1c1917; }
+  .dist-prob-cell .holder.small { height: auto; }
+  .dist-prob-cell h4 { font-size: 8.5pt; }
 
   table { font-size: 9pt; }
   /* En pantalla el encabezado de tabla es sticky para que sobreviva al scroll;

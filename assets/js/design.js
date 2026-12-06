@@ -220,9 +220,10 @@
     { re: /nested|anidad/i,     method: 'anidado' },
     { re: /attribute|atribut/i, method: 'atributos' },
     { re: /crossed|cruzad/i,    method: 'cruzado' },
-    { re: /capab|capacid/i,     method: 'capacidad' }
+    { re: /capab|capacid/i,     method: 'capacidad' },
+    { re: /distrib/i,           method: 'distribucion' }
   ];
-  var METHODS = ['cruzado', 'anidado', 'atributos', 'capacidad'];
+  var METHODS = ['cruzado', 'anidado', 'atributos', 'capacidad', 'distribucion'];
 
   function methodOfPayload(payload) {
     if (!payload) return null;

@@ -751,6 +751,7 @@
        componentes de varianza-, asi que tiene su propio juego de graficas. */
     if (result.model === 'attribute') return renderAttribute(result);
     if (result.model === 'capability') return renderCapability(result);
+    if (result.model === 'distribution') return renderDistribution(result);
     var comps = {};
     result.components.forEach(function (c) { comps[c.key] = c; });
 
@@ -1232,6 +1233,99 @@
           y: { title: axisTitle('Medición'), ticks: { callback: tickFormatter(ch.values) } }
         }
       })
+    });
+  }
+
+  /* --- Identificacion de distribucion --------------------------------------
+     Histograma con la curva del mejor ajuste (y la normal de referencia) y una
+     grafica de probabilidad por candidata: cada medicion contra el cuantil del
+     modelo ajustado en su rango mediano; sobre la recta, ajuste perfecto. */
+  function renderDistribution(r) {
+    var v = r.sorted, N = v.length, lo = v[0], hi = v[N - 1];
+    var k = Math.max(5, Math.min(25, Math.ceil(Math.sqrt(N))));
+    var width = (hi - lo) / k || Math.abs(lo) * 0.01 || 1;
+    var bins = [];
+    for (var b = 0; b < k; b++) bins.push({ x0: lo + b * width, x1: lo + (b + 1) * width, n: 0 });
+    v.forEach(function (x) { var i = Math.min(k - 1, Math.floor((x - lo) / width)); bins[i].n++; });
+    var pad = (hi - lo) * 0.12 || width, xMin = lo - pad, xMax = hi + pad;
+    if (r.positive && xMin < 0) xMin = 0;
+    var byId = {};
+    r.candidates.forEach(function (c) { byId[c.id] = c; });
+    var best = r.best ? byId[r.best] : null, nrm = byId.normal;
+    var curve = function (c) {
+      var pts = [];
+      for (var i = 0; i <= 120; i++) {
+        var x = xMin + (xMax - xMin) * i / 120, d = c.pdf(x);
+        pts.push({ x: x, y: isFinite(d) ? N * width * d : null });
+      }
+      return pts;
+    };
+    var sets = [{
+      type: 'bar', label: 'Mediciones',
+      data: bins.map(function (q) { return { x: (q.x0 + q.x1) / 2, y: q.n }; }),
+      backgroundColor: PALETTE[0] + '66', borderColor: PALETTE[0], borderWidth: 1,
+      barPercentage: 1, categoryPercentage: 1, grouped: false
+    }];
+    if (best) sets.push({ type: 'line', label: best.name + ' (mejor ajuste)', data: curve(best),
+      borderColor: '#1c1917', borderWidth: 1.8, pointRadius: 0, fill: false, tension: 0.3 });
+    if (nrm && nrm.pdf && (!best || best.id !== 'normal')) sets.push({ type: 'line', label: 'Normal', data: curve(nrm),
+      borderColor: LIMIT_GRAY, borderWidth: 1.4, borderDash: [5, 4], pointRadius: 0, fill: false, tension: 0.3 });
+    make('chartDistHist', {
+      type: 'bar',
+      data: { datasets: sets },
+      options: baseOptions({
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: {
+          tooltip: { callbacks: { label: function (item) {
+            if (item.datasetIndex !== 0) return item.dataset.label;
+            var q = bins[item.dataIndex];
+            return q.n + ' mediciones entre ' + fmt(q.x0) + ' y ' + fmt(q.x1);
+          } } } },
+        scales: {
+          x: { type: 'linear', min: xMin, max: xMax, offset: false, title: axisTitle('Medición'),
+               ticks: { callback: tickFormatter([xMin, xMax]) } },
+          y: { beginAtZero: true, title: axisTitle('Frecuencia'), ticks: { precision: 0 } }
+        }
+      })
+    });
+
+    /* Una grafica chica por candidata, en el orden de la tabla (AIC). */
+    var grid = document.getElementById('distProbGrid');
+    if (!grid) return;
+    Object.keys(registry).forEach(function (id) {
+      if (id.indexOf('chartDistProb_') === 0 && registry[id]) { registry[id].destroy(); registry[id] = null; }
+    });
+    var cands = r.candidates.filter(function (c) { return c.plot; })
+      .sort(function (a, b) { return a.aic - b.aic; });
+    grid.innerHTML = cands.map(function (c) {
+      return '<div class="dist-prob-cell' + (c.id === r.best ? ' best' : '') + '"><h4>' + c.name +
+        ' <span>(p ' + (MSADist.pText(c).charAt(0) === '<' ? '' : '= ') + MSADist.pText(c) + ')</span>' +
+        (c.id === r.best ? ' <em>mejor ajuste</em>' : '') + '</h4>' +
+        '<div class="holder small"><canvas id="chartDistProb_' + c.id + '"></canvas></div></div>';
+    }).join('');
+    cands.forEach(function (c) {
+      var pts = c.plot.filter(function (p) { return isFinite(p.x) && isFinite(p.y); });
+      var all = pts.map(function (p) { return p.x; }).concat(pts.map(function (p) { return p.y; }));
+      var a = Math.min.apply(null, all), z = Math.max.apply(null, all);
+      make('chartDistProb_' + c.id, {
+        type: 'scatter',
+        data: { datasets: [{
+          type: 'scatter', label: 'Mediciones', data: pts,
+          backgroundColor: c.fits ? PALETTE[0] : SEM_BAD(), borderColor: c.fits ? PALETTE[0] : SEM_BAD(), pointRadius: 1.8
+        }, {
+          type: 'line', label: 'Ajuste perfecto', data: [{ x: a, y: a }, { x: z, y: z }],
+          borderColor: LIMIT_GRAY, borderWidth: 1.1, borderDash: [5, 4], pointRadius: 0, fill: false
+        }] },
+        options: baseOptions({
+          interaction: { mode: 'nearest', intersect: true },
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { type: 'linear', title: axisTitle('Cuantil del modelo'), grid: { display: false },
+                 ticks: { maxTicksLimit: 5, callback: tickFormatter([a, z]) } },
+            y: { title: axisTitle('Medición'), ticks: { maxTicksLimit: 5, callback: tickFormatter([a, z]) } }
+          }
+        })
+      });
     });
   }
 

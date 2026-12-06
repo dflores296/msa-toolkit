@@ -92,11 +92,13 @@
   function studyKind(result, c) {
     if (result && result.model) {                    // a) manda el resultado
       if (result.model === 'capability') return 'capacidad';
+      if (result.model === 'distribution') return 'distribucion';
       return result.model === 'attribute' ? 'atributos' : 'variables';
     }
     var m = c && c.method;                           // b) manda el metodo activo
     if (m === 'atributos') return 'atributos';
     if (m === 'capacidad') return 'capacidad';
+    if (m === 'distribucion') return 'distribucion';
     if (m === 'cruzado' || m === 'anidado') return 'variables';
     return null;                                     // c) neutral
   }
@@ -109,6 +111,7 @@
     var nOp = Number(c.operators) || 0, nPt = Number(c.parts) || 0, nRep = Number(c.replicates) || 0;
     var total = nOp * nPt * nRep;
     if (kind === null) return ['Estudio', nOp + ' × ' + nPt + ' × ' + nRep + ' = ' + total + ' celdas'];
+    if (kind === 'distribucion') return ['Estudio', (nPt * nRep) + ' mediciones'];
     if (kind === 'capacidad') {
       return ['Estudio', nRep === 1 ? nPt + ' mediciones individuales'
         : nPt + ' subgrupos × ' + nRep + ' mediciones por subgrupo = ' + (nPt * nRep) + ' mediciones'];
@@ -142,6 +145,7 @@
     }
     if (kind === 'variables') return variableRows(rows, effective, c);
     if (kind === 'capacidad') return capabilityRows(rows, effective, c);
+    if (kind === 'distribucion') return distributionRows(rows, effective);
     return neutralRows(rows);
   }
 
@@ -184,8 +188,22 @@
       rows.push(['Ppk', two(r.overall.k) + cls(r.assessment.ppk) + ivl(I.ppk)]);
       if (r.within.p !== null) rows.push(['Cp / Pp', two(r.within.p) + ' / ' + two(r.overall.p)]);
       if (r.cpm) rows.push(['Cpm', two(r.cpm.value) + ' (objetivo ' + r.spec.target + ')' + ivl(r.cpm.interval)]);
+      if (r.nonNormal) rows.push(['Ppk por percentiles', r.nonNormal.model
+        ? two(r.nonNormal.ppk) + cls(r.nonNormal.assessment) + ', modelo ' + r.nonNormal.name
+        : 'sin modelo defendible']);
       if (I.cpk) rows.push(['Confianza de los intervalos', Math.round(100 * r.conf) + ' %']);
     }
+    return rows;
+  }
+
+  /* --- Identificacion de distribucion: sin especificacion ni dictamen. */
+  function distributionRows(rows, r) {
+    if (!r) { rows.push(['Estado', 'Sin calcular']); return rows; }
+    var best = null;
+    r.candidates.forEach(function (c) { if (c.id === r.best) best = c; });
+    rows.push(['Mejor ajuste', best ? best.name + ' (AIC ' + best.aic.toFixed(1) + ')' : 'Ninguna candidata se ajusta']);
+    rows.push(['Candidatas', r.candidates.filter(function (c) { return c.ad; }).length + ' ajustadas, ' +
+      r.candidates.filter(function (c) { return c.fits; }).length + ' con p ≥ ' + r.alpha]);
     return rows;
   }
 
@@ -319,7 +337,7 @@
    * el Estado cuando el resultado no existe o caduco (F-05). */
   var META = ['Fecha', 'Estudio', 'Método', 'Especificación', 'Multiplicador', 'Alfa', 'Modelo',
               'Categorías', 'Estándar', 'Categoría de rechazo', 'Carta de control', 'Valor objetivo',
-              'Confianza de los intervalos', 'Estado'];
+              'Confianza de los intervalos', 'Mejor ajuste', 'Estado'];
   function printRows(result, ctx) {
     return headerRows(result, ctx).filter(function (row) { return META.indexOf(row[0]) >= 0; });
   }
@@ -379,7 +397,14 @@
       var why = !r.stable ? 'la carta de control muestra señales de inestabilidad'
         : 'la prueba de Anderson-Darling rechaza la distribución normal (p ' +
           (r.normality.p < 0.001 ? '< 0.001' : '= ' + r.normality.p.toFixed(3)) + ')';
-      return 'Sin clasificación: ' + why + '. Cpk de ' + two(cpk) + ' y Ppk de ' + two(ppk) + '. ' + outText;
+      var nn = r.nonNormal, pct = '';
+      if (nn && nn.model) {
+        pct = ' Con la distribución ' + nn.name + ', Ppk por percentiles de ' + two(nn.ppk) +
+          (nn.assessment ? ', en la banda ' + String(nn.assessment.label).split(' (')[0] : '') + '.';
+      } else if (nn) {
+        pct = ' Ninguna distribución candidata se ajusta: no hay Ppk por percentiles.';
+      }
+      return 'Sin clasificación: ' + why + '. Cpk de ' + two(cpk) + ' y Ppk de ' + two(ppk) + ' con la normal.' + pct + ' ' + outText;
     }
     var lim = r.limits || { ok: 1.33, warn: 1 };
     var head = t.level === 'bad'

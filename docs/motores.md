@@ -10,7 +10,8 @@ herramienta tal cual.
 | Anidado | `assets/js/anova-nested.js` | Gage R&R para pruebas destructivas |
 | Atributos | `assets/js/attribute.js` | Concordancia y kappa para inspección pasa / no pasa |
 | Diseño | `assets/js/design.js` | Identidad de la pieza y enrutado de método |
-| Capacidad | `assets/js/capacidad.js` | Carta de control, estabilidad, Cp, Cpk, Pp, Ppk y PPM con distribución normal |
+| Capacidad | `assets/js/capacidad.js` | Carta de control, estabilidad, Cp, Cpk, Pp, Ppk y PPM; con datos no normales, Ppk por percentiles |
+| Distribuciones | `assets/js/distribuciones.js` | Identificación de distribución: ajuste de seis candidatas y Box-Cox, Anderson-Darling y AIC |
 | Normalidad | `assets/js/normalidad.js` | Residuos del R&R (gráfica Q-Q, contra ajustados, atípicos) y Anderson-Darling para datos de proceso |
 
 ## Motor cruzado
@@ -221,3 +222,36 @@ sí la carta; con individuales, el rango móvil sí depende del orden.
 El ejemplo que carga el botón (25 subgrupos de 5, especificación 10.00 ± 0.06)
 está generado para ver el método funcionando, no es un dataset publicado, y lo
 dice al cargarlo.
+
+## Identificación de distribución (fase 3)
+
+Equivale a *Individual Distribution Identification* de Minitab. Se usa en dos
+lugares: como método propio del menú (grupo Proceso), para revisar una columna
+de datos sin especificación, y dentro de Capacidad cuando Anderson-Darling
+rechaza la normal.
+
+- **Candidatas:** normal, lognormal, Weibull, gamma, exponencial, logística y
+  Box-Cox (y = x^λ, λ en [−5, 5]) más normal. Las cinco que solo existen para
+  valores positivos no se ajustan si hay ceros o negativos, y se dice.
+- **Parámetros:** máxima verosimilitud. En la normal y la lognormal la
+  desviación estándar es la insesgada, como Minitab.
+- **Anderson-Darling:** estadístico A² con el modelo ajustado. Valor p: fórmula
+  de D'Agostino y Stephens en normal, lognormal y Box-Cox; en Weibull, gamma,
+  exponencial y logística, por simulación (1000 muestras del modelo ajustado,
+  reajustando cada una), como `scipy.stats.goodness_of_fit`. La semilla sale de
+  los datos: el mismo archivo da siempre el mismo p.
+- **AIC:** 2k − 2 lnL, con lnL de máxima verosimilitud. Box-Cox incluye el
+  jacobiano, así que su AIC se compara con las demás en la escala original.
+- **Mejor ajuste:** AIC más bajo entre las candidatas con p ≥ 0.05. Si ninguna
+  pasa, no hay mejor ajuste. El AIC compara candidatas entre sí; no prueba que
+  el modelo describa bien las colas.
+- **Ppk por percentiles (Capacidad):** con el modelo de mejor ajuste,
+  Ppk = min[(USL − X50) / (X99.865 − X50), (X50 − LSL) / (X50 − X0.135)] y
+  Pp = (USL − LSL) / (X99.865 − X0.135); PPM esperadas, de las colas del
+  modelo. Se clasifica con el mismo criterio de 1.33 y 1.00 solo si el proceso
+  es estable. Sin modelo defendible no se publica.
+- **Validación:** parámetros, A², lnL y λ de Box-Cox contra SciPy 1.18; p por
+  simulación contra `goodness_of_fit` a ±0.035; Ppk por percentiles contra
+  `gamma.ppf` (tests/tests-distribuciones.js).
+- **Pendiente:** la transformación de Johnson no está implementada.
+

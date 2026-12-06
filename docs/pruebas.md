@@ -8,10 +8,10 @@ Qué cubre cada suite, qué **no** cubre, y qué hace falta para correrla.
 <!-- Generado por tools/build-cifras.js desde datasets/ y tests/.
      No editar a mano: se regenera, y el CI lo verifica con --check. -->
 
-284 pruebas de regresión entre los modelos puros —todas sobre el cálculo:
+298 pruebas de regresión entre los modelos puros —todas sobre el cálculo:
 corren en Node, sin navegador, y no tocan la pantalla.
 
-`tests/index.html` corre 278 de ellas: no carga `tests-carga.js`.
+`tests/index.html` corre 292 de ellas: no carga `tests-carga.js`.
 <!-- CIFRAS:FIN pruebas -->
 
 Para correrlas:

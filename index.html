@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206zc">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206zg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -73,6 +73,11 @@
             <span class="mo-text"><span class="mo-head"><span class="mo-name">Capacidad del proceso</span><span class="mo-kind">Variables</span></span>
             <span class="mo-desc">Evalúa la estabilidad y la distribución del proceso y calcula los índices de capacidad aplicables.</span></span>
           </button>
+          <button type="button" class="method-opt" role="menuitemradio" data-method="distribucion">
+            <span class="mo-check" aria-hidden="true"></span>
+            <span class="mo-text"><span class="mo-head"><span class="mo-name">Identificación de distribución</span><span class="mo-kind">Variables</span></span>
+            <span class="mo-desc">Compara qué distribución describe mejor una columna de datos, sin especificación ni estudio.</span></span>
+          </button>
         </div>
       </div>
     </div>
@@ -131,6 +136,9 @@
         carta de control y la estabilidad. Con <strong>Una columna</strong> indicas cuántas mediciones son y el
         tamaño de subgrupo, y capturas en una sola columna. Con <strong>Tabla por subgrupos</strong> cada renglón es un
         subgrupo. Referencia usual: 25 subgrupos de 4 o 5.</p>
+      <p class="hint" data-methods="distribucion">Indica cuántas mediciones son y captúralas en una columna. Se ajustan
+        normal, lognormal, Weibull, gamma, exponencial, logística y la transformación Box-Cox. Referencia usual: 100
+        mediciones o más; con menos de 30, varias distribuciones suelen ajustar a la vez.</p>
 
       <div id="configMsg"></div>
 
@@ -142,7 +150,7 @@
             <option value="column" selected>Una columna</option>
             <option value="grid">Tabla por subgrupos</option>
           </select></label>
-        <label class="field compact cap-col" data-methods="capacidad"><span>Mediciones</span>
+        <label class="field compact cap-col" data-methods="capacidad distribucion"><span>Mediciones</span>
           <input type="number" id="numMeasurements" min="2" max="5000" step="1" value="125"></label>
         <label class="field compact cap-col" data-methods="capacidad"><span>Tamaño de subgrupo</span>
           <select id="subgroupSize">
@@ -163,7 +171,7 @@
         <button class="primary" id="generateBtn">Generar tabla</button>
         <button class="danger" id="resetBtn">Reiniciar estudio</button>
       </div>
-      <p class="hint cap-col" id="capDerived" data-methods="capacidad" style="margin:2px 0 14px"></p>
+      <p class="hint cap-col" id="capDerived" data-methods="capacidad distribucion" style="margin:2px 0 14px"></p>
 
       <div class="grid cols-4" data-methods="atributos" style="margin-bottom:14px">
         <label class="field" title="Categorías separadas por coma. Con dos (pasa / no pasa) se calculan también efectividad, fuga y falsa alarma."><span>Categorías</span>
@@ -357,6 +365,7 @@
              arma renderMsaSummary. -->
         <div id="msaSummary" data-methods="cruzado anidado" hidden></div>
         <div id="capSummary" data-methods="capacidad" hidden></div>
+        <div id="distSummary" data-methods="distribucion" hidden></div>
 
         <div class="card tabs-card">
           <div class="tabs-bar" role="tablist">
@@ -371,6 +380,7 @@
             <button type="button" class="tab-btn" data-tab="acuerdo" data-methods="atributos" role="tab" aria-selected="false">Concordancia</button>
             <button type="button" class="tab-btn" data-tab="kappa" data-methods="atributos" role="tab" aria-selected="false">Kappa</button>
             <button type="button" class="tab-btn" data-tab="indices" data-methods="capacidad" role="tab" aria-selected="false">Índices</button>
+            <button type="button" class="tab-btn" data-tab="ajuste" data-methods="distribucion" role="tab" aria-selected="false">Ajuste</button>
             <button type="button" class="tab-btn" data-tab="notas" role="tab" aria-selected="false">Notas</button>
           </div>
 
@@ -450,6 +460,12 @@
                 <div class="holder"><canvas id="chartCapProbability"></canvas></div>
                 <p class="cap">Mediciones ordenadas contra el cuantil normal. Recta: normal con la media y σ total; banda al 95 %.</p></div>
 
+              <div class="card chart-box cap-hero" data-methods="distribucion"><h3>Histograma con el mejor ajuste</h3>
+                <div class="holder"><canvas id="chartDistHist"></canvas></div>
+                <p class="cap" id="distHistCap">Frecuencia de las mediciones. Curvas: la distribución de mejor ajuste y la normal.</p></div>
+              <div class="card chart-box cap-wide dist-prob-box" data-methods="distribucion"><h3>Gráficas de probabilidad</h3>
+                <div class="dist-prob-grid" id="distProbGrid"></div>
+                <p class="cap">Cada medición contra el cuantil del modelo ajustado. Recta: ajuste perfecto. Entre paréntesis, el valor p de Anderson-Darling.</p></div>
               <div class="card chart-box" data-methods="atributos"><h3>Dentro del evaluador</h3>
                 <div class="holder"><canvas id="chartWithin"></canvas></div>
                 <p class="cap">Porcentaje de piezas en que cada evaluador dio la misma clasificación en todas sus réplicas. Barra vertical: intervalo de confianza.</p></div>
@@ -470,6 +486,12 @@
             <div class="table-scroll" style="margin-top:20px"><table id="capPpmTable"></table>
               <p class="table-note" id="capPpmNote"></p></div>
             <div class="table-scroll screen-only" style="margin-top:20px"><table id="capStatsTable"></table></div>
+          </div>
+
+          <div class="tab-panel" data-panel="ajuste" data-methods="distribucion" data-print-title="Ajuste de distribuciones" role="tabpanel" hidden>
+            <div class="table-scroll"><table id="distFitTable"></table></div>
+            <div class="table-scroll" style="margin-top:20px"><table id="distParamTable"></table></div>
+            <div class="table-scroll" style="margin-top:20px"><table id="distStatsTable"></table></div>
           </div>
 
           <div class="tab-panel" data-panel="notas" data-print-title="Método y notas" role="tabpanel" hidden>
@@ -538,6 +560,8 @@
         <p class="empty-note" data-methods="capacidad">Importar acepta un CSV con las columnas
           <strong>pieza (el subgrupo), réplica, medición</strong>, en orden de tiempo: el mismo formato que exporta esta página.
           También acepta solo la columna <strong>medición</strong>.</p>
+        <p class="empty-note" data-methods="distribucion">Importar acepta un CSV con la columna <strong>medición</strong>,
+          o el mismo formato que exporta esta página.</p>
       </div>
     </div>
   </div>
@@ -553,20 +577,21 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206zc"></script>
-<script src="assets/js/design.js?v=20261206zc"></script>
-<script src="assets/js/stats.js?v=20261206zc"></script>
-<script src="assets/js/anova.js?v=20261206zc"></script>
-<script src="assets/js/anova-nested.js?v=20261206zc"></script>
-<script src="assets/js/attribute.js?v=20261206zc"></script>
-<script src="assets/js/report.js?v=20261206zc"></script>
-<script src="assets/js/mls.js?v=20261206zc"></script>
-<script src="assets/js/interval.js?v=20261206zc"></script>
-<script src="assets/js/normalidad.js?v=20261206zc"></script>
-<script src="assets/js/capacidad.js?v=20261206zc"></script>
-<script src="assets/js/paste.js?v=20261206zc"></script>
-<script src="assets/js/charts.js?v=20261206zc"></script>
-<script src="assets/js/guide.js?v=20261206zc"></script>
-<script src="assets/js/app.js?v=20261206zc"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206zg"></script>
+<script src="assets/js/design.js?v=20261206zg"></script>
+<script src="assets/js/stats.js?v=20261206zg"></script>
+<script src="assets/js/anova.js?v=20261206zg"></script>
+<script src="assets/js/anova-nested.js?v=20261206zg"></script>
+<script src="assets/js/attribute.js?v=20261206zg"></script>
+<script src="assets/js/report.js?v=20261206zg"></script>
+<script src="assets/js/mls.js?v=20261206zg"></script>
+<script src="assets/js/interval.js?v=20261206zg"></script>
+<script src="assets/js/normalidad.js?v=20261206zg"></script>
+<script src="assets/js/capacidad.js?v=20261206zg"></script>
+<script src="assets/js/distribuciones.js?v=20261206zg"></script>
+<script src="assets/js/paste.js?v=20261206zg"></script>
+<script src="assets/js/charts.js?v=20261206zg"></script>
+<script src="assets/js/guide.js?v=20261206zg"></script>
+<script src="assets/js/app.js?v=20261206zg"></script>
 </body>
 </html>

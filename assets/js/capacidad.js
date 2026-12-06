@@ -303,6 +303,35 @@
     });
     var classifiable = hasSpec && stable && normal !== false;
 
+    /* --- Fase 3: datos no normales --------------------------------------
+       Si Anderson-Darling rechaza la normal y hay especificacion, se busca
+       la distribucion que mejor ajusta (MSADist) y se calcula Ppk por
+       percentiles, como Minitab en su capacidad no normal:
+         Ppk = min[(USL - X50) / (X99.865 - X50), (X50 - LSL) / (X50 - X0.135)]
+       Es largo plazo (variacion total), y por eso se llama Ppk. Si ninguna
+       candidata se ajusta, no hay modelo defendible y no se publica. */
+    var nonNormal = null;
+    if (hasSpec && normal === false && global.MSADist && N >= 8) {
+      try {
+        var fit = global.MSADist.analyze(all), cand = null;
+        fit.candidates.forEach(function (c) { if (c.id === fit.best) cand = c; });
+        nonNormal = { fit: fit, model: cand ? cand.id : null, name: cand ? cand.name : null };
+        if (cand) {
+          var uL = lsl !== null && !bound.lower, uU = usl !== null && !bound.upper;
+          var x0 = cand.quantile(0.00135), x5 = cand.quantile(0.5), x1 = cand.quantile(0.99865);
+          var ppl = uL ? (x5 - lsl) / (x5 - x0) : null, ppu = uU ? (usl - x5) / (x1 - x5) : null;
+          var ks = [ppl, ppu].filter(function (v) { return v !== null && isFinite(v); });
+          var pb = uL ? 1e6 * cand.cdf(lsl) : null, pa = uU ? 1e6 * (1 - cand.cdf(usl)) : null;
+          nonNormal.percentiles = { p00135: x0, p50: x5, p99865: x1 };
+          nonNormal.pp = uL && uU ? (usl - lsl) / (x1 - x0) : null;
+          nonNormal.ppl = ppl; nonNormal.ppu = ppu;
+          nonNormal.ppk = ks.length ? Math.min.apply(null, ks) : null;
+          nonNormal.ppm = { below: pb, above: pa, total: (pb || 0) + (pa || 0) };
+          nonNormal.assessment = stable && nonNormal.ppk !== null ? classify(nonNormal.ppk) : null;
+        }
+      } catch (e) { nonNormal = null; }
+    }
+
     /* --- Avisos: lo que cambia como se leen los numeros ------------------ */
     if (!hasSpec && (lsl !== null || usl !== null)) {
       warnings.push('Los límites capturados son límites físicos: sin especificación no se calculan índices. ' +
@@ -324,7 +353,11 @@
     }
     if (normal === false) {
       warnings.push('Las mediciones no siguen una distribución normal (Anderson-Darling: ' + pfmt(normality.p) +
-        '). Los índices suponen normalidad y se muestran sin clasificar; las PPM esperadas pueden diferir en las colas.');
+        '). Los índices de la normal se muestran sin clasificar; las PPM esperadas con la normal pueden diferir en las colas.');
+      if (nonNormal && !nonNormal.model) {
+        warnings.push('Ninguna distribución candidata se ajusta a los datos (todas con p < 0.05 en Anderson-Darling): ' +
+          'no hay un modelo defendible y no se calcula Ppk por percentiles.');
+      }
     }
     if (res.distinct < Math.min(10, N / 3)) {
       notes.push('Solo ' + res.distinct + ' valores distintos en ' + N + ' mediciones: la resolución del registro ' +
@@ -350,6 +383,11 @@
           : (N - 1) + ' a largo plazo y ' + dfw + ' a corto plazo (' +
             (chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : 'f(n) · k(n − 1)') + ')') + ', como JASP.');
     }
+    if (nonNormal && nonNormal.model) {
+      notes.push('Ppk por percentiles: con el modelo ' + nonNormal.name + ', mejor ajuste entre las candidatas que ' +
+        'Anderson-Darling no rechaza (AIC más bajo). Ppk = min[(USL − X50) / (X99.865 − X50), (X50 − LSL) / ' +
+        '(X50 − X0.135)], con los percentiles del modelo; PPM esperadas, de sus colas.');
+    }
     if (target !== null && hasSpec && lsl !== null && usl !== null) {
       notes.push('Cpm: dispersión alrededor del valor objetivo (' + target + '), no de la media.');
     }
@@ -373,6 +411,7 @@
       ppmWithin: hasSpec ? ppm(mu, sigmaWithin, lsl, usl, bound) : null,
       ppmOverall: hasSpec ? ppm(mu, sigmaOverall, lsl, usl, bound) : null,
       probability: qq,
+      nonNormal: nonNormal,
       assessment: {
         cpk: classifiable && within ? classify(within.k) : null,
         ppk: classifiable && overall ? classify(overall.k) : null

@@ -29,7 +29,7 @@
      son opcionales o de lectura y avanzan con Siguiente. */
   /* Capacidad capturada en una columna: la caja sustituye a Generar tabla y
      a la rejilla. */
-  function columnMode(m) { return m === 'capacidad' && $('capFormat') && $('capFormat').value === 'column'; }
+  function columnMode(m) { return m === 'distribucion' || (m === 'capacidad' && $('capFormat') && $('capFormat').value === 'column'); }
   function gridMode(m) { return !columnMode(m); }
 
   function tableReady() { return visible($('captureSection')); }
@@ -103,7 +103,9 @@
           '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.',
         capacidad: 'Con Una columna indicas cuántas mediciones son y el tamaño de subgrupo; abajo se ' +
           'dice cuántos subgrupos salen. Con Tabla por subgrupos, cuántos subgrupos y de qué tamaño. ' +
-          'Referencia usual: 25 subgrupos de 4 o 5. Con tamaño 1 son mediciones individuales.'
+          'Referencia usual: 25 subgrupos de 4 o 5. Con tamaño 1 son mediciones individuales.',
+        distribucion: 'Cuántas mediciones son. Referencia usual: 100 o más; con menos de 30, varias ' +
+          'distribuciones suelen ajustar a la vez.'
       } },
 
     { id: 'categorias', methods: ['atributos'], target: '#categories', need: needCategories,
@@ -156,7 +158,9 @@
           'cada réplica.',
         capacidad: 'Una medición por celda, en el orden en que se tomaron. Puedes pegar la columna de ' +
           'Excel en la primera celda: se reparte sola, y si trae otro número de mediciones la tabla ' +
-          'se ajusta.'
+          'se ajusta.',
+        distribucion: 'Una medición por celda. Puedes pegar la columna de Excel en la primera celda: si ' +
+          'trae otro número de mediciones, la tabla se ajusta.'
       } },
 
     { id: 'especificacion', methods: ['cruzado', 'anidado'], target: '#lsl', need: needSpecs,
@@ -188,7 +192,7 @@
 
     /* El dictamen ya es la tarjeta que flota: se lleva a la vista y nada mas. */
     { id: 'dictamen', view: { cruzado: '#msaSummary', anidado: '#msaSummary', atributos: '#verdicts',
-                              capacidad: '#capSummary' },
+                              capacidad: '#capSummary', distribucion: '#distSummary' },
       title: 'Leer el dictamen',
       text: {
         cruzado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
@@ -198,7 +202,9 @@
         atributos: 'Primero, si el sistema acierta contra el estándar; luego, si los evaluadores ' +
           'coinciden; después fuga y falsa alarma, que se juzgan contra 2 % y 5 %.',
         capacidad: 'Primero la carta de control: si hay señales, Cp y Cpk no predicen. Después Cpk y ' +
-          'Ppk; la referencia común es 1.33 o más. Si los datos no son normales, salen sin clasificar.'
+          'Ppk; la referencia común es 1.33 o más. Si los datos no son normales, salen sin clasificar.',
+        distribucion: 'El mejor ajuste es la candidata de AIC más bajo entre las que Anderson-Darling no ' +
+          'rechaza. Las gráficas de probabilidad muestran dónde se aparta cada una, sobre todo en las colas.'
       } },
 
     { id: 'imprimir', target: '#printBtn',
@@ -257,7 +263,8 @@
     var step = list[index];
     document.documentElement.setAttribute('data-guide', 'on');
 
-    var label = { cruzado: 'Cruzado', anidado: 'Anidado', atributos: 'Atributos' }[method()] || method();
+    var label = { cruzado: 'Cruzado', anidado: 'Anidado', atributos: 'Atributos', capacidad: 'Capacidad',
+                  distribucion: 'Distribución' }[method()] || method();
     var last = index === list.length - 1;
     card.innerHTML =
       '<div class="guide-head"><span class="guide-k">Asistente &middot; ' + label + ' &middot; paso ' +

@@ -1346,7 +1346,7 @@
       /* Una grafica por criterio: la fuga se juzga contra 2 % y la falsa
          alarma contra 5 %. En una sola grafica cada barra quedaba frente a
          un criterio que no es el suyo. */
-      var rateChart = function (id, key, label, limit) {
+      var rateChart = function (id, key, label, limit, warn) {
         var vals = ch.errorRates.map(function (d) { return d[key]; });
         make(id, {
           type: 'bar',
@@ -1360,22 +1360,25 @@
             layout: { padding: { top: 14, right: 38 } },
             scales: {
               y: { min: 0, title: axisTitle('% de decisiones'),
-                   suggestedMax: Math.max.apply(null, vals.concat([limit])) * 1.2,
+                   suggestedMax: Math.max.apply(null, vals.concat([warn])) * 1.15,
                    ticks: { callback: function (v) { return v + ' %'; } } },
               x: { title: axisTitle('Evaluador') }
             },
             plugins: {
               legend: { display: false },
               barValues: { enabled: true, format: function (v) { return v.toFixed(1) + ' %'; } },
-              thresholdLines: { lines: [{ value: limit, color: SEM_OK(), label: limit + ' %' }] },
+              // Mismas bandas que las otras graficas: hasta la verde, aceptable;
+              // hasta la ambar, condicional; arriba de la ambar, no aceptable.
+              thresholdLines: { lines: [{ value: limit, color: SEM_OK(), label: limit + ' %' },
+                                        { value: warn, color: SEM_WARN(), label: warn + ' %' }] },
               tooltip: { callbacks: { label: function (c) {
                 return label + ': ' + c.parsed.y.toFixed(2) + ' %'; } } }
             }
           })
         });
       };
-      rateChart('chartMissRate', 'missRate', 'Error de fuga', 2);
-      rateChart('chartFalseAlarm', 'falseAlarmRate', 'Falsa alarma', 5);
+      rateChart('chartMissRate', 'missRate', 'Error de fuga', 2, 5);
+      rateChart('chartFalseAlarm', 'falseAlarmRate', 'Falsa alarma', 5, 10);
     }
   }
 

@@ -442,34 +442,6 @@
   };
   if (global.Chart) global.Chart.register(ciWhiskers);
 
-  /* Criterio sobre su propia barra: un tramo con rayas a la altura del
-     criterio, solo encima de las barras de la serie a la que aplica (la fuga
-     se juzga contra 2 %, la falsa alarma contra 5 %; una linea a todo lo
-     ancho hacia creer que las dos se comparan contra las dos). */
-  var barTargets = {
-    id: 'barTargets',
-    afterDatasetsDraw: function (chart, args, opts) {
-      var items = (opts && opts.items) || [];
-      var y = chart.scales.y, area = chart.chartArea;
-      if (!items.length || !y || !area) return;
-      var ctx = chart.ctx;
-      ctx.save();
-      ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
-      items.forEach(function (it) {
-        var meta = chart.getDatasetMeta(it.datasetIndex);
-        if (!meta || meta.hidden) return;
-        var py = y.getPixelForValue(it.value);
-        if (py < area.top || py > area.bottom) return;
-        ctx.strokeStyle = it.color;
-        meta.data.forEach(function (bar) {
-          var h = (bar.width || 20) / 2 + 4;
-          ctx.beginPath(); ctx.moveTo(bar.x - h, py); ctx.lineTo(bar.x + h, py); ctx.stroke();
-        });
-      });
-      ctx.restore();
-    }
-  };
-  if (global.Chart) global.Chart.register(barTargets);
 
 
   function destroyAll() {
@@ -1369,50 +1341,41 @@
        aviso del motor y la nota de la Tabla 4, no hace falta un lienzo vacio
        repitiendolo en blanco. */
     if (!ch.errorRates.length || ch.errorRates[0].missRate === null) {
-      skip('chartErrorRates');
+      skip('chartMissRate'); skip('chartFalseAlarm');
     } else {
-      make('chartErrorRates', {
-        type: 'bar',
-        data: {
-          labels: ch.errorRates.map(function (d) { return d.label; }),
-          datasets: [
-            { label: 'Error de fuga', data: ch.errorRates.map(function (d) { return d.missRate; }),
-              backgroundColor: '#44403c', borderColor: '#44403c', borderWidth: 0,
-              barPercentage: 0.86, categoryPercentage: 0.7, maxBarThickness: 44 },
-            { label: 'Falsa alarma', data: ch.errorRates.map(function (d) { return d.falseAlarmRate; }),
-              backgroundColor: '#a8a29e', borderColor: '#a8a29e', borderWidth: 0,
-              barPercentage: 0.86, categoryPercentage: 0.7, maxBarThickness: 44 }
-          ]
-        },
-        options: baseOptions({
-          layout: { padding: { top: 14, right: 92 } },
-          scales: {
-            y: { min: 0, title: axisTitle('% de decisiones'),
-                 suggestedMax: Math.max.apply(null, ch.errorRates.map(function (d) {
-                   return Math.max(d.missRate || 0, d.falseAlarmRate || 0); }).concat([5])) * 1.15,
-                 ticks: { callback: function (v) { return v + ' %'; } } },
-            x: { title: axisTitle('Evaluador') }
+      /* Una grafica por criterio: la fuga se juzga contra 2 % y la falsa
+         alarma contra 5 %. En una sola grafica cada barra quedaba frente a
+         un criterio que no es el suyo. */
+      var rateChart = function (id, key, label, limit) {
+        var vals = ch.errorRates.map(function (d) { return d[key]; });
+        make(id, {
+          type: 'bar',
+          data: {
+            labels: ch.errorRates.map(function (d) { return d.label; }),
+            datasets: [{ label: label, data: vals,
+              backgroundColor: vals.map(function (v, i) { return opColor(i); }),
+              borderWidth: 0, barPercentage: 0.6, maxBarThickness: 56 }]
           },
-          plugins: {
-            legend: { position: 'top', align: 'start' },
-            barValues: { enabled: true },
-            // Cada criterio solo sobre su barra: fuga 2 %, falsa alarma 5 %.
-            barTargets: { items: [
-              { datasetIndex: 0, value: 2, color: SEM_OK() },
-              { datasetIndex: 1, value: 5, color: SEM_OK() }
-            ] },
-            limitLabelsOut: { items: [
-              { value: 2, text: 'Fuga 2 %', color: SEM_OK() },
-              { value: 5, text: 'Falsa alarma 5 %', color: SEM_OK() }
-            ] },
-            tooltip: { callbacks: { afterBody: function (items) {
-              return items.length && items[0].datasetIndex === 0
-                ? 'La fuga se juzga contra 2 %; la falsa alarma contra 5 %.'
-                : '';
-            } } }
-          }
-        })
-      });
+          options: baseOptions({
+            layout: { padding: { top: 14, right: 38 } },
+            scales: {
+              y: { min: 0, title: axisTitle('% de decisiones'),
+                   suggestedMax: Math.max.apply(null, vals.concat([limit])) * 1.2,
+                   ticks: { callback: function (v) { return v + ' %'; } } },
+              x: { title: axisTitle('Evaluador') }
+            },
+            plugins: {
+              legend: { display: false },
+              barValues: { enabled: true, format: function (v) { return v.toFixed(1) + ' %'; } },
+              thresholdLines: { lines: [{ value: limit, color: SEM_OK(), label: limit + ' %' }] },
+              tooltip: { callbacks: { label: function (c) {
+                return label + ': ' + c.parsed.y.toFixed(2) + ' %'; } } }
+            }
+          })
+        });
+      };
+      rateChart('chartMissRate', 'missRate', 'Error de fuga', 2);
+      rateChart('chartFalseAlarm', 'falseAlarmRate', 'Falsa alarma', 5);
     }
   }
 

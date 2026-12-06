@@ -617,7 +617,7 @@ function screenState(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(500);
   check('sin categoría de rechazo, la grafica de fuga NO deja su caja vacia',
-        (await cajaVisible('chartErrorRates')) === false);
+        (await cajaVisible('chartMissRate')) === false && (await cajaVisible('chartFalseAlarm')) === false);
   check('y las dos que si tienen datos siguen puestas',
         (await cajaVisible('chartWithin')) === true &&
         (await cajaVisible('chartVsStandard')) === true);
@@ -626,9 +626,9 @@ function screenState(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(500);
   check('al elegir la categoría, la grafica vuelve',
-        (await cajaVisible('chartErrorRates')) === true);
+        (await cajaVisible('chartMissRate')) === true && (await cajaVisible('chartFalseAlarm')) === true);
   var dib = await page.evaluate(function () {
-    var c = document.getElementById('chartErrorRates');
+    var c = document.getElementById('chartMissRate');
     return c.width + 'x' + c.height;
   });
   check('y se dibuja de verdad, no queda el lienzo por omision',

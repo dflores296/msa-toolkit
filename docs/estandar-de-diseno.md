@@ -576,9 +576,9 @@ con sus colores fijos (seccion 3).
   barra). Con clic solo se ocultan los operadores; las referencias (normal,
   cero, promedios, curvas) no se pueden quitar.
 - Atributos: barras solidas en el color de cada evaluador (el de los operadores
-  en R&R), valor encima del intervalo de confianza. En fuga y falsa alarma cada
-  criterio se dibuja solo sobre su barra (2 % sobre la fuga, 5 % sobre la falsa
-  alarma), con su rotulo en el margen derecho.
+  en R&R), valor encima del intervalo de confianza. Fuga y falsa alarma van en
+  dos graficas, una por criterio (2 % y 5 %), porque cada criterio aplica a una
+  sola serie.
 - Un umbral **no es una serie**: no aparece en la leyenda. Se dibuja con un
   plugin, cruza toda el area de trazado y lleva su rotulo fuera, a la derecha.
 - Va con el color de su nivel (verde el 10 %, ambar el 30 %) y se traza **antes**

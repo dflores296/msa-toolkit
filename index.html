@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206c">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -124,9 +124,10 @@
       <p class="hint" data-methods="atributos">Define el tamaño del estudio y los nombres. Cada evaluador
         clasifica <strong>las mismas piezas</strong> varias veces. AIAG sugiere alrededor de 50 piezas,
         3 evaluadores y 3 réplicas, con mitad buenas y mitad malas.</p>
-      <p class="hint" data-methods="capacidad">Define cuántos subgrupos y de qué tamaño. Captura los subgrupos
-        en el orden en que se tomaron las piezas: de ese orden salen la carta de control y la estabilidad.
-        Con tamaño 1 son mediciones individuales. Referencia usual: 25 subgrupos de 4 o 5.</p>
+      <p class="hint" data-methods="capacidad">Elige el tamaño de subgrupo: cuántas piezas se toman juntas en cada
+        muestreo (1 si son mediciones individuales). Captura en el orden en que se tomaron: de ese orden salen la
+        carta de control y la estabilidad. Si tus datos están en una sola columna, pégala en la primera celda de la
+        tabla y se reparte sola en subgrupos. Referencia usual: 25 subgrupos de 4 o 5.</p>
 
       <div id="configMsg"></div>
 
@@ -139,7 +140,8 @@
       <p class="hint" data-methods="atributos" style="margin-left:0">Importar acepta un CSV con las columnas
         <strong>operador, pieza, réplica, clasificación</strong> y, si lo hay, <strong>estándar</strong>: el mismo formato que exporta esta página.</p>
       <p class="hint" data-methods="capacidad" style="margin-left:0">Importar acepta un CSV con las columnas
-        <strong>pieza (el subgrupo), réplica, medición</strong>, con los subgrupos en orden de tiempo: el mismo formato que exporta esta página.</p>
+        <strong>pieza (el subgrupo), réplica, medición</strong>, con los subgrupos en orden de tiempo: el mismo formato que exporta esta página.
+        También acepta una sola columna <strong>medición</strong>, que se reparte con el tamaño de subgrupo elegido.</p>
 
       <div class="config-row">
         <label class="field compact" data-methods="cruzado anidado atributos"><span>Operadores</span>
@@ -217,6 +219,11 @@
           <input type="text" id="lsl" inputmode="decimal" placeholder="límite inferior"></label>
         <label class="field" title="Límite superior de especificación."><span>USL <span class="opt">(opcional)</span></span>
           <input type="text" id="usl" inputmode="decimal" placeholder="límite superior"></label>
+        <label class="field" data-methods="capacidad" title="Cómo se estima la variación de corto plazo con subgrupos de 2 o más: rango promedio / d2 con carta R (manual AIAG) o desviación estándar promedio / c4 con carta s (JASP). Con individuales siempre se usa el rango móvil."><span>σ dentro</span>
+          <select id="withinMethod">
+            <option value="rbar" selected>Rango / d2 (AIAG)</option>
+            <option value="sbar">Desviación / c4 (JASP)</option>
+          </select></label>
         <label class="field" data-methods="cruzado anidado" title="Ancho de la tolerancia ya calculado. Si se captura, se usa en lugar de USL − LSL: útil cuando la especificación no es simplemente la resta de los dos límites."><span>Tolerancia directa <span class="opt">(opcional)</span></span>
           <input type="text" id="tolerance" inputmode="decimal" placeholder="en lugar de USL − LSL"></label>
         <label class="field" data-methods="cruzado anidado" title="Desviación estándar histórica del proceso. Agrega la columna % Proceso: compara el sistema de medición contra la variación real del proceso."><span>Sigma histórica <span class="opt">(opcional)</span></span>
@@ -542,20 +549,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206b"></script>
-<script src="assets/js/design.js?v=20261206b"></script>
-<script src="assets/js/stats.js?v=20261206b"></script>
-<script src="assets/js/anova.js?v=20261206b"></script>
-<script src="assets/js/anova-nested.js?v=20261206b"></script>
-<script src="assets/js/attribute.js?v=20261206b"></script>
-<script src="assets/js/report.js?v=20261206b"></script>
-<script src="assets/js/mls.js?v=20261206b"></script>
-<script src="assets/js/interval.js?v=20261206b"></script>
-<script src="assets/js/normalidad.js?v=20261206b"></script>
-<script src="assets/js/capacidad.js?v=20261206b"></script>
-<script src="assets/js/paste.js?v=20261206b"></script>
-<script src="assets/js/charts.js?v=20261206b"></script>
-<script src="assets/js/guide.js?v=20261206b"></script>
-<script src="assets/js/app.js?v=20261206b"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206c"></script>
+<script src="assets/js/design.js?v=20261206c"></script>
+<script src="assets/js/stats.js?v=20261206c"></script>
+<script src="assets/js/anova.js?v=20261206c"></script>
+<script src="assets/js/anova-nested.js?v=20261206c"></script>
+<script src="assets/js/attribute.js?v=20261206c"></script>
+<script src="assets/js/report.js?v=20261206c"></script>
+<script src="assets/js/mls.js?v=20261206c"></script>
+<script src="assets/js/interval.js?v=20261206c"></script>
+<script src="assets/js/normalidad.js?v=20261206c"></script>
+<script src="assets/js/capacidad.js?v=20261206c"></script>
+<script src="assets/js/paste.js?v=20261206c"></script>
+<script src="assets/js/charts.js?v=20261206c"></script>
+<script src="assets/js/guide.js?v=20261206c"></script>
+<script src="assets/js/app.js?v=20261206c"></script>
 </body>
 </html>

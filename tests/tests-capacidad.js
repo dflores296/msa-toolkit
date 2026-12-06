@@ -152,6 +152,50 @@
     assert(pend.some(function (x) { return x[1] === '30 mediciones individuales'; }), JSON.stringify(pend));
   });
 
+  /* El ejemplo de JASP 0.19 que corrió David Flores el 6-dic-2026: 15 datos
+     en una columna, subgrupos de 5, LSL 0 y USL 10, carta X-barra y s. Las
+     cifras de la derecha son las que publica JASP, con sus decimales. */
+  var JASP = [5, 7, 8, 5, 4, 5, 4, 6, 6, 7, 6, 8, 5, 8, 7];
+  function jaspRows() { return JASP.map(function (v, i) { return { part: 'S' + (Math.floor(i / 5) + 1), value: v }; }); }
+
+  test('capacidad X-barra/s: coincide con lo que publica JASP', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10, within: 'sbar' });
+    assert(r.meta.chart === 'Xbar-S', 'carta X-barra y s');
+    near(r.sigmaWithin, 1.449, 5e-4, 'σ dentro');
+    near(r.sigmaOverall, 1.387, 5e-4, 'σ total');
+    near(r.within.p, 1.15, 5e-3, 'Cp');
+    near(r.within.lower, 1.395, 5e-4, 'CPL');
+    near(r.within.k, 0.905, 5e-4, 'Cpk');
+    near(r.overall.p, 1.202, 5e-4, 'Pp');
+    near(r.overall.k, 0.945, 5e-4, 'Ppk');
+    near(r.ppmWithin.below, 14.214, 5e-3, 'PPM < LSL esperadas, corto plazo');
+    near(r.ppmWithin.above, 3325.739, 5e-3, 'PPM > USL esperadas, corto plazo');
+    near(r.ppmOverall.total, 2291.463, 5e-3, 'PPM esperadas, largo plazo');
+    near(r.charts.location.ucl, 8.011, 5e-4, 'LSC de X-barra');
+    near(r.charts.location.lcl, 4.122, 5e-4, 'LIC de X-barra');
+    near(r.charts.dispersion.center, 1.362, 5e-4, 's-barra');
+    near(r.charts.dispersion.ucl, 2.846, 5e-4, 'LSC de s');
+    assert(r.charts.dispersion.lcl === 0, 'LIC de s = 0 con subgrupos de 5');
+    near(r.normality.a2, 0.495, 5e-4, 'AD');
+    near(r.normality.p, 0.182, 5e-4, 'p de AD');
+  });
+
+  test('capacidad: c4 y las constantes de la carta s coinciden con las tablas', function () {
+    near(C.c4(2), 0.7979, 1e-4, 'c4(2)');
+    near(C.c4(5), 0.9400, 1e-4, 'c4(5)');
+    near(C.c4(10), 0.9727, 1e-4, 'c4(10)');
+    var k5 = C.sConstants(5);
+    near(k5.A3, 1.427, 1e-3, 'A3(5)'); near(k5.B4, 2.089, 1e-3, 'B4(5)'); assert(k5.B3 === 0, 'B3(5) = 0');
+    var k10 = C.sConstants(10);
+    near(k10.B3, 0.284, 1e-3, 'B3(10)'); near(k10.B4, 1.716, 1e-3, 'B4(10)');
+  });
+
+  test('capacidad: R-barra/d2 es el método por omisión', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10 });
+    assert(r.meta.chart === 'Xbar-R', 'carta X-barra y R');
+    near(r.sigmaWithin, 1.4330753797649756, 1e-12, 'σ dentro = R-barra / d2');
+  });
+
   test('capacidad: datos no normales se publican sin clasificar', function () {
     var skew = [];
     for (var i = 0; i < 60; i++) skew.push(Math.round(100 * Math.exp(((i * 37) % 60) / 60 * 2.2 - 1.1)) / 100);

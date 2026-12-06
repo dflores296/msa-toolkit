@@ -679,7 +679,7 @@
     var ch = result.charts;
     var isI = ch.kind === 'I-MR';
     controlChart('chartCapLocation', ch.location, isI ? 'Medición' : 'Promedio');
-    controlChart('chartCapDispersion', ch.dispersion, isI ? 'Rango móvil' : 'Rango');
+    controlChart('chartCapDispersion', ch.dispersion, isI ? 'Rango móvil' : ch.kind === 'Xbar-S' ? 'Desviación' : 'Rango');
 
     /* Histograma */
     var v = ch.values.slice().sort(function (a, b) { return a - b; });

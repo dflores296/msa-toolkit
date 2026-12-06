@@ -155,9 +155,14 @@ Para mediciones del proceso **en orden de tiempo**: subgrupos del mismo tamaño
 un solo operador oculto: cada renglón es un subgrupo y cada columna una
 medición.
 
-- **σ dentro**: R-barra / d2 con subgrupos, MR-barra / 1.128 con individuales,
-  como el manual AIAG de SPC. **σ total**: desviación estándar de todas las
-  mediciones.
+- **σ dentro**: con subgrupos se elige el método. Por omisión, R-barra / d2 con
+  carta X-barra y R, como el manual AIAG de SPC; o s-barra / c4 con carta
+  X-barra y s, como JASP. Con individuales, MR-barra / 1.128. **σ total**:
+  desviación estándar de todas las mediciones.
+- **Captura en una columna**: una columna pegada en la primera celda (o un CSV
+  con solo la columna medición) se reparte en subgrupos del tamaño elegido, en
+  el orden en que viene. Lo que no completa el último subgrupo queda fuera y
+  se dice qué valores fueron.
 - **Estabilidad**: prueba 1 (un punto fuera de los límites) en las dos cartas
   y prueba 2 (9 puntos seguidos del mismo lado de la línea central) en la de
   posición, como las pruebas 1 y 2 de Minitab.
@@ -171,7 +176,13 @@ medición.
 
 ### Contra qué se valida
 
-Una implementación independiente en Python (NumPy y SciPy 1.18) con las mismas
+**Contra JASP**: el ejemplo de 15 datos en subgrupos de 5 (LSL 0, USL 10) da
+con la carta X-barra y s las mismas cifras que publica JASP: σ dentro 1.449,
+Cpk 0.905, Ppk 0.945, PPM esperadas, límites de las dos cartas y
+Anderson-Darling. Con R-barra / d2, σ dentro sale 1.433: la diferencia es del
+método, no un error.
+
+Además, una implementación independiente en Python (NumPy y SciPy 1.18) con las mismas
 fórmulas, sobre dos conjuntos: 25 subgrupos de 5 (con una señal real en el
 subgrupo 16) y 30 individuales. Coinciden σ dentro, σ total, Cp, Cpk, Pp, Ppk,
 PPM esperadas, A² y los límites de la carta. Más propiedades: cambiar de

@@ -774,8 +774,9 @@
     $('captureSection').hidden = false;
     syncGenerateLabel();
     $('captureCount').textContent = cap
-      ? partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
-        ' = ' + (partsPerOperator() * state.replicates) + ' mediciones'
+      ? (state.replicates === 1 ? partsPerOperator() + ' mediciones individuales'
+         : partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
+           ' = ' + (partsPerOperator() * state.replicates) + ' mediciones')
       : ops.length + (isAttribute() ? ' evaluadores × ' : ' operadores × ') +
         partsPerOperator() + ' ' + words.countLabel + ' × ' + state.replicates + ' ' + words.repCountLabel +
         ' = ' + (ops.length * partsPerOperator() * state.replicates) +
@@ -861,6 +862,22 @@
           return;
         }
 
+        /* Capacidad: una sola columna pegada en la primera celda, con mas
+           valores que renglones, es la columna de datos completa (como la
+           captura de JASP): se reparte en subgrupos del tamano elegido, en el
+           orden en que viene. */
+        var colCells = MSAPaste.grid(text);
+        var oneColumn = colCells.length > 1 && colCells.every(function (l) { return l.length === 1; });
+        if (isCapability() && oneColumn && inputs().indexOf(inp) === 0 &&
+            (state.replicates === 1 ? colCells.length !== state.parts.length : colCells.length > state.parts.length)) {
+          try {
+            loadCapabilityColumn(colCells.map(function (l) { return l[0]; }), 'pegada');
+          } catch (e) {
+            showMessages($('configMsg'), ['No se pudo repartir la columna pegada: ' + e.message], []);
+          }
+          return;
+        }
+
         /* Por posicion, como siempre. Si el bloque trae columnas de nombres a
            la izquierda pero no es un estudio completo (las piezas de un solo
            operador, por ejemplo), esas columnas se saltan: antes el texto
@@ -882,6 +899,42 @@
       i.addEventListener('input', validateLive);
       if (i.tagName === 'SELECT') i.addEventListener('change', validateLive);
     });
+  }
+
+  /* Capacidad desde una sola columna (pegada o importada): los valores se
+     reparten en subgrupos del tamano elegido, en el orden en que vienen. Lo
+     que no completa un subgrupo al final se deja fuera y se dice cuales
+     valores fueron: nada se pierde callado. */
+  function loadCapabilityColumn(raw, origin) {
+    var vals = raw.map(function (v) { return String(v || '').trim(); }).filter(function (v) { return v !== ''; });
+    var numeric = function (v) { return isFinite(Number(v.replace(',', '.'))); };
+    var header = vals.length && !numeric(vals[0]) ? vals.shift() : null;
+    var bad = vals.filter(function (v) { return !numeric(v); });
+    if (bad.length) throw new Error('la columna trae valores que no son números: ' + bad.slice(0, 3).join(', '));
+    var L = sizeLimits();
+    var n = clamp(parseInt($('numReplicates').value, 10), L.repMin, L.repMax, L.repDefault);
+    var k = Math.floor(vals.length / n);
+    if (k < 2) throw new Error('con ' + vals.length + ' valores no alcanzan 2 subgrupos de ' + n + '.');
+    if (k > L.partMax) throw new Error('salen ' + k + ' subgrupos y el máximo es ' + L.partMax + '.');
+    var rows = [];
+    for (var g = 0; g < k; g++) {
+      for (var j = 0; j < n; j++) {
+        rows.push({ operator: 'Proceso', part: 'Subgrupo ' + (g + 1), replicate: j + 1, value: vals[g * n + j] });
+      }
+    }
+    var extra = vals.slice(k * n);
+    var notes = [n === 1
+      ? 'Columna ' + origin + ': ' + k + ' mediciones individuales, en el orden en que vienen.'
+      : 'Columna ' + origin + ': ' + vals.length + ' mediciones repartidas en ' + k + ' subgrupos de ' + n +
+        ', en el orden en que vienen (las ' + n + ' primeras son el subgrupo 1, y así).'];
+    if (header) notes.push('Se descartó "' + header + '": es el título de la columna, no una medición.');
+    if (extra.length) {
+      notes.push('Sobr' + (extra.length === 1 ? 'ó 1 medición' : 'aron ' + extra.length + ' mediciones') +
+        ' al final (' + extra.join(', ') + ') que no completa' + (extra.length === 1 ? '' : 'n') +
+        ' un subgrupo de ' + n + (extra.length === 1 ? ': quedó fuera del estudio.' : ': quedaron fuera del estudio.'));
+    }
+    state.parts = [];
+    loadPayload({ method: 'capacidad', data: rows }, notes);
   }
 
   function collectRows() {
@@ -914,7 +967,7 @@
    * ------------------------------------------------------------------ */
   var STAMP_FIELDS = ['alpha', 'interactionMode', 'svMultiplier', 'fDenominator',
                       'lsl', 'usl', 'tolerance', 'processMean', 'historicalSigma',
-                      'categories', 'rejectCategory', 'confLevel'];
+                      'categories', 'rejectCategory', 'confLevel', 'withinMethod'];
 
   /** Huella de lo que hay AHORA en pantalla. Barata: solo lee valores. */
   function captureStamp() {
@@ -1067,7 +1120,7 @@
          tolerancia contra la cual comparar una dispersion que no existe. */
       opts = { categories: parseCategories(), rejectCategory: $('rejectCategory').value };
     } else if (isCapability()) {
-      opts = { lsl: specs.values.lsl, usl: specs.values.usl };
+      opts = { lsl: specs.values.lsl, usl: specs.values.usl, within: $('withinMethod').value };
     } else {
       opts = {
         studyVarMultiplier: Number($('svMultiplier').value),
@@ -1530,6 +1583,8 @@
     pp: 'Lo mismo que Cp, con la variación total (6 σ total).'
   };
 
+  var CHART_NAME = { 'I-MR': 'I-MR', 'Xbar-R': 'X-barra y R', 'Xbar-S': 'X-barra y s' };
+
   function capTag(t, fallback) {
     if (t) return { level: t.level, short: BAND_SHORT[t.level] };
     return fallback ? { level: 'warn', short: fallback } : null;
@@ -1574,7 +1629,8 @@
       h.push(supportItem('Cp', k2(r.within.p), null, 'σ dentro = ' + num(r.sigmaWithin, 4), CAP_HELP.cp));
       h.push(supportItem('Pp', k2(r.overall.p), null, 'σ total = ' + num(r.sigmaOverall, 4), CAP_HELP.pp));
     } else {
-      h.push(supportItem('σ dentro', num(r.sigmaWithin, 4), null, r.meta.chart === 'I-MR' ? 'Rango móvil / 1.128' : 'Rango promedio / d2'));
+      h.push(supportItem('σ dentro', num(r.sigmaWithin, 4), null, r.meta.chart === 'I-MR' ? 'Rango móvil / 1.128'
+        : r.meta.chart === 'Xbar-S' ? 'Desviación promedio / c4' : 'Rango promedio / d2'));
       h.push(supportItem('σ total', num(r.sigmaOverall, 4), null, 'Desviación estándar de los datos'));
     }
     if (hasSpec) {
@@ -1631,7 +1687,7 @@
       '<tr><td>Sesgo / curtosis en exceso</td><td class="num">' + k2(m.skewness) + ' / ' + k2(m.kurtosis) + '</td></tr>' +
       '<tr><td>Anderson-Darling</td><td class="num">A² = ' + (isNaN(r.normality.a2) ? '-' : r.normality.a2.toFixed(3)) +
         (isNaN(r.normality.p) ? '' : r.normality.p < 0.001 ? ', p < 0.001' : ', p = ' + r.normality.p.toFixed(3)) + '</td></tr>' +
-      '<tr><td>Carta de control</td><td class="num">' + (r.meta.chart === 'I-MR' ? 'I-MR' : 'X-barra y R') + ', ' +
+      '<tr><td>Carta de control</td><td class="num">' + CHART_NAME[r.meta.chart] + ', ' +
         (r.stable ? 'sin señales' : (r.charts.location.signals.length + r.charts.dispersion.signals.length) + ' señales') + '</td></tr>' +
       '</tbody>';
     $('capStatsTable').innerHTML = t3;
@@ -1639,7 +1695,8 @@
     $('resultNotes').innerHTML = r.notes.map(function (n) { return '<p class="note">Nota. ' + esc(n) + '</p>'; }).join('');
     var loc = $('capLocTitle'), dis = $('capDisTitle');
     if (loc) loc.textContent = r.meta.chart === 'I-MR' ? 'Carta de individuales (I)' : 'Carta X-barra';
-    if (dis) dis.textContent = r.meta.chart === 'I-MR' ? 'Carta de rango móvil (MR)' : 'Carta R';
+    if (dis) dis.textContent = r.meta.chart === 'I-MR' ? 'Carta de rango móvil (MR)'
+                             : r.meta.chart === 'Xbar-S' ? 'Carta s' : 'Carta R';
   }
 
   /** `tag` llega ya reducido a {level, short}, o como assessment crudo. */
@@ -2372,6 +2429,12 @@
     var iStd = idxOf(head, ['estandar', 'estándar', 'standard', 'referencia', 'reference', 'verdad']);
     var iRep = idxOf(head, ['replica', 'réplica', 'replicate', 'repeticion', 'repetición']);
     /* Capacidad no tiene operadores: basta subgrupo (o pieza) y medicion. */
+    /* Una sola columna de mediciones, sin subgrupo: se reparte con el tamano
+       de subgrupo elegido, como la captura en una columna de JASP. */
+    if (isCapability() && iPt < 0 && iVal >= 0) {
+      loadCapabilityColumn(lines.slice(1).map(function (l) { return splitCSV(l, sep)[iVal]; }), 'importada');
+      return;
+    }
     var noOp = iOp < 0 && isCapability();
     if ((iOp < 0 && !noOp) || iPt < 0 || iVal < 0) {
       throw new Error('se esperan columnas operador, pieza y medición o clasificación ' +

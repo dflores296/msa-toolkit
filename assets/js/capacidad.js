@@ -41,6 +41,17 @@
     for (var i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m);
     return Math.sqrt(s / (a.length - 1));
   }
+  /* Constante c4(n): E[s] = c4 sigma para muestras normales de tamano n.
+     Con ella salen las de la carta X-barra y s (A3, B3, B4). */
+  function c4(n) {
+    var lg = global.MSAStats.logGamma;
+    return Math.sqrt(2 / (n - 1)) * Math.exp(lg(n / 2) - lg((n - 1) / 2));
+  }
+  function sConstants(n) {
+    var c = c4(n), w = 3 * Math.sqrt(1 - c * c) / c;
+    return { c4: c, A3: 3 / (c * Math.sqrt(n)), B3: Math.max(0, 1 - w), B4: 1 + w };
+  }
+
   function num(v) {
     if (v === null || v === undefined || String(v).trim() === '') return null;
     var x = Number(String(v).trim().replace(',', '.'));
@@ -142,7 +153,11 @@
   /* ------------------------------------------------------------------------
    * compute(rows, options)
    *   options: lsl, usl (al menos uno para los indices), target (opcional),
-   *            conf (0.95 por omision, para el intervalo de Cpk y Ppk).
+   *            conf (0.95 por omision, para el intervalo de Cpk y Ppk),
+   *            within: 'rbar' (R-barra / d2 y carta X-barra y R, como el
+   *                    manual AIAG de SPC; por omision) o 'sbar' (s-barra / c4
+   *                    y carta X-barra y s, como JASP). Con individuales no
+   *                    aplica: siempre MR-barra / 1.128.
    * ----------------------------------------------------------------------*/
   function compute(rows, options) {
     options = options || {};
@@ -175,6 +190,17 @@
                    ucl: mu + 3 * sigmaWithin, lcl: mu - 3 * sigmaWithin, labels: names.slice() };
       dispersion = { label: 'Rango móvil', values: [null].concat(mr), center: mrBar,
                      ucl: CTRL[2].D4 * mrBar, lcl: 0, labels: names.slice() };
+    } else if (options.within === 'sbar') {
+      chartKind = 'Xbar-S';
+      var sc = sConstants(size);
+      var meansS = groups.map(mean);
+      var sds = groups.map(sd);
+      var sBar = mean(sds), xbbS = mean(meansS);
+      sigmaWithin = sBar / sc.c4;
+      location = { label: 'Promedio del subgrupo', values: meansS, center: xbbS,
+                   ucl: xbbS + sc.A3 * sBar, lcl: xbbS - sc.A3 * sBar, labels: names.slice() };
+      dispersion = { label: 'Desviación del subgrupo', values: sds, center: sBar,
+                     ucl: sc.B4 * sBar, lcl: sc.B3 * sBar, labels: names.slice() };
     } else {
       chartKind = 'Xbar-R';
       var c = CTRL[size];
@@ -242,7 +268,11 @@
     }
     notes.push(size === 1
       ? 'σ dentro = rango móvil promedio / 1.128 (mediciones individuales, carta I-MR).'
-      : 'σ dentro = rango promedio / d2, con d2 = ' + CTRL[size].d2 + ' para subgrupos de ' + size + ' (carta X-barra y R).');
+      : chartKind === 'Xbar-S'
+        ? 'σ dentro = desviación estándar promedio de los subgrupos / c4, con c4 = ' + sConstants(size).c4.toFixed(4) +
+          ' para subgrupos de ' + size + ' (carta X-barra y s, como JASP).'
+        : 'σ dentro = rango promedio / d2, con d2 = ' + CTRL[size].d2 + ' para subgrupos de ' + size +
+          ' (carta X-barra y R, como el manual AIAG de SPC).');
     notes.push('σ total = desviación estándar de las ' + N + ' mediciones. En las tablas, «corto plazo» ' +
       'usa σ dentro (Cp, Cpk) y «largo plazo» usa σ total (Pp, Ppk).');
     notes.push('Pruebas de estabilidad: 1) un punto fuera de los límites de control, en las dos cartas; ' +
@@ -277,5 +307,6 @@
   function pfmt(p) { return p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3); }
 
   global.MSACapability = { compute: compute, validate: validate, indices: indices, LIMITS: LIMITS,
+                           c4: c4, sConstants: sConstants,
                            MIN_SUBGROUPS: MIN_SUBGROUPS, RUN_LENGTH: RUN_LENGTH };
 })(typeof window !== 'undefined' ? window : globalThis);

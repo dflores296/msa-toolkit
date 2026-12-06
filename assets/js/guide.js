@@ -158,7 +158,7 @@
       text: 'Opcional. Con LSL y USL, o con la tolerancia directa, aparece el % Tolerance. Sin ellos ' +
         'solo se juzga contra la variación del estudio.' },
 
-    { id: 'especificacion-capacidad', methods: ['capacidad'], target: '#lsl', fields: '#lsl, #usl',
+    { id: 'especificacion-capacidad', methods: ['capacidad'], target: '#lsl', fields: '#lsl, #usl, #withinMethod',
       title: 'Especificación',
       text: 'Con LSL, USL o los dos se calculan Cp, Cpk, Pp y Ppk. Sin ellos solo salen la carta de ' +
         'control y la distribución de los datos.' },

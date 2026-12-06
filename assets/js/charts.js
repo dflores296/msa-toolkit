@@ -130,6 +130,37 @@
   };
   if (global.Chart) global.Chart.register(limitLabels);
 
+  /* Lo mismo para lineas verticales (LSL y USL del histograma): el rotulo va
+     arriba, del lado de adentro de la especificacion. */
+  var specLabels = {
+    id: 'specLabels',
+    afterDatasetsDraw: function (chart, args, opts) {
+      var items = (opts && opts.items) || [];
+      var area = chart.chartArea, x = chart.scales.x;
+      if (!items.length || !area || !x) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '600 10px ' + (themeVar('--sans', '') || 'sans-serif');
+      ctx.textBaseline = 'top';
+      items.forEach(function (it) {
+        if (!isFinite(it.value)) return;
+        var px = x.getPixelForValue(it.value);
+        if (px < area.left || px > area.right) return;
+        var w = ctx.measureText(it.text).width, right = it.side === 'left';
+        var tx = right ? px - 4 : px + 4;
+        ctx.textAlign = right ? 'right' : 'left';
+        ctx.fillStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(right ? tx - w - 2 : tx - 2, area.top + 2, w + 4, 12);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.text, tx, area.top + 3);
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(specLabels);
+
   /* Plugin: diagrama de caja. Chart.js no trae boxplot y no vamos a cargar un
      paquete extra (la app corre sin conexion), asi que la caja Q1-Q3 se dibuja
      como barra flotante -el propio Chart.js soporta datos [min, max]- y este
@@ -769,7 +800,14 @@
       data: { datasets: sets },
       options: baseOptions({
         interaction: { mode: 'nearest', intersect: false },
-        plugins: { tooltip: { callbacks: { label: function (item) {
+        plugins: {
+          /* LSL y USL se rotulan sobre su línea; la leyenda queda para las curvas. */
+          legend: { labels: { filter: function (it) { return !/^(LSL|USL) =/.test(it.text); } } },
+          specLabels: { items: [
+            lsl === null ? null : { value: lsl, text: 'LSL ' + fmt6(lsl), color: SEM_BAD(), side: 'right' },
+            usl === null ? null : { value: usl, text: 'USL ' + fmt6(usl), color: SEM_BAD(), side: 'left' }
+          ].filter(Boolean) },
+          tooltip: { callbacks: { label: function (item) {
           if (item.datasetIndex !== 0) return item.dataset.label;
           var q = bins[item.dataIndex];
           return q.n + ' mediciones entre ' + fmt(q.x0) + ' y ' + fmt(q.x1);

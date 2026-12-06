@@ -105,17 +105,19 @@
     return l === null ? null : { level: l, label: labels[l] };
   }
 
-  var KAPPA_LABELS = { ok: 'Aceptable (mayor que 0.75)',
-                       warn: 'Condicional (0.40 a 0.75)',
-                       bad: 'No aceptable (menor que 0.40)' };
+  /* Las bandas se escriben como las aplica level(): sin traslape en las
+     fronteras (0.75 es Aceptable; 0.40, Condicional; 2 % de fuga, Aceptable). */
+  var KAPPA_LABELS = { ok: 'Aceptable (0.75 o más)',
+                       warn: 'Condicional (0.40 a menos de 0.75)',
+                       bad: 'No aceptable (menos de 0.40)' };
   var PCT_LABELS   = { ok: 'Aceptable (90 % o más)',
-                       warn: 'Condicional (80 a 90 %)',
+                       warn: 'Condicional (80 a menos de 90 %)',
                        bad: 'No aceptable (menos de 80 %)' };
   var MISS_LABELS  = { ok: 'Aceptable (2 % o menos)',
-                       warn: 'Condicional (2 a 5 %)',
+                       warn: 'Condicional (más de 2 a 5 %)',
                        bad: 'No aceptable (más de 5 %)' };
   var FA_LABELS    = { ok: 'Aceptable (5 % o menos)',
-                       warn: 'Condicional (5 a 10 %)',
+                       warn: 'Condicional (más de 5 a 10 %)',
                        bad: 'No aceptable (más de 10 %)' };
 
   /* ------------------------------------------------------------------------

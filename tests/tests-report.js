@@ -446,4 +446,46 @@
     });
   });
 
+
+  /* --- Encabezado impreso y dictamen (rediseño del reporte, 6-dic-2026) --- */
+  test('encabezado impreso: solo condiciones del estudio, ninguna cifra del resultado', function () {
+    var rows = R.printRows(crossedResult(), CTX_CRUZADO);
+    var l = labels(rows);
+    assert(l.indexOf('Especificación') >= 0 && l.indexOf('Modelo') >= 0, l.join(' | '));
+    assert(l.indexOf('% Study Variation (GRR)') < 0 && l.indexOf('Categorías distintas') < 0, l.join(' | '));
+    var at = labels(R.printRows(attributeResult(), CTX_ATRIB));
+    assert(at.indexOf('Kappa (Fleiss)') < 0 && at.indexOf('Categorías') >= 0, at.join(' | '));
+    var st = labels(R.printRows(crossedResult(), Object.assign({ stale: true }, CTX_CRUZADO)));
+    assert(st.indexOf('Estado') >= 0, 'el estado caduco sigue en el encabezado');
+  });
+
+  test('dictamen R&R: cifra, banda del criterio y NDC, sin recomendaciones', function () {
+    var r = crossedResult();
+    var v = R.verdict(r, CTX_CRUZADO);
+    assert(v.indexOf(r.metrics.pctStudyVar.toFixed(2) + ' % de Study Variation') >= 0, v);
+    assert(v.indexOf(r.assessment.studyVar.label) >= 0, v);
+    assert(/NDC de \d+/.test(v), v);
+    assert(!/debe|conviene|recomienda|mejorar/i.test(v), 'no recomienda: ' + v);
+    assert(R.verdict(r, Object.assign({ stale: true }, CTX_CRUZADO)) === null, 'caduco: sin dictamen');
+    assert(R.verdict(null) === null, 'sin resultado: sin dictamen');
+  });
+
+  test('dictamen atributos: efectividad, fuga, falsa alarma y kappa con su banda', function () {
+    var v = R.verdict(attributeResult(), CTX_ATRIB);
+    assert(/Efectividad/.test(v) && /Fuga/.test(v) && /Falsa alarma/.test(v) && /Kappa de/.test(v), v);
+    var sin = R.verdict(attributeResult({ noStandard: true }), CTX_ATRIB);
+    assert(/Concordancia entre evaluadores/.test(sin) && !/Efectividad/.test(sin), sin);
+  });
+
+  test('dictamen capacidad: el texto aprobado en el rediseño', function () {
+    var vals = [10.03, 9.94, 10.08, 10.12, 10.01, 9.89, 10.05, 10.17, 9.99, 9.96, 10.10, 10.02, 9.81, 9.93, 10.04,
+                10.14, 10.06, 9.98, 10.20, 10.09, 9.91, 10.00, 10.13, 10.07, 9.95, 10.26, 10.11, 9.97, 10.15, 10.02];
+    var r = global.MSACapability.compute(vals.map(function (v, i) { return { part: String(i + 1), value: v }; }),
+      { lsl: 9.65, usl: 10.35, target: 10 });
+    assert(R.verdict(r) === 'Capacidad de corto plazo por debajo del criterio de referencia: Cpk de 0.91 frente a ' +
+      'un mínimo de 1.00. Ninguna de las 30 mediciones quedó fuera de especificación. A largo plazo, Ppk de ' +
+      '1.04, en la banda Condicional.', R.verdict(r));
+    var sinSpec = global.MSACapability.compute(vals.map(function (v, i) { return { part: String(i + 1), value: v }; }), {});
+    assert(R.verdict(sinSpec) === null, 'sin especificación no hay dictamen');
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

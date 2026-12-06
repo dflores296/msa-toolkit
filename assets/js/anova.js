@@ -401,11 +401,10 @@
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
-        decompositionError.toExponential(2) + '). Revisa los datos capturados.');
+        decompositionError.toExponential(2) + ').');
     }
     if (ndc !== null && ndc < 5) {
-      result.warnings.push('NDC = ' + ndc + ' (menor que 5): el sistema no separa las piezas. ' +
-        'Revisa la resolución del instrumento y las piezas elegidas.');
+      result.warnings.push('NDC = ' + ndc + ': menor que el mínimo de 5 del criterio AIAG.');
     }
     if (tol === null) {
       result.warnings.push('Sin LSL/USL ni tolerancia directa: no se calcula % Tolerance (P/T).');
@@ -703,8 +702,7 @@
       w.push('Estudio no concluyente: los datos no contienen información suficiente para estimar ' +
         'la repetibilidad. Las ' + d.measurements + ' mediciones son el mismo valor, así que no hay ' +
         'variación de ninguna clase que repartir. Esto no dice que el instrumento sea bueno ni malo: ' +
-        'dice que este estudio no lo evalúa. Revisa que las piezas cubran el rango del proceso y que ' +
-        'la captura no se haya rellenado con un solo número.');
+        'dice que este estudio no lo evalúa.');
     } else if (d.state === 'censurado') {
       w.push('La repetibilidad no es medible con estos datos: en las ' + d.cells + ' celdas ' +
         'operador-pieza, ninguna réplica difirió de otra. El %GRR de 0 % es una COTA, no un ' +

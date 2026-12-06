@@ -595,12 +595,13 @@ interpretacion), no repetida en cada tarjeta.
 
 ### Pie de grafica
 
-Una sola oracion que dice **que buscar**, no que es la grafica:
+Una sola oracion que dice **que se grafica y que son las lineas**, sin
+interpretar (rediseño del reporte, 6-dic-2026):
 
-> Puntos fuera de limites indican inconsistencia al repetir la medicion.
+> Rango de las réplicas de cada pieza, agrupado por operador. Líneas: R-barra y límites de control.
 
-Cada pie se sostiene solo: no supone que el lector venga de la grafica anterior
-("Aqui SI se buscan..." es incorrecto), ni explica la teoria — eso va en Notas.
+No se dice que buscar ni que significaria encontrarlo ("Puntos fuera de limites
+indican..." es incorrecto). Cada pie se sostiene solo y no explica la teoria.
 
 ---
 
@@ -819,3 +820,19 @@ usarla; la confirmación avisa qué se va a perder.**
   paso o en el asistente. Una regla se dice una vez, donde se captura.
 - Las confirmaciones dicen qué se pierde y terminan con la pregunta de la
   acción («¿Cambiar de método?»), no con «Continuar?».
+
+### Reporte: describir, no sugerir (rediseño aprobado, 6-dic-2026)
+
+- El reporte dice lo que salió de los datos y con qué criterio se juzgó. No
+  recomienda («revisa», «conviene», «utiliza estos resultados para…»).
+- **Dictamen**: una línea al final de la tarjeta principal, con la cifra, la
+  banda del criterio y, en capacidad, cuántas mediciones quedaron fuera de
+  especificación. Sale de `MSAReport.verdict`.
+- Los criterios se escriben sin traslape en las fronteras: «1.00 a menos de
+  1.33», «0.40 a menos de 0.75», «más de 2 a 5 %». Se llaman **criterio de
+  referencia**.
+- El encabezado impreso lleva solo las condiciones del estudio
+  (`MSAReport.printRows`); las cifras salen una vez, en tarjetas y dictamen.
+- «Método y notas» define cada indicador y su criterio; no lleva consejos de uso.
+- Impresión: los paneles corren sin hoja nueva cada uno; el anexo va en su hoja,
+  en columnas cuando es largo.

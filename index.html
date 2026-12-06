@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206e">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -403,60 +403,57 @@
             <div class="charts">
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Componentes de variación</h3>
                 <div class="holder"><canvas id="chartComponents"></canvas></div>
-                <p class="cap">Comparación de las tres bases porcentuales por fuente.</p></div>
+                <p class="cap">Porcentaje de cada fuente en las tres bases: Study Variation, Contribución y Tolerance.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Carta R por operador</h3>
                 <div class="holder"><canvas id="chartR"></canvas></div>
-                <p class="cap">Puntos fuera de límites indican inconsistencia al repetir la medición.</p></div>
+                <p class="cap">Rango de las réplicas de cada pieza, agrupado por operador. Líneas: R-barra y límites de control.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Carta X-barra por operador</h3>
                 <div class="holder"><canvas id="chartXbar"></canvas></div>
-                <p class="cap">Puntos fuera de límites indican que el instrumento distingue las piezas.</p></div>
+                <p class="cap">Promedio de las réplicas de cada pieza, agrupado por operador. Líneas: promedio general y límites de control.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Mediciones por operador</h3>
                 <div class="holder"><canvas id="chartByOperator"></canvas></div>
-                <p class="cap">Cajas desplazadas entre si indican reproducibilidad pobre.</p></div>
+                <p class="cap">Mediciones de cada operador: caja del primer al tercer cuartil y mediana.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Rangos por operador</h3>
                 <div class="holder"><canvas id="chartRangesByOperator"></canvas></div>
-                <p class="cap">Rangos altos señalan al operador que repite con menos consistencia.</p></div>
+                <p class="cap">Rango de las réplicas de cada pieza, por operador.</p></div>
               <div class="card chart-box" data-methods="cruzado"><h3>Rangos por pieza</h3>
                 <div class="holder"><canvas id="chartRangesByPart"></canvas></div>
-                <p class="cap">Rangos altos señalan a la pieza más difícil de medir.</p></div>
+                <p class="cap">Rango de las réplicas de cada operador, por pieza.</p></div>
               <div class="card chart-box" data-methods="cruzado"><h3>Promedio de medición por pieza</h3>
                 <div class="holder"><canvas id="chartPartMeans"></canvas></div>
-                <p class="cap">Un perfil plano significa que las piezas no cubren la variación del proceso.</p></div>
+                <p class="cap">Promedio de todas las mediciones de cada pieza.</p></div>
               <div class="card chart-box" data-methods="cruzado"><h3>Interacción operador × pieza</h3>
                 <div class="holder"><canvas id="chartInteraction"></canvas></div>
-                <p class="cap">Líneas cruzadas o no paralelas sugieren interacción real.</p></div>
+                <p class="cap">Promedio de cada operador en cada pieza, una línea por operador.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Residuos: gráfica normal</h3>
                 <div class="holder"><canvas id="chartResidualQQ"></canvas></div>
-                <p class="cap">Puntos sobre la recta: residuos con forma normal. Curvas en los extremos indican colas largas o datos atípicos.</p></div>
+                <p class="cap">Residuos ordenados contra el cuantil normal. Recta: normal con la desviación estándar de los residuos.</p></div>
               <div class="card chart-box" data-methods="cruzado anidado"><h3>Residuos contra ajustados</h3>
                 <div class="holder"><canvas id="chartResidualFit"></canvas></div>
-                <p class="cap">Una nube pareja alrededor de cero es lo esperado. Si se abre en embudo, el error cambia con el tamaño de la medición.</p></div>
+                <p class="cap">Residuo de cada medición contra su valor ajustado. Línea: cero.</p></div>
 
               <div class="card chart-box" data-methods="capacidad"><h3 id="capLocTitle">Carta X-barra</h3>
                 <div class="holder"><canvas id="chartCapLocation"></canvas></div>
-                <p class="cap">Puntos fuera de los límites o rachas largas de un lado son señales de inestabilidad.</p></div>
+                <p class="cap">Mediciones o promedios de subgrupo en orden de captura. Líneas: central y límites de control.</p></div>
               <div class="card chart-box" data-methods="capacidad"><h3 id="capDisTitle">Carta R</h3>
                 <div class="holder"><canvas id="chartCapDispersion"></canvas></div>
-                <p class="cap">Puntos sobre el límite superior: la variación dentro del subgrupo cambió en ese momento.</p></div>
+                <p class="cap">Dispersión de cada subgrupo (rango móvil con individuales). Líneas: promedio y límites de control.</p></div>
               <div class="card chart-box" data-methods="capacidad"><h3>Histograma contra la especificación</h3>
                 <div class="holder"><canvas id="chartCapHistogram"></canvas></div>
-                <p class="cap">Las curvas son la normal con σ dentro y con σ total. Las líneas verticales son LSL y USL.</p></div>
+                <p class="cap">Frecuencia de las mediciones. Curvas: normal con σ dentro y con σ total. Verticales: LSL y USL.</p></div>
               <div class="card chart-box" data-methods="capacidad"><h3>Gráfica de probabilidad normal</h3>
                 <div class="holder"><canvas id="chartCapProbability"></canvas></div>
-                <p class="cap">Puntos sobre la recta: datos con forma normal. Curvas en los extremos indican colas largas o asimetría.</p></div>
+                <p class="cap">Mediciones ordenadas contra el cuantil normal. Recta: normal con la media y σ total; banda al 95 %.</p></div>
 
               <div class="card chart-box" data-methods="atributos"><h3>Dentro del evaluador</h3>
                 <div class="holder"><canvas id="chartWithin"></canvas></div>
-                <p class="cap">Cada evaluador contra sí mismo. La barra vertical es el intervalo de
-                  confianza: si es ancha, el estudio trae pocas piezas para concluir.</p></div>
+                <p class="cap">Porcentaje de piezas en que cada evaluador dio la misma clasificación en todas sus réplicas. Barra vertical: intervalo de confianza.</p></div>
               <div class="card chart-box" data-methods="atributos"><h3>Evaluador contra el estándar</h3>
                 <div class="holder"><canvas id="chartVsStandard"></canvas></div>
-                <p class="cap">Repetirse no es acertar. Un evaluador puede salir bien arriba y bajar
-                  aquí: es consistente, pero consistentemente equivocado.</p></div>
+                <p class="cap">Porcentaje de piezas en que todas las réplicas de cada evaluador coinciden con el estándar. Barra vertical: intervalo de confianza.</p></div>
               <div class="card chart-box" data-methods="atributos"><h3>Fuga y falsa alarma</h3>
                 <div class="holder"><canvas id="chartErrorRates"></canvas></div>
-                <p class="cap">Los dos errores no cuestan lo mismo ni se juzgan igual: la fuga se mide
-                  contra 2 % y la falsa alarma contra 5 %.</p></div>
+                <p class="cap">Fuga y falsa alarma de cada evaluador. Criterio de referencia: fuga 2 % o menos; falsa alarma 5 % o menos.</p></div>
             </div>
           </div>
 
@@ -466,90 +463,47 @@
             <div class="table-scroll" style="margin-top:20px"><table id="capStatsTable"></table></div>
           </div>
 
-          <div class="tab-panel" data-panel="notas" data-print-title="Notas de interpretación" role="tabpanel" hidden>
+          <div class="tab-panel" data-panel="notas" data-print-title="Método y notas" role="tabpanel" hidden>
             <div id="resultNotes"></div>
-            <p style="font-size:13.5px;margin-top:16px" data-methods="atributos">
-              <strong>Cómo se lee un estudio por atributos.</strong> Aquí no hay varianza que repartir,
-              así que ninguna de las cifras del Gage R&amp;R aparece. Lo que se publica es esto:<br><br>
-              &bull; <strong>Dentro del evaluador</strong> es la repetibilidad: si le pones la misma pieza
-              tres veces, dice lo mismo las tres. Es lo único que se puede medir sin conocer la respuesta
-              correcta.<br><br>
-              &bull; <strong>Evaluador contra el estándar</strong> es lo que de verdad importa, y no es lo
-              mismo: alguien puede repetirse el 100 % de las veces y estar siempre equivocado. Si un
-              evaluador sale alto arriba y bajo aquí, no necesita más práctica, necesita recalibrar el
-              criterio.<br><br>
-              &bull; <strong>Entre evaluadores</strong> es la reproducibilidad: todos ven lo mismo en la
-              misma pieza. Sin estándar es lo máximo que el estudio alcanza a decir.<br><br>
-              &bull; <strong>Kappa</strong> descuenta el acuerdo que se explica por azar. Es la cifra que
-              delata un lote desbalanceado: si 45 de 50 piezas son buenas, contestar «pasa» a todo acierta
-              el 90 % sin mirar, y kappa lo baja a cero. Por eso AIAG pide una mezcla cercana a mitad y
-              mitad. Criterio: más de 0.75 aceptable, menos de 0.40 no aceptable.<br><br>
-              &bull; <strong>Fuga y falsa alarma</strong> son los dos errores, y no pesan igual. Una
-              pieza mala que pasa llega al cliente; una buena que se rechaza le cuesta a la planta. Por eso
-              los umbrales no son el mismo número: 2 % la fuga, 5 % la falsa alarma.<br><br>
-              Los intervalos de confianza son exactos (Clopper-Pearson). Con 20 o 30 piezas son anchos y
-              conviene mirarlos: un 95 % que va de 75 a 99 no es lo mismo que un 95 % firme.
-            </p>
-            <p style="font-size:13.5px;margin-top:16px" data-methods="anidado">
-              <strong>Qué cambia en el anidado.</strong> Los lotes están anidados dentro del operador:
-              cada operador midió los suyos, porque medir una pieza la destruye. De ahí salen varias cosas
-              que no aplican al cruzado:<br><br>
-              &bull; <strong>Las réplicas son piezas distintas.</strong> Nadie vuelve a medir lo que ya
-              rompió: las muestras de un lote son piezas físicas diferentes que se suponen idénticas. En las
-              tablas, <em>Pieza (Operador)</em> es el lote dentro del operador (Minitab también lo llama
-              <em>Part (Operator)</em>), <em>Pieza a pieza</em> es la variación entre lotes, y la
-              <em>Repetibilidad</em> lleva dentro, además del error del instrumento, cualquier diferencia
-              real entre las muestras de un mismo lote: si el lote no es homogéneo, esa diferencia se suma al error del
-              instrumento.<br><br>
-              &bull; <strong>No hay interacción operador × pieza.</strong> Ninguna pieza la miden dos
-              operadores, así que el término no es estimable. La reproducibilidad que se reporta es el
-              efecto de operador. No es que el cálculo la haya descartado por una prueba F: no existe el
-              dato con que estimarla.<br><br>
-              &bull; <strong>La homogeneidad del lote es un supuesto, no un resultado.</strong> Y los lotes
-              se reparten al azar entre operadores: el estudio compara el promedio de los lotes de un
-              operador contra el de otro, y si a uno le tocaron los lotes altos, esa diferencia real entra
-              completa en la reproducibilidad. El estudio no puede distinguir un operador inconsistente de
-              un reparto disparejo.<br><br>
-              &bull; <strong>Los denominadores de F los fija el modelo.</strong> El operador se prueba
-              contra el cuadrado medio de Pieza(Operador), que es el estrato que lo contiene; la pieza
-              dentro de operador se prueba contra la repetibilidad. Aquí no hay que elegir denominador ni
-              alfa: sin interacción no hay nada que probar ni que agrupar.<br><br>
-              &bull; <strong>La carta X-barra se lee distinto.</strong> Cada punto es un lote distinto,
-              no la misma pieza vista por tres operadores. Los puntos fuera de límites siguen siendo la
-              señal buena (el instrumento distingue los lotes), pero comparar bloques entre operadores mezcla
-              dos cosas: el operador y sus lotes.<br><br>
-              Todo lo demás &mdash; % Study Variation, % Contribución, % Tolerance, NDC e ICC &mdash; se
-              calcula y se juzga igual que en el cruzado, con los mismos criterios AIAG.
-            </p>
-            <p style="font-size:13.5px;margin-top:16px">
-              <strong>% Study Variation</strong> (base desviación estándar, criterio AIAG): menos de 10 % aceptable,
-              10 a 30 % condicional, más de 30 % no aceptable. No suma 100 %.<br><br>
-              <strong>% Contribución</strong> (base varianza): aditivo, suma 100 %. Como referencia, Minitab
-              considera menos de 1 % excelente y más de 9 % pobre. Es el número que conviene citar cuando se
-              comparan fuentes entre sí.<br><br>
-              <strong>% Tolerance (P/T)</strong>: qué fracción de la tolerancia ocupa el sistema de medición.
-              Fórmula: (multiplicador × sigma del Gage R&amp;R) / (USL − LSL). No depende de las piezas
-              elegidas, pero sí de la tolerancia. Solo se calcula si diste LSL y USL, o la
-              tolerancia directa; si no, la columna no aparece (igual que en Minitab).<br><br>
-              <strong>Cuál de los dos manda para decidir.</strong> Depende del uso del
-              instrumento:<br>
-              &bull; Para <em>liberar producto</em> contra especificación (pasa / no pasa) manda el
-              <em>% Tolerance</em>: importa cuánta de la tolerancia ocupa el error.<br>
-              &bull; Para <em>controlar o mejorar el proceso</em> (SPC, capacidad) manda el
-              <em>% Study Variation</em>: importa si puedes distinguir unas piezas de otras.<br>
-              &bull; Si lo usas para las dos cosas, tiene que pasar las dos.<br><br>
-              Cada uno tiene una limitación: el % Study Variation depende de <em>qué piezas se eligieron</em>
-              (si son muy parecidas se infla y el instrumento se ve peor de lo que es), y el % Tolerance
-              depende de <em>qué tan estrecha es la tolerancia</em> (con una tolerancia amplia
-              cualquier instrumento se ve bien).<br><br>
-              <strong>NDC</strong>: cuántas categorías distintas puede separar el sistema. AIAG exige 5 o más.
-              Si sale bajo con piezas representativas, el problema es el instrumento; si las piezas eran casi
-              idénticas, el problema es la muestra.<br><br>
-              <strong>ICC (EMP de Wheeler)</strong>: fracción de la varianza total que aporta el producto.
-              Wheeler sostiene que un sistema con ICC de 0.80 o más sigue siendo un monitor útil para control
-              de proceso aunque el %GRR sobre desviación estándar llegue al 45 %. Se muestra como lectura
-              complementaria, no como sustituto del criterio AIAG.
-            </p>
+            <div class="method-notes" data-methods="atributos">
+              <p><strong>Dentro del evaluador:</strong> porcentaje de piezas en que el evaluador dio la misma
+                clasificación en todas sus réplicas.</p>
+              <p><strong>Evaluador contra el estándar:</strong> porcentaje de piezas en que todas las réplicas del
+                evaluador coinciden con el estándar.</p>
+              <p><strong>Entre evaluadores:</strong> porcentaje de piezas en que todos los evaluadores dieron la misma
+                clasificación en todas las réplicas.</p>
+              <p><strong>Kappa:</strong> concordancia descontando la que se espera por azar. Criterio de referencia:
+                0.75 o más, Aceptable; 0.40 a menos de 0.75, Condicional; menos de 0.40, No aceptable.</p>
+              <p><strong>Fuga:</strong> decisiones de «conforme» sobre piezas de la categoría de rechazo.
+                <strong>Falsa alarma:</strong> decisiones de rechazo sobre piezas conformes. Criterio de referencia:
+                fuga 2 % o menos, Aceptable, y más de 5 %, No aceptable; falsa alarma 5 % o menos, Aceptable, y
+                más de 10 %, No aceptable.</p>
+              <p>Intervalos de confianza exactos (Clopper-Pearson).</p>
+            </div>
+            <div class="method-notes" data-methods="anidado">
+              <p><strong>Modelo anidado:</strong> cada operador mide sus propios lotes (ensayo destructivo).
+                <em>Pieza (Operador)</em> es la variación entre lotes dentro de cada operador. La
+                <em>Repetibilidad</em> es la variación entre muestras de un mismo lote e incluye cualquier
+                diferencia real entre ellas.</p>
+              <p><strong>Sin interacción operador × pieza:</strong> ninguna pieza la miden dos operadores, así que
+                el término no es estimable.</p>
+              <p><strong>Pruebas F:</strong> Operador contra Pieza (Operador); Pieza (Operador) contra
+                Repetibilidad.</p>
+              <p><strong>Supuestos del modelo:</strong> lotes homogéneos y repartidos al azar entre operadores.</p>
+            </div>
+            <div class="method-notes" data-methods="cruzado anidado">
+              <p><strong>% Study Variation:</strong> sigma de cada fuente entre sigma total; no suma 100 %.
+                Criterio de referencia AIAG: menos de 10 %, Aceptable; 10 a 30 %, Condicional; más de 30 %,
+                No aceptable.</p>
+              <p><strong>% Contribución:</strong> varianza de cada fuente entre varianza total; suma 100 %.
+                Referencia de Minitab: menos de 1 %, Aceptable; más de 9 %, No aceptable.</p>
+              <p><strong>% Tolerance:</strong> (multiplicador × sigma del Gage R&amp;R) / (USL − LSL). Solo se
+                calcula con LSL y USL, o con la tolerancia directa.</p>
+              <p><strong>NDC:</strong> parte entera de 1.41 × sigma de piezas / sigma del Gage R&amp;R. Criterio
+                AIAG: 5 o más.</p>
+              <p><strong>ICC (Wheeler):</strong> varianza de piezas entre varianza total. 0.80 o más, primera
+                clase; 0.50 a menos de 0.80, segunda; 0.20 a menos de 0.50, tercera; menos de 0.20, cuarta.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -587,20 +541,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206e"></script>
-<script src="assets/js/design.js?v=20261206e"></script>
-<script src="assets/js/stats.js?v=20261206e"></script>
-<script src="assets/js/anova.js?v=20261206e"></script>
-<script src="assets/js/anova-nested.js?v=20261206e"></script>
-<script src="assets/js/attribute.js?v=20261206e"></script>
-<script src="assets/js/report.js?v=20261206e"></script>
-<script src="assets/js/mls.js?v=20261206e"></script>
-<script src="assets/js/interval.js?v=20261206e"></script>
-<script src="assets/js/normalidad.js?v=20261206e"></script>
-<script src="assets/js/capacidad.js?v=20261206e"></script>
-<script src="assets/js/paste.js?v=20261206e"></script>
-<script src="assets/js/charts.js?v=20261206e"></script>
-<script src="assets/js/guide.js?v=20261206e"></script>
-<script src="assets/js/app.js?v=20261206e"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206f"></script>
+<script src="assets/js/design.js?v=20261206f"></script>
+<script src="assets/js/stats.js?v=20261206f"></script>
+<script src="assets/js/anova.js?v=20261206f"></script>
+<script src="assets/js/anova-nested.js?v=20261206f"></script>
+<script src="assets/js/attribute.js?v=20261206f"></script>
+<script src="assets/js/report.js?v=20261206f"></script>
+<script src="assets/js/mls.js?v=20261206f"></script>
+<script src="assets/js/interval.js?v=20261206f"></script>
+<script src="assets/js/normalidad.js?v=20261206f"></script>
+<script src="assets/js/capacidad.js?v=20261206f"></script>
+<script src="assets/js/paste.js?v=20261206f"></script>
+<script src="assets/js/charts.js?v=20261206f"></script>
+<script src="assets/js/guide.js?v=20261206f"></script>
+<script src="assets/js/app.js?v=20261206f"></script>
 </body>
 </html>

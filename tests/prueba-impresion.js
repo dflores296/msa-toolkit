@@ -166,14 +166,17 @@ var PROHIBIDO_SIN_CALCULAR = ['Kappa', 'Efectividad', 'Error de fuga', 'Falsa al
 var METODOS = [
   { id: 'cruzado',   nombre: 'CRUZADO',
     prohibidos: ['Concordancia', 'Kappa'],
-    esperados: ['% Study Variation', 'Categorías distintas', 'Alfa', 'Discriminación'] },
+    esperados: ['Especificación', 'Multiplicador', 'Alfa', 'Modelo'],
+    dictamen: ['% de Study Variation', 'NDC de'] },
   { id: 'anidado',   nombre: 'ANIDADO',
     prohibidos: ['Concordancia', 'Kappa'],
-    esperados: ['% Study Variation', 'Categorías distintas', 'Discriminación'] },
+    esperados: ['Especificación', 'Multiplicador', 'Modelo'],
+    dictamen: ['% de Study Variation', 'NDC de'] },
   { id: 'atributos', nombre: 'ATRIBUTOS',
     prohibidos: ['% Study Variation', 'Categorías distintas', 'Alfa', 'Multiplicador',
                  'Especificación', 'Discriminación'],
-    esperados: ['Entre evaluadores', 'Kappa', 'Categoría de rechazo', 'Error de fuga'] }
+    esperados: ['Categorías', 'Estándar', 'Categoría de rechazo'],
+    dictamen: ['Efectividad', 'Fuga', 'Kappa de'] }
 ];
 
 (async function () {
@@ -226,6 +229,17 @@ var METODOS = [
           m.esperados.every(function (p) { return hdr.texto.indexOf(p) >= 0; }),
           'faltan: ' + m.esperados.filter(function (p) {
             return hdr.texto.indexOf(p) < 0; }).join(', '));
+
+    /* Las cifras ya no se repiten en el encabezado: salen en las tarjetas y en
+       el dictamen, que se imprime debajo de ellas. */
+    var dict = await page.evaluate(function () {
+      var el = document.querySelector('#resultBody .verdict-line');
+      return el && el.offsetParent !== null ? el.textContent : '';
+    });
+    check(m.nombre + ': el dictamen se imprime con sus cifras',
+          m.dictamen.every(function (p) { return dict.indexOf(p) >= 0; }), dict);
+    check(m.nombre + ': el encabezado no repite las cifras del dictamen',
+          hdr.texto.indexOf('Study Variation') < 0 && hdr.texto.indexOf('Kappa') < 0, hdr.texto.slice(0, 300));
 
     var anexo = await page.evaluate(function () {
       return (document.getElementById('printAnnex').textContent || '').slice(0, 400);
@@ -437,9 +451,13 @@ var METODOS = [
   check('IMPORTAR: calcular e imprimir no lanza', rImp.errores.length === 0, rImp.errores.join(' | '));
   check('IMPORTAR: sin undefined, null ni NaN',
         !/undefined|null|NaN/.test(rImp.hdr.texto), rImp.hdr.texto.slice(0, 300));
-  check('IMPORTAR: el encabezado trae las cifras de decisión',
-        ['Entre evaluadores', 'Kappa', 'Categoría de rechazo', 'Error de fuga']
-          .every(function (e) { return rImp.hdr.texto.indexOf(e) >= 0; }), rImp.hdr.texto);
+  var dictImp = await pgImp.evaluate(function () {
+    var el = document.querySelector('#resultBody .verdict-line'); return el ? el.textContent : '';
+  });
+  check('IMPORTAR: el encabezado trae las condiciones y el dictamen las cifras de decisión',
+        rImp.hdr.texto.indexOf('Categoría de rechazo') >= 0 &&
+        ['Efectividad', 'Fuga', 'Kappa de'].every(function (e) { return dictImp.indexOf(e) >= 0; }),
+        rImp.hdr.texto + ' // ' + dictImp);
   check('IMPORTAR: sin campos del mundo de la varianza',
         PROHIBIDO_ATRIBUTOS.every(function (e) { return rImp.hdr.texto.indexOf(e) < 0; }),
         'presentes: ' + PROHIBIDO_ATRIBUTOS.filter(function (e) {

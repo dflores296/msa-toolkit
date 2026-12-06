@@ -190,13 +190,13 @@
     }
     if (n < 10) {
       warnings.push('Solo ' + n + ' lotes por operador: la variación entre lotes sale imprecisa ' +
-        '(conviene 10).');
+        '(referencia AIAG: 10).');
     }
     if (o < 3) {
-      warnings.push('Solo ' + o + ' operadores: la reproducibilidad sale imprecisa (conviene 3).');
+      warnings.push('Solo ' + o + ' operadores: la reproducibilidad sale imprecisa (referencia AIAG: 3).');
     }
     if (rep < 3) {
-      warnings.push('Solo ' + rep + ' muestras por lote: la repetibilidad sale imprecisa (conviene 3).');
+      warnings.push('Solo ' + rep + ' muestras por lote: la repetibilidad sale imprecisa (referencia AIAG: 3).');
     }
 
     /* Dos listas planas, y la distincion importa (punto 2 de F-02):
@@ -458,7 +458,7 @@
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
-        decompositionError.toExponential(2) + '). Revisa los datos capturados.');
+        decompositionError.toExponential(2) + ').');
     }
     if (ndc !== null && ndc < 5) {
       result.warnings.push('NDC = ' + ndc + ' (menor que 5): el sistema no separa bien los lotes.');

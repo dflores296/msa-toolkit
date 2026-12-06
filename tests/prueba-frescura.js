@@ -212,8 +212,11 @@ function editarPrimeraCelda(page, nuevo) {
   check('y el veredicto ya es otro: se recalculo de verdad',
         recalculado.veredictos !== fresco.veredictos);
   var tras = await imprimirPorCtrlP(page);
+  var dictTras = await page.evaluate(function () {
+    var el = document.querySelector('#resultBody .verdict-line'); return el ? el.textContent : '';
+  });
   check('tras recalcular, el reporte vuelve a publicar cifras',
-        tras.encabezado.indexOf('Study Variation') >= 0);
+        dictTras.indexOf('Study Variation') >= 0 && tras.encabezado.indexOf('Desactualizados') < 0, dictTras);
   check('y el anexo recupera su frase',
         tras.anexo.indexOf(FRASE_VIEJA) >= 0);
 

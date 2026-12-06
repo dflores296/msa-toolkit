@@ -190,7 +190,7 @@ medición.
   total) con una banda al 95 %: percentil ± 1.96 · σ · √(1/N + z²/(2N)), la
   de JASP con las varianzas de máxima verosimilitud de la normal.
 - **PPM**: observadas (contadas) y esperadas (de la normal) por separado.
-- **Clasificación** (1.33 o más aceptable, 1.00 a 1.33 condicional, menos de
+- **Clasificación** (1.33 o más aceptable, 1.00 a menos de 1.33 condicional, menos de
   1.00 no aceptable) **solo si el proceso es estable y los datos no rechazan la
   normalidad**. Si no, los índices se publican sin clasificar y el aviso dice
   por qué. Sin LSL ni USL no hay índices: salen la carta y la distribución.

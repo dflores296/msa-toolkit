@@ -196,8 +196,8 @@
   function classify(k) {
     if (k === null || !isFinite(k)) return null;
     if (k >= LIMITS.ok) return { level: 'ok', label: 'Aceptable (' + fmt(LIMITS.ok) + ' o más)' };
-    if (k >= LIMITS.warn) return { level: 'warn', label: 'Condicional (' + fmt(LIMITS.warn) + ' a ' + fmt(LIMITS.ok) + ')' };
-    return { level: 'bad', label: 'No aceptable (menor que ' + fmt(LIMITS.warn) + ')' };
+    if (k >= LIMITS.warn) return { level: 'warn', label: 'Condicional (' + fmt(LIMITS.warn) + ' a menos de ' + fmt(LIMITS.ok) + ')' };
+    return { level: 'bad', label: 'No aceptable (menos de ' + fmt(LIMITS.warn) + ')' };
   }
 
   /* ------------------------------------------------------------------------
@@ -367,7 +367,7 @@
       mean: mu, sigmaWithin: sigmaWithin, sigmaOverall: sigmaOverall,
       stable: stable, normal: normal, normality: normality, moments: mom, resolution: res,
       within: within, overall: overall,
-      intervals: intervals, dfWithin: dfWithin, conf: conf, cpm: cpm, bound: bound,
+      limits: LIMITS, intervals: intervals, dfWithin: dfWithin, conf: conf, cpm: cpm, bound: bound,
       cpkInterval: intervals ? intervals.cpk : null,
       ppkInterval: intervals ? intervals.ppk : null,
       ppmObserved: obs,

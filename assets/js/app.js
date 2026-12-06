@@ -1589,7 +1589,7 @@
       box.innerHTML = '<div class="msg warn" style="margin:0">' +
         '<strong>Estudio no concluyente.</strong> Los datos no contienen información suficiente ' +
         'para estimar la repetibilidad: las ' + r.design.n + ' mediciones son el mismo valor. ' +
-        'No se emite veredicto porque no hay nada que juzgar; revisa las notas.</div>';
+        'No se emite veredicto.</div>';
       box.hidden = false;
       return;
     }
@@ -1639,6 +1639,7 @@
         foot: 'El intervalo mostrado para % Study Variation no aplica a este indicador.'
       }));
     }
+    h.push(verdictHtml(r));
     h.push('</div>');
 
     /* --- Indicadores complementarios ------------------------------------
@@ -1669,7 +1670,7 @@
   var CAP_HELP = {
     cpk: 'Capacidad con la variación de corto plazo (σ dentro): qué tan bien cabe el proceso en la ' +
          'especificación, contando el descentrado. Supone un proceso estable y datos normales. ' +
-         'Referencia común: 1.33 o más aceptable, 1.00 a 1.33 condicional, menos de 1.00 no aceptable.',
+         'Criterio de referencia: 1.33 o más Aceptable, 1.00 a menos de 1.33 Condicional, menos de 1.00 No aceptable.',
     ppk: 'Desempeño con la variación total (σ total) de los datos capturados, contando el descentrado. ' +
          'Describe lo que pasó en este periodo; no supone estabilidad.',
     cp: 'Cuántas veces cabe la variación de corto plazo (6 σ dentro) en la tolerancia, sin importar el ' +
@@ -1688,6 +1689,37 @@
   function k2(v) { return v === null || v === undefined || !isFinite(v) ? '-' : v.toFixed(2); }
   function ppmFmt(v) { return v === null || v === undefined || !isFinite(v) ? '-' : v === 0 ? '0' : (v < 0.01 ? '< 0.01' : v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString('es-MX')); }
 
+  /* El dictamen: una linea con lo que encontro el estudio y con que criterio
+     se juzgo (MSAReport.verdict). Va al final de la tarjeta principal, debajo
+     de las cifras, en los cuatro metodos. */
+  function verdictHtml(r) {
+    var v = MSAReport.verdict(r, { stale: resultIsStale() });
+    return v ? '<p class="verdict-line"><strong>Dictamen.</strong> ' + esc(v) + '</p>' : '';
+  }
+
+  /* Capacidad: estabilidad, normalidad y criterio, en tres lineas que solo
+     dicen lo que salio de los datos. */
+  function capConditionsHtml(r) {
+    var sig = r.charts.location.signals.length + r.charts.dispersion.signals.length;
+    var p = r.normality.p;
+    var lines = [
+      '<strong>Estabilidad.</strong> ' + (r.stable
+        ? 'En la carta ' + CHART_NAME[r.meta.chart] + ' ningún punto queda fuera de los límites de control y no hay ' +
+          'rachas de 9 puntos del mismo lado de la línea central.'
+        : 'La carta ' + CHART_NAME[r.meta.chart] + ' tiene ' + sig + (sig === 1 ? ' señal' : ' señales') +
+          ' (puntos fuera de los límites o rachas de 9 del mismo lado): los índices se muestran sin clasificar.'),
+      '<strong>Normalidad.</strong> ' + (isNaN(p) ? 'No se pudo aplicar la prueba de Anderson-Darling.'
+        : 'Anderson-Darling: A² = ' + r.normality.a2.toFixed(3) + ', ' + (p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3)) +
+          (r.normal === false ? '. La prueba rechaza la distribución normal: los índices se muestran sin clasificar.'
+                              : '. La prueba no rechaza la distribución normal.'))
+    ];
+    if (r.within) {
+      lines.push('<strong>Criterio de referencia.</strong> 1.33 o más, Aceptable; 1.00 a menos de 1.33, Condicional; ' +
+        'menos de 1.00, No aceptable. La clasificación sale del valor puntual, no del intervalo.');
+    }
+    return '<div class="conditions">' + lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</div>';
+  }
+
   function renderCapabilitySummary(r) {
     var box = $('capSummary');
     if (!box) return;
@@ -1695,11 +1727,7 @@
     var reason = !r.stable ? 'Sin clasificar' : r.normal === false ? 'Sin clasificar' : null;
     h.push('<div class="card">' +
       '<div class="card-head"><h3 class="card-title">Capacidad del proceso</h3>' +
-      '<p class="card-rule">' + (r.stable
-        ? 'Proceso estable en la carta de control. '
-        : 'El proceso muestra señales de inestabilidad: Cp y Cpk no predicen, Pp y Ppk describen lo capturado. ') +
-      (r.normal === false ? 'Los datos no siguen una distribución normal.' :
-       r.normal === true ? 'Los datos son compatibles con una distribución normal.' : '') + '</p></div>');
+      '</div>');
     if (hasSpec) {
       var ci = r.cpkInterval, pi = r.ppkInterval;
       h.push(leadBlock({
@@ -1712,7 +1740,10 @@
         tag: capTag(r.assessment.ppk, reason), scale: '',
         foot: pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) : ''
       }));
-    } else {
+      h.push(verdictHtml(r));
+    }
+    h.push(capConditionsHtml(r));
+    if (!hasSpec) {
       h.push('<p class="note" style="margin:6px 0 0">' + (r.spec.lsl !== null || r.spec.usl !== null
         ? 'Los límites capturados son físicos, no de especificación: no hay índices que calcular.'
         : 'Sin LSL ni USL no hay índices: captura al menos un límite de especificación para calcularlos.') + '</p>');
@@ -2107,8 +2138,8 @@
       '<p class="card-title">Evaluación del sistema de clasificación</p>' +
       '<p class="card-rule">Este análisis evalúa el sistema de clasificación, no a las personas. ' +
         'La unidad de evaluación es la pieza. Para contar como concordante, todas las ' +
-        'clasificaciones requeridas deben coincidir. La estimación puntual debe interpretarse ' +
-        'junto con su IC ' + (100 * (1 - alpha)).toFixed(0) + '%.</p>' +
+        'clasificaciones requeridas deben coincidir. Cada estimación puntual va con su IC ' +
+        (100 * (1 - alpha)).toFixed(0) + '%.</p>' +
       '<p class="card-rule2">Con una cantidad limitada de piezas, el intervalo de confianza ' +
         'puede ser amplio.</p>' +
     '</div>';
@@ -2137,9 +2168,8 @@
       ci: ciText(r.betweenAppraisers.ciLow, r.betweenAppraisers.ciHigh, alpha),
       scale: attrTrack(m.between, a.between.level,
                        r.betweenAppraisers.ciLow, r.betweenAppraisers.ciHigh, true, 1 - alpha),
-      foot: 'Coincidir no necesariamente significa acertar. Esta métrica cuenta las piezas en ' +
-            'las que todos asignaron la misma clasificación, aunque pudiera ser diferente del ' +
-            'estándar.'
+      foot: 'Piezas en las que todos los evaluadores dieron la misma clasificación, coincida o no ' +
+            'con el estándar.'
     });
     var worstW = pick(r.withinAppraiser, 'pct', false);
     if (worstW) {
@@ -2156,7 +2186,7 @@
     }
     h += '<div class="blk"><div class="blk-head">' +
       '<span class="blk-k">Evaluación global del sistema</span></div>' +
-      leads.map(function (o, i) { o.n = i + 1; return attrLead(o); }).join('') + '</div>';
+      leads.map(function (o, i) { o.n = i + 1; return attrLead(o); }).join('') + verdictHtml(r) + '</div>';
 
     /* --- Riesgos de clasificacion ---------------------------------------
      *
@@ -2280,10 +2310,8 @@
         }).join('');
         return '<div class="' + cls + '"><span class="who-n">' + esc(op) + '</span>' + celdas + '</div>';
       }).join('');
-      h += '<p class="note">' + INFO_ICON + '<span>Las diferencias observadas pertenecen al ' +
-        'sistema de clasificación. Utiliza estos resultados para identificar criterios ambiguos, ' +
-        'estándares insuficientes, necesidades de entrenamiento o ayudas visuales que deban ' +
-        'mejorarse. No utilices esta vista para calificar el desempeño laboral de personas.' +
+      h += '<p class="note">' + INFO_ICON + '<span>Los resultados por evaluador describen el ' +
+        'sistema de clasificación con estas piezas y este estándar, no el desempeño laboral de las personas.' +
         '</span></p></div>';
     }
 
@@ -2291,6 +2319,8 @@
   }
 
   function renderAttributeTables(r) {
+    // Atributos no publica notas del motor: sin esto quedaban las del calculo anterior (R&R o capacidad).
+    $('resultNotes').innerHTML = '';
     var rowHtml = function (a, name) {
       return '<tr><td>' + esc(name) + '</td>' +
         '<td class="num">' + a.inspected + '</td>' +
@@ -3050,7 +3080,7 @@
      estaba rota era abrir el navegador e imprimir. */
   function buildPrintHeader() {
     var m = activeMethod();
-    var rows = MSAReport.headerRows(state.result, {
+    var rows = MSAReport.printRows(state.result, {
       date: new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }),
       method: state.method,
       operators: state.operators.length,
@@ -3075,7 +3105,7 @@
        documento: si ese atributo faltara, methodById cae al primer método y el
        reporte de un estudio de atributos se encabezaria "Crossed ANOVA". */
     $('printHeader').innerHTML =
-      '<h1 class="rep-title">' + esc(studyName() || 'Estudio MSA') + '</h1>' +
+      '<h1 class="rep-title">' + esc(studyName() || (isCapability() ? 'Estudio de capacidad del proceso' : 'Estudio MSA')) + '</h1>' +
       '<p class="rep-sub">' + esc(m.badge) + ' &middot; MSA Toolkit</p>' +
       '<div class="rep-meta">' + rows.map(function (row) {
         return '<div><span>' + esc(row[0]) + '</span><strong>' + esc(row[1]) + '</strong></div>';
@@ -3092,31 +3122,79 @@
     return 'Sin especificación';
   }
 
-  function buildPrintAnnex() {
-    var vals = readValues(), k = state.replicates;
-    var attr = isAttribute(), std = attr ? readStandard() : {};
-    var withStd = Object.keys(std).length > 0;
-    var h = '<h2>Anexo. ' + (attr ? 'Clasificaciones capturadas' : 'Mediciones capturadas') +
-      '</h2><table><thead><tr>' +
-      '<th class="txt">' + (attr ? 'Evaluador' : 'Operador') + '</th><th class="txt">' +
-      activeMethod().partWord + '</th>' +
-      (withStd ? '<th class="txt">Estándar</th>' : '');
-    for (var i = 1; i <= k; i++) h += '<th>' + activeMethod().repWord + ' ' + i + '</th>';
-    h += '</tr></thead><tbody>';
-    var n = 0;
-    state.operators.forEach(function (op, oi) {
-      partsOfOperator(oi).forEach(function (pt) {
-        h += '<tr><td class="txt">' + esc(op) + '</td><td class="txt">' + esc(pt) + '</td>' +
-             (withStd ? '<td class="txt">' + esc(std[pt] || '-') + '</td>' : '');
+  /* Capacidad: sin columna de operador (es uno solo y oculto). Individuales
+     van en columnas de « # | Medición » para no gastar una hoja por cada
+     30 renglones; subgrupos, un renglón por subgrupo. */
+  function buildCapabilityAnnex() {
+    var vals = readValues(), k = state.replicates, parts = partsOfOperator(0), n = 0, h;
+    var stale = resultIsStale();
+    if (k === 1) {
+      var all = parts.map(function (pt) { return (vals['Proceso\u0000' + pt + '\u00000'] || '').trim(); });
+      var per = Math.ceil(all.length / 4), cols = [];
+      for (var c = 0; c < all.length; c += per) cols.push(all.slice(c, c + per).map(function (v, i) { return [c + i + 1, v]; }));
+      h = '<div class="annex-cols">' + cols.map(function (col) {
+        return '<table><thead><tr><th>#</th><th>Medición</th></tr></thead><tbody>' + col.map(function (p) {
+          if (p[1] !== '') n++;
+          return '<tr><td>' + p[0] + '</td><td>' + esc(p[1] || '-') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      }).join('') + '</div>';
+    } else {
+      h = '<table><thead><tr><th class="txt">Subgrupo</th>';
+      for (var i = 1; i <= k; i++) h += '<th>' + i + '</th>';
+      h += '</tr></thead><tbody>';
+      parts.forEach(function (pt) {
+        h += '<tr><td class="txt">' + esc(pt) + '</td>';
         for (var j = 0; j < k; j++) {
-          var v = (vals[op + '\u0000' + pt + '\u0000' + j] || '').trim();
+          var v = (vals['Proceso\u0000' + pt + '\u0000' + j] || '').trim();
           if (v !== '') n++;
           h += '<td>' + esc(v || '-') + '</td>';
         }
         h += '</tr>';
       });
+      h += '</tbody></table>';
+    }
+    $('printAnnex').innerHTML = '<h2>Anexo. Mediciones capturadas</h2>' +
+      '<p class="annex-note" style="margin:0 0 8px">' + n + (k === 1 ? ' mediciones individuales' :
+        ' mediciones en ' + parts.length + ' subgrupos de ' + k) + ', en el orden de captura.</p>' + h +
+      '<p class="annex-note">' + (stale
+        ? 'ATENCIÓN: los datos cambiaron después del último cálculo, así que los resultados de ' +
+          'este reporte NO salen de estas mediciones. Vuelve a calcular antes de usarlo.'
+        : 'Los cálculos de este reporte salen exactamente de estos datos.') + '</p>';
+  }
+
+  function buildPrintAnnex() {
+    if (isCapability()) { buildCapabilityAnnex(); return; }
+    var vals = readValues(), k = state.replicates;
+    var attr = isAttribute(), std = attr ? readStandard() : {};
+    var withStd = Object.keys(std).length > 0;
+    var title = '<h2>Anexo. ' + (attr ? 'Clasificaciones capturadas' : 'Mediciones capturadas') + '</h2>';
+    var h = '<table><thead><tr>' +
+      '<th class="txt">' + (attr ? 'Evaluador' : 'Operador') + '</th><th class="txt">' +
+      activeMethod().partWord + '</th>' +
+      (withStd ? '<th class="txt">Estándar</th>' : '');
+    for (var i = 1; i <= k; i++) h += '<th>' + activeMethod().repWord + ' ' + i + '</th>';
+    h += '</tr></thead><tbody>';
+    var head = h, n = 0, trs = [];
+    state.operators.forEach(function (op, oi) {
+      partsOfOperator(oi).forEach(function (pt) {
+        var tr = '<tr><td class="txt">' + esc(op) + '</td><td class="txt">' + esc(pt) + '</td>' +
+             (withStd ? '<td class="txt">' + esc(std[pt] || '-') + '</td>' : '');
+        for (var j = 0; j < k; j++) {
+          var v = (vals[op + '\u0000' + pt + '\u0000' + j] || '').trim();
+          if (v !== '') n++;
+          tr += '<td>' + esc(v || '-') + '</td>';
+        }
+        trs.push(tr + '</tr>');
+      });
     });
-    h += '</tbody></table><p class="annex-note">' + n +
+    /* Con muchos renglones y pocas columnas, la tabla va partida en dos
+       mitades lado a lado: la mitad de hojas para los mismos datos. */
+    var split = trs.length > 30 && k <= 4;
+    var half = split ? Math.ceil(trs.length / 2) : trs.length;
+    h = title + (split ? '<div class="annex-cols annex-cols-2">' : '') +
+      head + trs.slice(0, half).join('') + '</tbody></table>' +
+      (split ? head + trs.slice(half).join('') + '</tbody></table></div>' : '');
+    h += '<p class="annex-note">' + n +
       (attr ? ' clasificaciones capturadas. ' : ' mediciones capturadas. ') +
       (resultIsStale()
         /* F-05: la frase de siempre seria falsa aquí. Se dice lo contrario,

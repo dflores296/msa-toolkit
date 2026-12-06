@@ -311,7 +311,90 @@
     return rows;
   }
 
-  global.MSAReport = { headerRows: headerRows, studyKind: studyKind,
+  /* --- Encabezado impreso: solo las condiciones del estudio ----------------
+   * Las cifras del resultado ya salen en las tarjetas y en el dictamen, justo
+   * debajo; repetirlas en el encabezado hacia que el reporte dijera cada
+   * numero dos veces. Se queda lo que describe COMO se hizo el estudio, y
+   * el Estado cuando el resultado no existe o caduco (F-05). */
+  var META = ['Fecha', 'Estudio', 'Método', 'Especificación', 'Multiplicador', 'Alfa', 'Modelo',
+              'Categorías', 'Estándar', 'Categoría de rechazo', 'Carta de control',
+              'Confianza de los intervalos', 'Estado'];
+  function printRows(result, ctx) {
+    return headerRows(result, ctx).filter(function (row) { return META.indexOf(row[0]) >= 0; });
+  }
+
+  /* --- Dictamen: una linea con lo que encontro el estudio y con que criterio
+   * se juzgo. Solo describe: cifra, banda del criterio de referencia y, en
+   * capacidad, cuantas mediciones quedaron fuera de especificacion. Sin
+   * recomendaciones. null cuando no hay nada que dictaminar. */
+  function two(v) { return Number(v).toFixed(2); }
+  function band(t) { return t && t.label ? t.label : null; }
+
+  function verdict(result, ctx) {
+    var r = result;
+    if (!r || (ctx && ctx.stale)) return null;
+    if (r.model === 'capability') return capabilityVerdict(r);
+    if (r.model === 'attribute') return attributeVerdict(r);
+    if (r.inconclusive) return 'Estudio no concluyente: las mediciones no tienen variación con la cual ' +
+      'estimar la repetibilidad, así que no se clasifica.';
+    var m = r.metrics || {}, a = r.assessment || {};
+    if (m.pctStudyVar === null || m.pctStudyVar === undefined) return null;
+    var out = 'Gage R&R de ' + two(m.pctStudyVar) + ' % de Study Variation; criterio de referencia AIAG: ' +
+      band(a.studyVar) + '.';
+    if (m.pctTolerance !== null && m.pctTolerance !== undefined && a.tolerance) {
+      out += ' % Tolerance de ' + two(m.pctTolerance) + ' %: ' +
+        band(a.tolerance) + '.';
+    }
+    if (r.ndc !== null && r.ndc !== undefined) {
+      out += ' NDC de ' + r.ndc + (r.ndc >= 5 ? '; el criterio AIAG pide 5 o más y se cumple.' :
+        '; el criterio AIAG pide 5 o más.');
+    }
+    return out;
+  }
+
+  function attributeVerdict(r) {
+    var k = r.metrics || {}, a = r.assessment || {}, parts = [];
+    if (r.effectiveness && r.effectiveness.length && k.worstEffectiveness !== null) {
+      parts.push('Efectividad del evaluador más bajo: ' + two(k.worstEffectiveness) + ' %, ' + band(a.effectiveness) + '.');
+      parts.push('Fuga más alta: ' + two(k.worstMiss) + ' %, ' + band(a.missRate) +
+        '. Falsa alarma más alta: ' + two(k.worstFalseAlarm) + ' %, ' + band(a.falseAlarmRate) + '.');
+    } else if (k.between !== null && k.between !== undefined) {
+      parts.push('Concordancia entre evaluadores: ' + two(k.between) + ' %, ' + band(a.between) + '.');
+    }
+    if (k.kappa !== null && k.kappa !== undefined && isFinite(k.kappa)) {
+      parts.push('Kappa de ' + Number(k.kappa).toFixed(3) + ', ' + band(a.kappa) + '.');
+    }
+    return parts.length ? parts.join(' ') : null;
+  }
+
+  function capabilityVerdict(r) {
+    if (!r.within) return null;
+    var cpk = r.within.k, ppk = r.overall.k, n = r.meta.n, obs = r.ppmObserved || {};
+    var out = (obs.countBelow || 0) + (obs.countAbove || 0);
+    var outText = out === 0 ? 'Ninguna de las ' + n + ' mediciones quedó fuera de especificación.'
+      : out + ' de ' + n + ' mediciones quedaron fuera de especificación.';
+    var t = r.assessment && r.assessment.cpk, p = r.assessment && r.assessment.ppk;
+    if (!t) {
+      var why = !r.stable ? 'la carta de control muestra señales de inestabilidad'
+        : 'la prueba de Anderson-Darling rechaza la distribución normal (p ' +
+          (r.normality.p < 0.001 ? '< 0.001' : '= ' + r.normality.p.toFixed(3)) + ')';
+      return 'Sin clasificación: ' + why + '. Cpk de ' + two(cpk) + ' y Ppk de ' + two(ppk) + '. ' + outText;
+    }
+    var lim = r.limits || { ok: 1.33, warn: 1 };
+    var head = t.level === 'bad'
+      ? 'Capacidad de corto plazo por debajo del criterio de referencia: Cpk de ' + two(cpk) +
+        ' frente a un mínimo de ' + two(lim.warn) + '.'
+      : t.level === 'warn'
+      ? 'Capacidad de corto plazo en la banda Condicional del criterio de referencia: Cpk de ' + two(cpk) +
+        ', entre ' + two(lim.warn) + ' y menos de ' + two(lim.ok) + '.'
+      : 'Capacidad de corto plazo dentro del criterio de referencia: Cpk de ' + two(cpk) +
+        ', ' + two(lim.ok) + ' o más.';
+    var long = p ? ' A largo plazo, Ppk de ' + two(ppk) + ', en la banda ' +
+      String(p.label).split(' (')[0] + '.' : '';
+    return head + ' ' + outText + long;
+  }
+
+  global.MSAReport = { headerRows: headerRows, printRows: printRows, verdict: verdict, studyKind: studyKind,
                        STALE_TEXT: STALE_TEXT, NO_EVAL: NO_EVAL,
                        numOr: numOr, textOr: textOr };
 })(typeof window !== 'undefined' ? window : globalThis);

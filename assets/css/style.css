@@ -312,6 +312,15 @@ html[data-cap-format="grid"] .cap-col { display: none; }
 #dataTable.cap-column-table td.col-idx { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; width: 3.5em; }
 #dataTable.cap-column-table tr.group-start td { border-top: 1px solid var(--border-strong); }
 
+/* Dictamen y condiciones: lo que encontro el estudio, en lineas cortas. */
+.verdict-line { margin: 14px 0 0; padding: 11px 14px; border-radius: var(--r-field); background: var(--surface-2);
+  font-size: 14px; line-height: 1.55; color: var(--ink); }
+.conditions { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
+.conditions p { margin: 0; }
+.conditions strong { color: var(--ink); }
+.method-notes { margin-top: 16px; font-size: 13.5px; line-height: 1.6; }
+.method-notes p { margin: 0 0 8px; }
+
 /* Que acepta Importar: va junto al boton, no en la configuracion. */
 .empty-note { margin: 18px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft, var(--ink-faint)); max-width: 62ch; }
 
@@ -1146,9 +1155,25 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   html[data-method="cruzado"]   .tab-panel[hidden][data-methods~="cruzado"],
   html[data-method="anidado"]   .tab-panel[hidden][data-methods~="anidado"],
   html[data-method="atributos"] .tab-panel[hidden][data-methods~="atributos"],
+  html[data-method="capacidad"] .tab-panel[hidden][data-methods~="capacidad"],
   .tab-panel[hidden]:not([data-methods]) { display: block !important; }
-  .tab-panel { break-before: page; }
-  .tab-panel[data-panel="componentes"] { break-before: auto; }
+  /* Los paneles corren uno tras otro, sin hoja nueva cada uno: lo que no
+     se parte (tablas, graficas, bloques) ya lleva break-inside: avoid. */
+  .tab-panel { break-before: auto; margin-top: 16px; }
+  .tab-panel::before { break-after: avoid; }
+  /* Capacidad: las tablas de indices van antes que las graficas, junto al
+     resultado, como en el rediseño aprobado (hoja 1: resultado e indices). */
+  html[data-method="capacidad"] .tabs-card { display: flex; flex-direction: column; }
+  html[data-method="capacidad"] .tab-panel[data-panel="indices"] { order: -1; }
+  /* Capacidad: PPM y datos del proceso lado a lado bajo la tabla de indices. */
+  .tab-panel[data-panel="indices"]:not([hidden]) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+  .tab-panel[data-panel="indices"]::before, .tab-panel[data-panel="indices"] > :first-child { grid-column: 1 / -1; }
+  .tab-panel[data-panel="indices"] > .table-scroll { margin-top: 0 !important; break-inside: avoid; }
+  .verdict-line { background: #f5f5f4; font-size: 10.5pt; padding: 8px 10px; break-inside: avoid; }
+  .conditions { font-size: 9.5pt; color: #333; }
+  .method-notes { font-size: 9pt; line-height: 1.45; margin-top: 8px; }
+  .method-notes p { margin: 0 0 5px; }
+  #resultNotes .note { font-size: 9pt; margin: 0 0 4px; }
   .tab-panel::before {
     content: attr(data-print-title);
     display: block; font-size: 13pt; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px;
@@ -1156,7 +1181,7 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   }
 
   .card, .results-panel .card { border: none; border-radius: 0; box-shadow: none; padding: 0; margin-bottom: 14px; break-inside: avoid; }
-  .tabs-card { padding: 0; }
+  .tabs-card, .results-panel .card.tabs-card { padding: 0; break-inside: auto; }
 
   /* Encabezado del reporte */
   #printHeader { margin-bottom: 14px; }
@@ -1210,4 +1235,7 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   #printAnnex thead { display: table-header-group; }
   #printAnnex tr { break-inside: avoid; }
   #printAnnex .annex-note { font-size: 8.5pt; color: #555; margin-top: 8px; }
+  #printAnnex .annex-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; align-items: start; }
+  #printAnnex .annex-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .attr-summary, .results-panel .card.attr-summary { break-inside: auto; }
 }

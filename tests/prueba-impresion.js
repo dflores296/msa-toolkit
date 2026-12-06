@@ -244,7 +244,7 @@ var METODOS = [
          como imagen, ANOVA, método y anexo; la pantalla no se imprime. */
       var rr = await page.evaluate(function () {
         var el = document.getElementById('rrReport');
-        return { txt: el.textContent, imgs: el.querySelectorAll('img').length,
+        return { txt: el.textContent, imgs: el.querySelectorAll('.rr-fig canvas').length,
                  activo: document.documentElement.classList.contains('rr-print'),
                  hojas: el.querySelectorAll('.rr-sheet').length };
       });

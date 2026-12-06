@@ -679,16 +679,23 @@
 
   /* Imagen de una grafica a un tamaño dado, para el reporte impreso. Se
      redibuja a ese tamaño, se toma la imagen y se devuelve a su caja. */
+  /* Copia de la grafica a un tamano fijo, para el reporte impreso. Devuelve
+     un <canvas> y no una imagen: una <img> con data URL todavia no esta
+     decodificada cuando el navegador arma la vista de impresion, y la primera
+     vez salian las figuras en blanco. Un canvas ya tiene sus pixeles al
+     insertarlo. */
   function snapshot(id, w, h) {
     var c = registry[id];
     if (!c) return null;
     var dpr = c.options.devicePixelRatio;
     c.options.devicePixelRatio = 3;
     c.resize(w, h);
-    var url = c.toBase64Image('image/png', 1);
+    var out = document.createElement('canvas');
+    out.width = c.canvas.width; out.height = c.canvas.height;
+    out.getContext('2d').drawImage(c.canvas, 0, 0);
     c.options.devicePixelRatio = dpr;
     c.resize();
-    return url;
+    return out;
   }
 
   /* Un tramo por operador: cada dataset trae sus valores y null en los demas

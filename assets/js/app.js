@@ -3177,16 +3177,21 @@
       '<span>' + esc(date) + ' · Hoja ' + sheet + ' de ' + total + '</span></div>' +
       '<h1>' + esc(title) + '</h1>' + (sub ? '<p class="rr-sub">' + esc(sub) + '</p>' : '') + '</header>';
   }
+  var rrSnaps = [];
   function rrFig(title, id, cap, w, h) {
-    var url = MSACharts.snapshot(id, w, h);
-    if (!url) return '';
-    return '<figure class="rr-fig"><figcaption>' + esc(title) + '</figcaption><img src="' + url + '" alt="' + esc(title) + '">' +
+    var cv = MSACharts.snapshot(id, w, h);
+    if (!cv) return '';
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', title);
+    rrSnaps.push(cv);
+    // Lugar marcado; el canvas se inserta despues de armar el HTML.
+    return '<figure class="rr-fig"><figcaption>' + esc(title) + '</figcaption><div class="rr-snap" data-snap="' + (rrSnaps.length - 1) + '"></div>' +
       (cap ? '<p>' + esc(cap) + '</p>' : '') + '</figure>';
   }
 
   function buildRrReport() {
     var box = $('rrReport');
     box.innerHTML = '';
+    rrSnaps = [];
     var r = state.result;
     if (!r || !r.metrics || r.model === 'attribute' || r.model === 'capability' || resultIsStale()) return false;
     var nested = r.model === 'nested', m = r.metrics, a = r.assessment || {};
@@ -3306,6 +3311,10 @@
     h += rrAnnex(nested);
     h += '</section>';
     box.innerHTML = h;
+    [].slice.call(box.querySelectorAll('.rr-snap')).forEach(function (el) {
+      el.parentNode.replaceChild(rrSnaps[+el.getAttribute('data-snap')], el);
+    });
+    rrSnaps = [];
     return true;
   }
 

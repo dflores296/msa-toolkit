@@ -421,11 +421,56 @@
         ctx.moveTo(x - cap, top); ctx.lineTo(x + cap, top);
         ctx.moveTo(x - cap, bot); ctx.lineTo(x + cap, bot);
         ctx.stroke();
+        /* Valor de la barra encima del intervalo, como el valor sobre las
+           barras de componentes: arriba de la barra lo cruzaria el bigote. */
+        if (opts.values) {
+          var v = chart.data.datasets[opts.datasetIndex || 0].data[i];
+          if (v !== null && isFinite(v)) {
+            ctx.save();
+            ctx.font = '9.5px ' + (themeVar('--sans', '') || 'sans-serif');
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.lineWidth = 3; ctx.strokeStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+            ctx.fillStyle = TICK();
+            var t = v.toFixed(1) + ' %';
+            ctx.strokeText(t, x, top - 3); ctx.fillText(t, x, top - 3);
+            ctx.restore();
+          }
+        }
       });
       ctx.restore();
     }
   };
   if (global.Chart) global.Chart.register(ciWhiskers);
+
+  /* Criterio sobre su propia barra: un tramo con rayas a la altura del
+     criterio, solo encima de las barras de la serie a la que aplica (la fuga
+     se juzga contra 2 %, la falsa alarma contra 5 %; una linea a todo lo
+     ancho hacia creer que las dos se comparan contra las dos). */
+  var barTargets = {
+    id: 'barTargets',
+    afterDatasetsDraw: function (chart, args, opts) {
+      var items = (opts && opts.items) || [];
+      var y = chart.scales.y, area = chart.chartArea;
+      if (!items.length || !y || !area) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+      items.forEach(function (it) {
+        var meta = chart.getDatasetMeta(it.datasetIndex);
+        if (!meta || meta.hidden) return;
+        var py = y.getPixelForValue(it.value);
+        if (py < area.top || py > area.bottom) return;
+        ctx.strokeStyle = it.color;
+        meta.data.forEach(function (bar) {
+          var h = (bar.width || 20) / 2 + 4;
+          ctx.beginPath(); ctx.moveTo(bar.x - h, py); ctx.lineTo(bar.x + h, py); ctx.stroke();
+        });
+      });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(barTargets);
+
 
   function destroyAll() {
     Object.keys(registry).forEach(function (k) {
@@ -1284,11 +1329,14 @@
           labels: series.map(function (d) { return d.label; }),
           datasets: [{
             label: label, data: series.map(function (d) { return d.pct; }),
-            backgroundColor: PALETTE[0] + 'cc', borderColor: PALETTE[0], borderWidth: 1,
-            maxBarThickness: 64
+            // Un color por evaluador, el mismo de los operadores en R&R.
+            backgroundColor: series.map(function (d, i) { return opColor(i); }),
+            borderWidth: 0, barPercentage: 0.6, maxBarThickness: 56
           }]
         },
         options: baseOptions({
+          // Margen derecho para los rotulos 90 % y 80 %.
+          layout: { padding: { right: 38, top: 18 } },
           scales: {
             y: { min: 0, max: 100, title: axisTitle('% de piezas concordantes') },
             x: { title: axisTitle('Evaluador') }
@@ -1299,7 +1347,7 @@
               { value: 90, color: SEM_OK(), label: '90 %' },
               { value: 80, color: SEM_WARN(), label: '80 %' }
             ] },
-            ciWhiskers: { datasetIndex: 0, ranges: series.map(function (d) {
+            ciWhiskers: { datasetIndex: 0, color: '#44403c', values: true, ranges: series.map(function (d) {
               return { lo: d.lo, hi: d.hi };
             }) },
             tooltip: { callbacks: { label: function (item) {
@@ -1329,20 +1377,33 @@
           labels: ch.errorRates.map(function (d) { return d.label; }),
           datasets: [
             { label: 'Error de fuga', data: ch.errorRates.map(function (d) { return d.missRate; }),
-              backgroundColor: PALETTE[1] + 'cc', borderColor: PALETTE[1], borderWidth: 1 },
+              backgroundColor: '#44403c', borderColor: '#44403c', borderWidth: 0,
+              barPercentage: 0.86, categoryPercentage: 0.7, maxBarThickness: 44 },
             { label: 'Falsa alarma', data: ch.errorRates.map(function (d) { return d.falseAlarmRate; }),
-              backgroundColor: PALETTE[3] + 'cc', borderColor: PALETTE[3], borderWidth: 1 }
+              backgroundColor: '#a8a29e', borderColor: '#a8a29e', borderWidth: 0,
+              barPercentage: 0.86, categoryPercentage: 0.7, maxBarThickness: 44 }
           ]
         },
         options: baseOptions({
+          layout: { padding: { top: 14, right: 92 } },
           scales: {
-            y: { min: 0, title: axisTitle('% de decisiones') },
+            y: { min: 0, title: axisTitle('% de decisiones'),
+                 suggestedMax: Math.max.apply(null, ch.errorRates.map(function (d) {
+                   return Math.max(d.missRate || 0, d.falseAlarmRate || 0); }).concat([5])) * 1.15,
+                 ticks: { callback: function (v) { return v + ' %'; } } },
             x: { title: axisTitle('Evaluador') }
           },
           plugins: {
-            thresholdLines: { lines: [
-              { value: 2, color: SEM_OK(), label: 'fuga 2 %' },
-              { value: 5, color: SEM_WARN(), label: 'falsa alarma 5 %' }
+            legend: { position: 'top', align: 'start' },
+            barValues: { enabled: true },
+            // Cada criterio solo sobre su barra: fuga 2 %, falsa alarma 5 %.
+            barTargets: { items: [
+              { datasetIndex: 0, value: 2, color: SEM_OK() },
+              { datasetIndex: 1, value: 5, color: SEM_OK() }
+            ] },
+            limitLabelsOut: { items: [
+              { value: 2, text: 'Fuga 2 %', color: SEM_OK() },
+              { value: 5, text: 'Falsa alarma 5 %', color: SEM_OK() }
             ] },
             tooltip: { callbacks: { afterBody: function (items) {
               return items.length && items[0].datasetIndex === 0

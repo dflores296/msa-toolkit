@@ -1832,8 +1832,15 @@
         (r.stable ? 'sin señales' : (r.charts.location.signals.length + r.charts.dispersion.signals.length) + ' señales') + '</td></tr>' +
       '</tbody>';
     $('capStatsTable').innerHTML = t3;
+    /* En papel la especificación y el objetivo ya van en el encabezado. */
+    $('capStatsPrint').innerHTML = t3.replace(/<tr><td>LSL \/ USL<\/td>.*?<\/tr>/, '')
+                                     .replace(/<tr><td>Valor objetivo<\/td>.*?<\/tr>/, '');
+    var ob = r.ppmObserved;
+    $('capPpmNote').textContent = ob ? 'Observadas: ' + (ob.countBelow + ob.countAbove) + ' de ' + r.meta.n +
+      ' mediciones fuera de especificación. Esperadas: área de la normal fuera de los límites, con σ dentro y con σ total.' : '';
 
-    $('resultNotes').innerHTML = r.notes.map(function (n) { return '<p class="note">Nota. ' + esc(n) + '</p>'; }).join('');
+    $('resultNotes').innerHTML = '<h3 class="notes-h">Método</h3>' +
+      r.notes.map(function (n) { return '<p class="note">' + esc(n) + '</p>'; }).join('');
     var loc = $('capLocTitle'), dis = $('capDisTitle');
     if (loc) loc.textContent = r.meta.chart === 'I-MR' ? 'Carta de individuales (I)' : 'Carta X-barra';
     if (dis) dis.textContent = r.meta.chart === 'I-MR' ? 'Carta de rango móvil (MR)'
@@ -3093,6 +3100,7 @@
       countLabel: m.countLabel,
       repCountLabel: m.repCountLabel,
       spec: specLabel(),
+      target: isCapability() ? $('target').value.trim() : '',
       multiplier: $('svMultiplier').value,
       alpha: $('alpha').value,
       /* F-05. El botón queda deshabilitado cuando el resultado caduco, pero

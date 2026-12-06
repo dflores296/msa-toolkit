@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206g">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206i">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -459,11 +459,15 @@
 
           <div class="tab-panel" data-panel="indices" data-methods="capacidad" data-print-title="Índices de capacidad" role="tabpanel" hidden>
             <div class="table-scroll"><table id="capIndexTable"></table></div>
-            <div class="table-scroll" style="margin-top:20px"><table id="capPpmTable"></table></div>
-            <div class="table-scroll" style="margin-top:20px"><table id="capStatsTable"></table></div>
+            <div class="table-scroll" style="margin-top:20px"><table id="capPpmTable"></table>
+              <p class="table-note" id="capPpmNote"></p></div>
+            <div class="table-scroll screen-only" style="margin-top:20px"><table id="capStatsTable"></table></div>
           </div>
 
           <div class="tab-panel" data-panel="notas" data-print-title="Método y notas" role="tabpanel" hidden>
+            <!-- Capacidad impresa, como el rediseño aprobado: la Tabla 3 va
+                 debajo de las gráficas, a la izquierda del método. -->
+            <div class="print-only cap-print-stats" data-methods="capacidad"><table id="capStatsPrint"></table></div>
             <div id="resultNotes"></div>
             <div class="method-notes" data-methods="atributos">
               <p><strong>Dentro del evaluador:</strong> porcentaje de piezas en que el evaluador dio la misma
@@ -541,20 +545,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206g"></script>
-<script src="assets/js/design.js?v=20261206g"></script>
-<script src="assets/js/stats.js?v=20261206g"></script>
-<script src="assets/js/anova.js?v=20261206g"></script>
-<script src="assets/js/anova-nested.js?v=20261206g"></script>
-<script src="assets/js/attribute.js?v=20261206g"></script>
-<script src="assets/js/report.js?v=20261206g"></script>
-<script src="assets/js/mls.js?v=20261206g"></script>
-<script src="assets/js/interval.js?v=20261206g"></script>
-<script src="assets/js/normalidad.js?v=20261206g"></script>
-<script src="assets/js/capacidad.js?v=20261206g"></script>
-<script src="assets/js/paste.js?v=20261206g"></script>
-<script src="assets/js/charts.js?v=20261206g"></script>
-<script src="assets/js/guide.js?v=20261206g"></script>
-<script src="assets/js/app.js?v=20261206g"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206i"></script>
+<script src="assets/js/design.js?v=20261206i"></script>
+<script src="assets/js/stats.js?v=20261206i"></script>
+<script src="assets/js/anova.js?v=20261206i"></script>
+<script src="assets/js/anova-nested.js?v=20261206i"></script>
+<script src="assets/js/attribute.js?v=20261206i"></script>
+<script src="assets/js/report.js?v=20261206i"></script>
+<script src="assets/js/mls.js?v=20261206i"></script>
+<script src="assets/js/interval.js?v=20261206i"></script>
+<script src="assets/js/normalidad.js?v=20261206i"></script>
+<script src="assets/js/capacidad.js?v=20261206i"></script>
+<script src="assets/js/paste.js?v=20261206i"></script>
+<script src="assets/js/charts.js?v=20261206i"></script>
+<script src="assets/js/guide.js?v=20261206i"></script>
+<script src="assets/js/app.js?v=20261206i"></script>
 </body>
 </html>

@@ -169,6 +169,7 @@
   /* --- Capacidad (fase 2) ------------------------------------------------ */
   function capabilityRows(rows, r, c) {
     rows.push(['Especificación', textOr(c.spec)]);
+    if (c.target) rows.push(['Valor objetivo', String(c.target)]);
     if (!r) { rows.push(['Estado', 'Sin calcular']); return rows; }
     var two = function (v) { return v === null || v === undefined || !isFinite(v) ? NO_EVAL : v.toFixed(2); };
     var cls = function (t) { return t ? ' (' + String(t.label).split('(')[0].trim() + ')' : ' (sin clasificar)'; };
@@ -317,7 +318,7 @@
    * numero dos veces. Se queda lo que describe COMO se hizo el estudio, y
    * el Estado cuando el resultado no existe o caduco (F-05). */
   var META = ['Fecha', 'Estudio', 'Método', 'Especificación', 'Multiplicador', 'Alfa', 'Modelo',
-              'Categorías', 'Estándar', 'Categoría de rechazo', 'Carta de control',
+              'Categorías', 'Estándar', 'Categoría de rechazo', 'Carta de control', 'Valor objetivo',
               'Confianza de los intervalos', 'Estado'];
   function printRows(result, ctx) {
     return headerRows(result, ctx).filter(function (row) { return META.indexOf(row[0]) >= 0; });

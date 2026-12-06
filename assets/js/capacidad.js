@@ -333,30 +333,32 @@
       notes.push('Solo ' + res.distinct + ' valores distintos en ' + N + ' mediciones: la resolución del registro ' +
         'es gruesa, y eso por sí solo puede hacer que Anderson-Darling rechace la normalidad.');
     }
+    /* Redacción del método como la del rediseño aprobado: corta y en la
+       misma forma «Concepto: definición». */
+    var locName = size === 1 ? 'la carta I' : 'la carta X-barra';
+    notes.push((size === 1
+      ? 'σ dentro: rango móvil promedio / 1.128.'
+      : chartKind === 'Xbar-S'
+        ? 'σ dentro: desviación estándar promedio de los subgrupos / c4 (c4 = ' + sConstants(size).c4.toFixed(4) +
+          ' con subgrupos de ' + size + ').'
+        : 'σ dentro: rango promedio / d2 (d2 = ' + CTRL[size].d2 + ' con subgrupos de ' + size + ').') +
+      ' σ total: desviación estándar de las ' + N + ' mediciones. Corto plazo (Cp, Cpk) usa σ dentro; ' +
+      'largo plazo (Pp, Ppk), σ total.');
+    notes.push('Estabilidad: prueba 1, un punto fuera de los límites, en las dos cartas; prueba 2, ' + RUN_LENGTH +
+      ' puntos seguidos del mismo lado de la línea central, en ' + locName + '.');
+    if (hasSpec) {
+      var dfw = Math.round(dfWithin * 100) / 100;
+      notes.push('Intervalos al ' + Math.round(conf * 100) + ' %: Cp y Pp, chi-cuadrada; Cpk y Ppk, aproximación de ' +
+        'Bissell. Grados de libertad: ' + (N - 1 === dfw ? (N - 1) + ' en los dos plazos'
+          : (N - 1) + ' a largo plazo y ' + dfw + ' a corto plazo (' +
+            (chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : 'f(n) · k(n − 1)') + ')') + ', como JASP.');
+    }
     if (target !== null && hasSpec && lsl !== null && usl !== null) {
-      notes.push('Valor objetivo: ' + target + '. El centro de la especificación es ' + fmt((lsl + usl) / 2, 4) +
-        '. Cpm mide la distancia de los datos al objetivo, no a su propia media.');
+      notes.push('Cpm: dispersión alrededor del valor objetivo (' + target + '), no de la media.');
     }
     if (bound.lower || bound.upper) {
       notes.push((bound.lower ? 'LSL' : 'USL') + (bound.lower && bound.upper ? ' y USL son límites físicos' : ' es un límite físico') +
         ': la medición no puede pasar de ahí, así que ese lado no tiene índice ni PPM, y Cp y Pp no se calculan.');
-    }
-    notes.push(size === 1
-      ? 'σ dentro = rango móvil promedio / 1.128 (mediciones individuales, carta I-MR).'
-      : chartKind === 'Xbar-S'
-        ? 'σ dentro = desviación estándar promedio de los subgrupos / c4, con c4 = ' + sConstants(size).c4.toFixed(4) +
-          ' para subgrupos de ' + size + ' (carta X-barra y s, como JASP).'
-        : 'σ dentro = rango promedio / d2, con d2 = ' + CTRL[size].d2 + ' para subgrupos de ' + size +
-          ' (carta X-barra y R, como el manual AIAG de SPC).');
-    notes.push('σ total = desviación estándar de las ' + N + ' mediciones. En las tablas, «corto plazo» ' +
-      'usa σ dentro (Cp, Cpk) y «largo plazo» usa σ total (Pp, Ppk).');
-    notes.push('Pruebas de estabilidad: 1) un punto fuera de los límites de control, en las dos cartas; ' +
-      '2) ' + RUN_LENGTH + ' puntos seguidos del mismo lado de la línea central, en la carta de posición.');
-    if (hasSpec) {
-      notes.push('Intervalos al ' + Math.round(conf * 100) + ' %: Cp y Pp con la chi-cuadrada; Cpk y Ppk con la ' +
-        'aproximación de Bissell. Grados de libertad: ' + (N - 1) + ' para el largo plazo y ' +
-        (Math.round(dfWithin * 100) / 100) + ' para el corto plazo (' +
-        (chartKind === 'I-MR' ? 'N − 1 rangos móviles' : chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : 'f(n) · k(n − 1), Bissell') + '), como JASP.');
     }
 
     return {

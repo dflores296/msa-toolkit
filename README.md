@@ -24,17 +24,18 @@ la pieza y cuánta del sistema que la mide: el instrumento, el método y el
 operador. Eso es un **estudio MSA**, y es requisito habitual en IATF 16949 y en
 los PPAP de automotriz.
 
-Esta herramienta hace los tres estudios que cubren la mayoría de los casos:
+Esta herramienta hace tres estudios del sistema de medición y uno del proceso:
 
 | Método | Cuándo se usa | Qué devuelve |
 |---|---|---|
 | **Gage R&R cruzado** (*crossed*) | Medición normal: cada operador mide **las mismas** piezas | Tabla ANOVA, componentes de varianza, %GRR, NDC, diez gráficas y revisión de residuos |
 | **Gage R&R anidado** (*nested*) | **Pruebas destructivas**: medir la pieza la destruye, así que nadie la mide dos veces. Cada operador recibe sus propios **lotes**, y cada **muestra** (la réplica) es otra pieza del mismo lote, que se supone idéntica | Lo mismo, con siete gráficas. Avisa en pantalla de que el diseño no puede separar la interacción operador × pieza |
 | **Attribute Agreement** | Inspección **pasa / no pasa**: la medición es una categoría, no un número | Acuerdo, kappa, efectividad, error de fuga y falsa alarma. Aquí no hay varianza que descomponer, así que no salen %GRR ni NDC |
+| **Capacidad del proceso** | Mediciones del proceso **en orden de tiempo**, en subgrupos o individuales, contra su especificación | Carta X-barra y R o I-MR, estabilidad, normalidad (Anderson-Darling), Cp, Cpk, Pp, Ppk y PPM observadas y esperadas. Si el proceso no es estable o los datos no son normales, los índices salen sin clasificar y se dice por qué |
 
-Se cambia de método desde el selector de la barra, y cada uno tiene su dirección
-(`#cruzado`, `#anidado`, `#atributos`). **Cambiar de método vacía la captura**,
-entre cualesquiera dos: la rejilla se ve igual en los tres, pero el mismo dato en
+Se cambia de método desde el menú de la barra, y cada uno tiene su dirección
+(`#cruzado`, `#anidado`, `#atributos`, `#capacidad`). **Cambiar de método vacía la captura**,
+entre cualesquiera dos: la rejilla se ve igual en todos, pero el mismo dato en
 la misma celda significa otra cosa en cada uno, así que conservarlo daría un
 estudio que parece válido y no lo es. Se pregunta antes, y cancelar no toca nada.
 

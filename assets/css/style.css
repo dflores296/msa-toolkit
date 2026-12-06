@@ -210,7 +210,7 @@ header.toolbar {
    reporte); las acciones no se parten. Antes la barra se partia en dos
    renglones incluso a 1440 px. */
 @media (min-width: 1200px) { .toolbar-inner { flex-wrap: nowrap; } }
-.toolbar-inner > button, .toolbar-inner > .method-switch, .toolbar-inner > .theme-toggle { flex: none; white-space: nowrap; }
+.toolbar-inner > button, .toolbar-inner > .method-menu, .toolbar-inner > .theme-toggle { flex: none; white-space: nowrap; }
 
 /* Cabecera: el triangulo del favicon, la marca y, debajo, el estudio citado
    (la insignia del metodo) y su tamano. */
@@ -237,35 +237,69 @@ header.toolbar {
 
 /* Interruptor de tema y selector de metodo: el mismo riel. El tema se elige
    con dos iconos SVG (sol y luna) con su nombre para lectores de pantalla. */
-.theme-toggle, .method-switch {
+.theme-toggle {
   display: flex; align-items: center; padding: 3px; border-radius: var(--r-ctl);
   background: var(--toggle-track-bg); border: 1px solid var(--toggle-track-border);
 }
-.theme-toggle .theme-opt, .method-switch .method-opt {
+.theme-toggle .theme-opt {
   border: none; padding: 5px 13px; border-radius: var(--r-ctl); background: transparent;
   color: var(--toggle-inactive-ink); font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .theme-toggle .theme-opt { display: inline-flex; align-items: center; padding: 5px 8px; }
 .theme-toggle .theme-opt svg { width: 16px; height: 16px; display: block; }
-.theme-toggle .theme-opt:hover, .method-switch .method-opt:hover { color: var(--ink); background: transparent; }
-.theme-toggle .theme-opt.active, .method-switch .method-opt.active {
+.theme-toggle .theme-opt:hover { color: var(--ink); background: transparent; }
+.theme-toggle .theme-opt.active {
   background: var(--toggle-active-bg); color: var(--toggle-active-ink); font-weight: 600;
   box-shadow: var(--shadow-chip);
 }
 
-/* Selector de metodo. Los metodos que todavia no existen se ven,
-   deshabilitados: asi se sabe que vienen sin prometer que ya estan. */
-/* Rotulo de familia. Va dentro del mismo riel que los botones para que se lea
-   como un grupo y no como un titulo suelto encima. */
+/* Menu de metodos (fase 2). Un boton con el metodo activo abre un panel con
+   las opciones agrupadas por proposito: Sistema de medicion y Proceso. El
+   rotulo de familia usa el mismo estilo de panel de instrumentos (mono,
+   mayusculas) que los rotulos de seccion. */
+.method-menu { position: relative; }
+.method-trigger {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 12px 4px 14px;
+  border-radius: var(--r-ctl); border: 1px solid var(--toggle-track-border);
+  background: var(--toggle-track-bg); color: var(--ink); cursor: pointer; text-align: left;
+}
+.method-trigger:hover { border-color: var(--border-strong); }
+.method-trigger-text { display: flex; flex-direction: column; line-height: 1.2; }
+.method-trigger-name { font-size: 13px; font-weight: 600; }
+.method-chevron { width: 16px; height: 16px; color: var(--ink-soft); transition: transform .15s ease; }
+.method-trigger[aria-expanded="true"] .method-chevron { transform: rotate(180deg); }
 .method-family {
-  padding: 0 8px 0 10px; font-size: 10px; font-weight: 500;
-  color: var(--ink-faint); white-space: nowrap; user-select: none;
+  font-size: 10px; font-weight: 500; color: var(--ink-faint); white-space: nowrap; user-select: none;
 }
-.method-sep {
-  width: 1px; align-self: stretch; margin: 6px 6px;
-  background: var(--border-strong);
+.method-panel {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; width: 680px;
+  max-width: calc(100vw - 32px); box-sizing: border-box; padding: 18px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-feature);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .12);
 }
-.method-switch .method-opt[disabled] { opacity: .5; cursor: not-allowed; }
+.method-panel[hidden] { display: none; }
+.method-panel { white-space: normal; }
+.method-group { display: flex; flex-direction: column; gap: 4px; }
+.method-group > .method-family { padding: 0 10px 6px; }
+.method-opt {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: 44px; padding: 10px;
+  text-align: left; border: 1px solid transparent; border-radius: var(--r-card); background: transparent;
+  color: var(--ink); cursor: pointer; font: inherit;
+}
+.method-opt:hover { background: var(--surface-2); }
+.method-opt.active { background: var(--surface-2); border-color: var(--border-strong); }
+.mo-check { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.method-opt.active .mo-check {
+  background: var(--accent-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mo-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mo-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mo-name { font-size: 14px; font-weight: 600; }
+.mo-kind { font: 500 9.5px var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); }
+.mo-desc { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
 
 /* --- Banco de trabajo: dos columnas. 40% captura / 60% resultados,
    para darle mas aire al panel de resultados. --- */
@@ -1039,7 +1073,9 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
   .toolbar-inner .spacer, .toolbar-inner .vsep { display: none; }
   .masthead { flex-basis: 100%; }
   .dateline { white-space: normal; flex-wrap: wrap; }
-  .method-switch { order: 9; width: 100%; justify-content: space-between; }
+  .method-menu { order: 9; width: 100%; }
+  .method-trigger { width: 100%; }
+  .method-panel { grid-template-columns: minmax(0, 1fr); width: 100%; }
   button.quiet { font-size: 13px; padding: 6px 4px; }
   .results-panel { padding: 18px 16px 30px; }
   .results-panel .card { padding: 18px 16px; }

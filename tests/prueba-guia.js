@@ -168,6 +168,7 @@ function guia(page) {
     document.querySelector('.col-capture').scrollTop = 600;
     document.querySelector('.results-panel').scrollTop = 300;
   });
+  await page.click('#methodMenuBtn');
   await page.click('.method-opt[data-method="atributos"]');
   await page.waitForTimeout(700);
   var scroll = await page.evaluate(function () {

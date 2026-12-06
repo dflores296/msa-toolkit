@@ -95,7 +95,9 @@
         anidado: 'Operadores, lotes por operador y muestras por lote. Cada muestra es otra pieza del ' +
           'lote. Sugerido: 3, 10 y 3.',
         atributos: 'Evaluadores, piezas y réplicas. AIAG sugiere unas 50 piezas, 3 evaluadores y ' +
-          '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.'
+          '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.',
+        capacidad: 'Subgrupos y tamaño de subgrupo. Referencia usual: 25 subgrupos de 4 o 5, en el ' +
+          'orden en que se tomaron. Con tamaño 1 son mediciones individuales.'
       } },
 
     { id: 'categorias', methods: ['atributos'], target: '#categories', need: needCategories,
@@ -113,7 +115,9 @@
         anidado: 'Opcional. Los lotes se listan bajo el operador que los midió, y puedes numerarlos ' +
           '1..n en cada uno: el «1» de uno y el «1» de otro son lotes distintos.',
         atributos: 'Opcional. Escribe los nombres reales de evaluadores y piezas; salen en las tablas ' +
-          'y en el reporte.'
+          'y en el reporte.',
+        capacidad: 'Opcional. Nombra los subgrupos, por ejemplo con la hora o el lote; salen en las ' +
+          'cartas de control.'
       } },
 
     { id: 'tabla', target: '#generateBtn', milestone: tableReady, doneOn: 'table',
@@ -143,7 +147,9 @@
         anidado: 'Una medición por muestra. Puedes pegar un bloque desde Excel en la primera celda: ' +
           'se reparte solo.',
         atributos: 'Elige la categoría de cada celda: lo que cada evaluador dijo de cada pieza en ' +
-          'cada réplica.'
+          'cada réplica.',
+        capacidad: 'Una medición por celda; cada renglón es un subgrupo, en orden de tiempo. Puedes ' +
+          'pegar un bloque desde Excel en la primera celda: se reparte solo.'
       } },
 
     { id: 'especificacion', methods: ['cruzado', 'anidado'], target: '#lsl', need: needSpecs,
@@ -151,6 +157,11 @@
       title: 'Especificación',
       text: 'Opcional. Con LSL y USL, o con la tolerancia directa, aparece el % Tolerance. Sin ellos ' +
         'solo se juzga contra la variación del estudio.' },
+
+    { id: 'especificacion-capacidad', methods: ['capacidad'], target: '#lsl', fields: '#lsl, #usl',
+      title: 'Especificación',
+      text: 'Con LSL, USL o los dos se calculan Cp, Cpk, Pp y Ppk. Sin ellos solo salen la carta de ' +
+        'control y la distribución de los datos.' },
 
     { id: 'opciones', methods: ['cruzado', 'anidado'], target: '#svMultiplier',
       fields: '#svMultiplier, #interactionMode, #alpha, #confLevel, #fDenominator',
@@ -169,7 +180,8 @@
         'marca como desactualizado hasta que vuelvas a calcular.' },
 
     /* El dictamen ya es la tarjeta que flota: se lleva a la vista y nada mas. */
-    { id: 'dictamen', view: { cruzado: '#msaSummary', anidado: '#msaSummary', atributos: '#verdicts' },
+    { id: 'dictamen', view: { cruzado: '#msaSummary', anidado: '#msaSummary', atributos: '#verdicts',
+                              capacidad: '#capSummary' },
       title: 'Leer el dictamen',
       text: {
         cruzado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
@@ -177,7 +189,9 @@
         anidado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
           '10 % aceptable, más de 30 % no aceptable. El intervalo matiza, no dictamina.',
         atributos: 'Primero, si el sistema acierta contra el estándar; luego, si los evaluadores ' +
-          'coinciden; después fuga y falsa alarma, que se juzgan contra 2 % y 5 %.'
+          'coinciden; después fuga y falsa alarma, que se juzgan contra 2 % y 5 %.',
+        capacidad: 'Primero la carta de control: si hay señales, Cp y Cpk no predicen. Después Cpk y ' +
+          'Ppk; la referencia común es 1.33 o más. Si los datos no son normales, salen sin clasificar.'
       } },
 
     { id: 'imprimir', target: '#printBtn',

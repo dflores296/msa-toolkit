@@ -1,0 +1,281 @@
+/* ============================================================================
+ * capacidad.js - Capacidad de proceso con distribucion normal (fase 2).
+ *
+ * Entrada: las mediciones EN ORDEN DE TIEMPO, agrupadas en subgrupos del
+ * mismo tamano. Con subgrupos de 1 son mediciones individuales.
+ *
+ *   rows: [{ part: <nombre del subgrupo>, value }]   (en orden: subgrupo 1
+ *         completo, luego el 2, ...). El campo operator se ignora.
+ *
+ * Que calcula:
+ *   - Carta de control: X-barra y R (subgrupos de 2 a 25) o I-MR (de 1).
+ *   - Estabilidad: prueba 1 (punto fuera de los limites) en las dos cartas y
+ *     prueba 2 (9 puntos seguidos del mismo lado de la linea central) en la
+ *     de posicion, como las pruebas 1 y 2 de Minitab.
+ *   - sigma dentro: R-barra / d2 (o MR-barra / 1.128), como el manual AIAG de
+ *     SPC. sigma total: desviacion estandar de todas las mediciones.
+ *   - Cp, Cpk (sigma dentro) y Pp, Ppk (sigma total); con un solo limite,
+ *     solo el lado que existe.
+ *   - PPM fuera de especificacion: observados (contados) y esperados (de la
+ *     normal), por separado.
+ *   - Normalidad de las mediciones con Anderson-Darling (MSANormality).
+ *
+ * Lo que NO hace: decidir por la gente. Si el proceso no es estable, Cp y Cpk
+ * se publican marcados como no predictivos y Pp/Ppk como desempeno observado,
+ * sin clasificacion. Si los datos no son normales, los indices se publican
+ * con esa advertencia y tampoco se clasifican.
+ *
+ * Modulo puro: sin DOM. Depende de MSAStats, MSAAnova (constantes de cartas)
+ * y MSANormality, los tres solo al usarse.
+ * ==========================================================================*/
+(function (global) {
+  'use strict';
+
+  var MIN_SUBGROUPS = 25;
+  var RUN_LENGTH = 9;
+  var LIMITS = { ok: 1.33, warn: 1.0 };
+
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  function sd(a) {
+    var m = mean(a), s = 0;
+    for (var i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m);
+    return Math.sqrt(s / (a.length - 1));
+  }
+  function num(v) {
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    var x = Number(String(v).trim().replace(',', '.'));
+    return isFinite(x) ? x : NaN;
+  }
+  function fmt(x, d) { return Number(x).toFixed(d === undefined ? 2 : d); }
+
+  /* ------------------------------------------------------------------------
+   * validate(rows) - subgrupos completos y del mismo tamano, en orden.
+   * ----------------------------------------------------------------------*/
+  function validate(rows) {
+    var errors = [], warnings = [];
+    if (!rows || !rows.length) return { ok: false, errors: ['No hay datos que analizar.'], warnings: [], meta: null };
+    var order = [], groups = Object.create(null);
+    rows.forEach(function (row, i) {
+      var g = String(row.part === undefined || row.part === null ? '' : row.part).trim();
+      if (!g) { errors.push('Fila ' + (i + 1) + ': falta el subgrupo.'); return; }
+      var v = num(row.value);
+      if (v === null) { errors.push('Fila ' + (i + 1) + ': falta la medición.'); return; }
+      if (isNaN(v)) { errors.push('Fila ' + (i + 1) + ': la medición "' + row.value + '" no es un número válido.'); return; }
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(v);
+    });
+    if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
+    var sizes = order.map(function (g) { return groups[g].length; });
+    var n = sizes[0];
+    if (sizes.some(function (s) { return s !== n; })) {
+      errors.push('Los subgrupos no tienen el mismo tamaño (entre ' + Math.min.apply(null, sizes) + ' y ' +
+        Math.max.apply(null, sizes) + ' mediciones). Completa los subgrupos o quita los incompletos.');
+    }
+    if (n > 25) errors.push('Subgrupos de ' + n + ' mediciones: la carta X-barra y R de esta página llega a 25.');
+    var N = order.length * n;
+    if (n === 1 && N < 2) errors.push('Se necesitan al menos 2 mediciones.');
+    if (n > 1 && order.length < 2) errors.push('Se necesitan al menos 2 subgrupos.');
+    if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
+    if (order.length < MIN_SUBGROUPS) {
+      warnings.push('Solo ' + order.length + (n === 1 ? ' mediciones' : ' subgrupos') + ': la referencia ' +
+        'usual es de al menos ' + MIN_SUBGROUPS + (n === 1 ? ' mediciones' : ' subgrupos') +
+        ' para estimar la capacidad. Los índices salen con mucha incertidumbre.');
+    }
+    return { ok: true, errors: [], warnings: warnings,
+             meta: { subgroups: order, values: order.map(function (g) { return groups[g]; }), size: n, n: N } };
+  }
+
+  /* ------------------------------------------------------------------------
+   * Pruebas de estabilidad sobre una serie con su linea central y limites.
+   * ----------------------------------------------------------------------*/
+  function signals(values, center, lcl, ucl, withRuns) {
+    var out = [];
+    values.forEach(function (v, i) {
+      if ((ucl !== null && v > ucl + 1e-12) || (lcl !== null && v < lcl - 1e-12)) out.push({ index: i, test: 1 });
+    });
+    if (withRuns) {
+      var run = 0, side = 0;
+      values.forEach(function (v, i) {
+        var s = v > center + 1e-12 ? 1 : v < center - 1e-12 ? -1 : 0;
+        if (s !== 0 && s === side) run++;
+        else { run = s === 0 ? 0 : 1; side = s; }
+        if (run >= RUN_LENGTH) out.push({ index: i, test: 2 });
+      });
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Indices de un lado o de los dos, con un sigma dado.
+   * ----------------------------------------------------------------------*/
+  function indices(mu, sigma, lsl, usl) {
+    if (!(sigma > 0)) return null;
+    var lower = lsl === null ? null : (mu - lsl) / (3 * sigma);
+    var upper = usl === null ? null : (usl - mu) / (3 * sigma);
+    var both = lsl !== null && usl !== null;
+    var k = lower === null ? upper : upper === null ? lower : Math.min(lower, upper);
+    return { p: both ? (usl - lsl) / (6 * sigma) : null, lower: lower, upper: upper, k: k };
+  }
+
+  /* Intervalo aproximado de Bissell (1990) para Cpk / Ppk. */
+  function bissell(k, n, conf) {
+    if (k === null || !isFinite(k) || n < 3) return null;
+    var z = global.MSAStats.normalInv(1 - (1 - conf) / 2);
+    var se = Math.sqrt(1 / (9 * n) + k * k / (2 * (n - 1)));
+    return { lo: k - z * se, hi: k + z * se, conf: conf };
+  }
+
+  function ppm(mu, sigma, lsl, usl) {
+    if (!(sigma > 0)) return null;
+    var below = lsl === null ? 0 : 1e6 * global.MSAStats.normalCDF((lsl - mu) / sigma);
+    var above = usl === null ? 0 : 1e6 * (1 - global.MSAStats.normalCDF((usl - mu) / sigma));
+    return { below: below, above: above, total: below + above };
+  }
+
+  function classify(k) {
+    if (k === null || !isFinite(k)) return null;
+    if (k >= LIMITS.ok) return { level: 'ok', label: 'Aceptable (' + fmt(LIMITS.ok) + ' o más)' };
+    if (k >= LIMITS.warn) return { level: 'warn', label: 'Condicional (' + fmt(LIMITS.warn) + ' a ' + fmt(LIMITS.ok) + ')' };
+    return { level: 'bad', label: 'No aceptable (menor que ' + fmt(LIMITS.warn) + ')' };
+  }
+
+  /* ------------------------------------------------------------------------
+   * compute(rows, options)
+   *   options: lsl, usl (al menos uno para los indices), target (opcional),
+   *            conf (0.95 por omision, para el intervalo de Cpk y Ppk).
+   * ----------------------------------------------------------------------*/
+  function compute(rows, options) {
+    options = options || {};
+    var val = validate(rows);
+    if (!val.ok) { var err = new Error(val.errors[0]); err.details = val.errors; throw err; }
+    var lsl = num(options.lsl), usl = num(options.usl), target = num(options.target);
+    lsl = lsl === null || isNaN(lsl) ? null : lsl;
+    usl = usl === null || isNaN(usl) ? null : usl;
+    target = target === null || isNaN(target) ? null : target;
+    var conf = options.conf || 0.95;
+    var errors = [];
+    if (lsl !== null && usl !== null && usl <= lsl) errors.push('USL tiene que ser mayor que LSL.');
+    if (errors.length) { var e2 = new Error(errors[0]); e2.details = errors; throw e2; }
+
+    var groups = val.meta.values, size = val.meta.size, names = val.meta.subgroups;
+    var all = [];
+    groups.forEach(function (g) { all = all.concat(g); });
+    var N = all.length, mu = mean(all), sigmaOverall = sd(all);
+    var warnings = val.warnings.slice(), notes = [];
+    var CTRL = global.MSAAnova.CONTROL_CONSTANTS;
+
+    var location, dispersion, sigmaWithin, chartKind;
+    if (size === 1) {
+      chartKind = 'I-MR';
+      var mr = [];
+      for (var i = 1; i < all.length; i++) mr.push(Math.abs(all[i] - all[i - 1]));
+      var mrBar = mean(mr);
+      sigmaWithin = mrBar / CTRL[2].d2;
+      location = { label: 'Individuales', values: all.slice(), center: mu,
+                   ucl: mu + 3 * sigmaWithin, lcl: mu - 3 * sigmaWithin, labels: names.slice() };
+      dispersion = { label: 'Rango móvil', values: [null].concat(mr), center: mrBar,
+                     ucl: CTRL[2].D4 * mrBar, lcl: 0, labels: names.slice() };
+    } else {
+      chartKind = 'Xbar-R';
+      var c = CTRL[size];
+      var means = groups.map(mean);
+      var ranges = groups.map(function (g) { return Math.max.apply(null, g) - Math.min.apply(null, g); });
+      var rBar = mean(ranges), xbb = mean(means);
+      sigmaWithin = rBar / c.d2;
+      location = { label: 'Promedio del subgrupo', values: means, center: xbb,
+                   ucl: xbb + c.A2 * rBar, lcl: xbb - c.A2 * rBar, labels: names.slice() };
+      dispersion = { label: 'Rango del subgrupo', values: ranges, center: rBar,
+                     ucl: c.D4 * rBar, lcl: c.D3 * rBar, labels: names.slice() };
+    }
+
+    var locSignals = signals(location.values, location.center, location.lcl, location.ucl, true);
+    var disValues = dispersion.values.map(function (v) { return v === null ? dispersion.center : v; });
+    var disSignals = signals(disValues, dispersion.center, dispersion.lcl > 0 ? dispersion.lcl : null, dispersion.ucl, false)
+      .filter(function (s) { return dispersion.values[s.index] !== null; });
+    location.signals = locSignals; dispersion.signals = disSignals;
+    var stable = locSignals.length === 0 && disSignals.length === 0;
+
+    var normality = global.MSANormality.andersonDarling(all);
+    var normal = isNaN(normality.p) ? null : normality.p >= 0.05;
+    var mom = global.MSANormality.moments(all);
+    var res = global.MSANormality.resolution(all);
+
+    var hasSpec = lsl !== null || usl !== null;
+    var within = hasSpec ? indices(mu, sigmaWithin, lsl, usl) : null;
+    var overall = hasSpec ? indices(mu, sigmaOverall, lsl, usl) : null;
+    var obs = null;
+    if (hasSpec) {
+      var nb = all.filter(function (x) { return lsl !== null && x < lsl; }).length;
+      var na = all.filter(function (x) { return usl !== null && x > usl; }).length;
+      obs = { below: 1e6 * nb / N, above: 1e6 * na / N, total: 1e6 * (nb + na) / N, countBelow: nb, countAbove: na };
+    }
+    var classifiable = hasSpec && stable && normal !== false;
+
+    /* --- Avisos: lo que cambia como se leen los numeros ------------------ */
+    if (!hasSpec) {
+      warnings.push('Sin LSL ni USL no se calculan índices de capacidad: se muestran la carta de control y la ' +
+        'distribución de los datos.');
+    }
+    if (!stable) {
+      var parts = [];
+      if (locSignals.some(function (s) { return s.test === 1; }))
+        parts.push(plural(countTest(locSignals, 1), 'punto', 'puntos') + ' fuera de los límites en la carta de ' + location.label.toLowerCase());
+      if (locSignals.some(function (s) { return s.test === 2; }))
+        parts.push('una racha de ' + RUN_LENGTH + ' o más puntos del mismo lado de la línea central');
+      if (disSignals.length)
+        parts.push(plural(disSignals.length, 'punto', 'puntos') + ' fuera de los límites en la carta de ' + dispersion.label.toLowerCase());
+      warnings.push('El proceso muestra señales de inestabilidad: ' + parts.join('; ') + '. Cp y Cpk suponen un ' +
+        'proceso estable, así que no predicen cómo va a salir: se muestran como referencia, sin clasificar. ' +
+        'Pp y Ppk describen solo los datos capturados.');
+    }
+    if (normal === false) {
+      warnings.push('Las mediciones no siguen una distribución normal (Anderson-Darling: ' + pfmt(normality.p) +
+        '). Los índices de esta página suponen normalidad y las PPM esperadas pueden equivocarse en las colas: ' +
+        'se muestran sin clasificar.');
+    }
+    if (res.distinct < Math.min(10, N / 3)) {
+      notes.push('Solo ' + res.distinct + ' valores distintos en ' + N + ' mediciones: la resolución del registro ' +
+        'es gruesa, y eso por sí solo puede hacer que Anderson-Darling rechace la normalidad.');
+    }
+    if (target !== null && hasSpec && lsl !== null && usl !== null) {
+      notes.push('Valor objetivo: ' + target + '. El centro de la especificación es ' + fmt((lsl + usl) / 2, 4) + '.');
+    }
+    notes.push(size === 1
+      ? 'σ dentro = rango móvil promedio / 1.128 (mediciones individuales, carta I-MR).'
+      : 'σ dentro = rango promedio / d2, con d2 = ' + CTRL[size].d2 + ' para subgrupos de ' + size + ' (carta X-barra y R).');
+    notes.push('σ total = desviación estándar de las ' + N + ' mediciones. En las tablas, «corto plazo» ' +
+      'usa σ dentro (Cp, Cpk) y «largo plazo» usa σ total (Pp, Ppk).');
+    notes.push('Pruebas de estabilidad: 1) un punto fuera de los límites de control, en las dos cartas; ' +
+      '2) ' + RUN_LENGTH + ' puntos seguidos del mismo lado de la línea central, en la carta de posición.');
+    if (hasSpec) {
+      notes.push('Los intervalos de Cpk y Ppk son la aproximación de Bissell al ' + Math.round(conf * 100) + ' %.');
+    }
+
+    return {
+      model: 'capability',
+      meta: { subgroups: names.length, size: size, n: N, chart: chartKind },
+      spec: { lsl: lsl, usl: usl, target: target, oneSided: hasSpec && (lsl === null || usl === null) },
+      mean: mu, sigmaWithin: sigmaWithin, sigmaOverall: sigmaOverall,
+      stable: stable, normal: normal, normality: normality, moments: mom, resolution: res,
+      within: within, overall: overall,
+      cpkInterval: within ? bissell(within.k, N, conf) : null,
+      ppkInterval: overall ? bissell(overall.k, N, conf) : null,
+      ppmObserved: obs,
+      ppmWithin: hasSpec ? ppm(mu, sigmaWithin, lsl, usl) : null,
+      ppmOverall: hasSpec ? ppm(mu, sigmaOverall, lsl, usl) : null,
+      assessment: {
+        cpk: classifiable && within ? classify(within.k) : null,
+        ppk: classifiable && overall ? classify(overall.k) : null
+      },
+      charts: { kind: chartKind, location: location, dispersion: dispersion, values: all },
+      warnings: warnings, notes: notes
+    };
+  }
+
+  function countTest(list, t) { return list.filter(function (s) { return s.test === t; }).length; }
+  function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+  function pfmt(p) { return p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3); }
+
+  global.MSACapability = { compute: compute, validate: validate, indices: indices, LIMITS: LIMITS,
+                           MIN_SUBGROUPS: MIN_SUBGROUPS, RUN_LENGTH: RUN_LENGTH };
+})(typeof window !== 'undefined' ? window : globalThis);

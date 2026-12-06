@@ -410,6 +410,7 @@
     /* Atributos publica otras series -concordancias con su intervalo, no
        componentes de varianza-, asi que tiene su propio juego de graficas. */
     if (result.model === 'attribute') return renderAttribute(result);
+    if (result.model === 'capability') return renderCapability(result);
     var comps = {};
     result.components.forEach(function (c) { comps[c.key] = c; });
 
@@ -619,6 +620,142 @@
         scales: {
           x: { title: axisTitle('Pieza'), ticks: { maxRotation: 0, autoSkip: false } },
           y: { ticks: { callback: tickFormatter(allInter) } }
+        }
+      })
+    });
+  }
+
+  /* --- Capacidad (fase 2): cartas de control, histograma y probabilidad ---
+     Las cartas van en el orden de tiempo de la captura, con sus limites y los
+     puntos con senal en rojo. El histograma va sobre un eje lineal para poder
+     poner LSL, USL y las dos curvas normales en la misma escala. */
+  function SEM_BAD() { return themeVar('--sem-bad', '#d1453b'); }
+
+  function controlChart(id, c, valueLabel) {
+    var n = c.values.length;
+    var labels = c.labels.map(function (l, i) { return String(i + 1); });
+    var bad = {};
+    (c.signals || []).forEach(function (s) { bad[s.index] = true; });
+    var colors = c.values.map(function (v, i) { return bad[i] ? SEM_BAD() : PALETTE[0]; });
+    var radius = c.values.map(function (v, i) { return bad[i] ? 5 : 3; });
+    var series = pointSeries(valueLabel, c.values, PALETTE[0]);
+    series.pointBackgroundColor = colors; series.pointBorderColor = colors; series.pointRadius = radius;
+    series.spanGaps = true;
+    var finite = c.values.filter(function (v) { return v !== null; }).concat([c.ucl, c.lcl]);
+    make(id, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          series,
+          limitSeries('LCS = ' + fmt6(c.ucl), c.ucl, n, PALETTE[1], true),
+          limitSeries('Central = ' + fmt6(c.center), c.center, n, PALETTE[2], false),
+          limitSeries('LCI = ' + fmt6(c.lcl), c.lcl, n, PALETTE[1], true)
+        ]
+      },
+      options: baseOptions({
+        plugins: { tooltip: { callbacks: {
+          title: function (items) { return c.labels[items[0].dataIndex]; },
+          afterBody: function (items) {
+            var i = items[0].dataIndex, out = [];
+            (c.signals || []).forEach(function (s) {
+              if (s.index === i) out.push(s.test === 1 ? 'Señal: fuera de los límites' : 'Señal: racha del mismo lado');
+            });
+            return out;
+          } } } },
+        scales: {
+          x: { title: axisTitle('Subgrupo, en orden de tiempo'), ticks: { autoSkip: true, maxRotation: 0 } },
+          y: { ticks: { callback: tickFormatter(finite) } }
+        }
+      })
+    });
+  }
+
+  function fmt6(v) { return isFinite(v) ? String(Number(v.toPrecision(6))) : '-'; }
+
+  function normalPdf(x, mu, s) { return Math.exp(-0.5 * Math.pow((x - mu) / s, 2)) / (s * Math.sqrt(2 * Math.PI)); }
+
+  function renderCapability(result) {
+    var ch = result.charts;
+    var isI = ch.kind === 'I-MR';
+    controlChart('chartCapLocation', ch.location, isI ? 'Medición' : 'Promedio');
+    controlChart('chartCapDispersion', ch.dispersion, isI ? 'Rango móvil' : 'Rango');
+
+    /* Histograma */
+    var v = ch.values.slice().sort(function (a, b) { return a - b; });
+    var N = v.length, lsl = result.spec.lsl, usl = result.spec.usl;
+    var lo = v[0], hi = v[N - 1];
+    var k = Math.max(5, Math.min(25, Math.ceil(Math.sqrt(N))));
+    var width = (hi - lo) / k || Math.abs(lo) * 0.01 || 1;
+    var bins = [];
+    for (var b = 0; b < k; b++) bins.push({ x0: lo + b * width, x1: lo + (b + 1) * width, n: 0 });
+    v.forEach(function (x) { var i = Math.min(k - 1, Math.floor((x - lo) / width)); bins[i].n++; });
+    var xMin = Math.min(lo, lsl === null ? lo : lsl), xMax = Math.max(hi, usl === null ? hi : usl);
+    var pad = (xMax - xMin) * 0.08 || width;
+    xMin -= pad; xMax += pad;
+    var curve = function (s) {
+      var pts = [];
+      for (var i = 0; i <= 80; i++) {
+        var x = xMin + (xMax - xMin) * i / 80;
+        pts.push({ x: x, y: N * width * normalPdf(x, result.mean, s) });
+      }
+      return pts;
+    };
+    var yMax = Math.max.apply(null, bins.map(function (q) { return q.n; }).concat(
+      [N * width * normalPdf(result.mean, result.mean, Math.min(result.sigmaWithin, result.sigmaOverall))])) * 1.1;
+    yMax = Math.ceil(yMax);
+    var sets = [{
+      type: 'bar', label: 'Mediciones',
+      data: bins.map(function (q) { return { x: (q.x0 + q.x1) / 2, y: q.n }; }),
+      backgroundColor: PALETTE[0] + '66', borderColor: PALETTE[0], borderWidth: 1,
+      barPercentage: 1, categoryPercentage: 1, grouped: false
+    }, {
+      type: 'line', label: 'Normal con σ dentro', data: curve(result.sigmaWithin),
+      borderColor: PALETTE[1], borderWidth: 1.6, pointRadius: 0, fill: false, tension: 0.3
+    }, {
+      type: 'line', label: 'Normal con σ total', data: curve(result.sigmaOverall),
+      borderColor: PALETTE[2], borderWidth: 1.6, borderDash: [5, 4], pointRadius: 0, fill: false, tension: 0.3
+    }];
+    if (lsl !== null) sets.push({ type: 'line', label: 'LSL = ' + fmt6(lsl), data: [{ x: lsl, y: 0 }, { x: lsl, y: yMax }],
+      borderColor: SEM_BAD(), borderWidth: 1.6, pointRadius: 0, fill: false });
+    if (usl !== null) sets.push({ type: 'line', label: 'USL = ' + fmt6(usl), data: [{ x: usl, y: 0 }, { x: usl, y: yMax }],
+      borderColor: SEM_BAD(), borderWidth: 1.6, pointRadius: 0, fill: false });
+    make('chartCapHistogram', {
+      type: 'bar',
+      data: { datasets: sets },
+      options: baseOptions({
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: { tooltip: { callbacks: { label: function (item) {
+          if (item.datasetIndex !== 0) return item.dataset.label;
+          var q = bins[item.dataIndex];
+          return q.n + ' mediciones entre ' + fmt(q.x0) + ' y ' + fmt(q.x1);
+        } } } },
+        scales: {
+          x: { type: 'linear', min: xMin, max: xMax, offset: false, title: axisTitle('Medición'),
+               ticks: { callback: tickFormatter([xMin, xMax]) } },
+          y: { beginAtZero: true, max: yMax, title: axisTitle('Frecuencia'), ticks: { precision: 0 } }
+        }
+      })
+    });
+
+    /* Grafica de probabilidad normal de las mediciones */
+    var qq = global.MSANormality.qqPoints(ch.values);
+    var z0 = qq[0].theoretical, z1 = qq[qq.length - 1].theoretical;
+    make('chartCapProbability', {
+      type: 'scatter',
+      data: { datasets: [{
+        type: 'scatter', label: 'Mediciones', data: qq.map(function (q) { return { x: q.theoretical, y: q.value }; }),
+        backgroundColor: PALETTE[0], borderColor: PALETTE[0], pointRadius: 3
+      }, {
+        type: 'line', label: 'Normal de referencia',
+        data: [{ x: z0, y: result.mean + result.sigmaOverall * z0 }, { x: z1, y: result.mean + result.sigmaOverall * z1 }],
+        borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false
+      }] },
+      options: baseOptions({
+        interaction: { mode: 'nearest', intersect: true },
+        scales: {
+          x: { type: 'linear', title: axisTitle('Cuantil normal teórico'), grid: { display: false } },
+          y: { title: axisTitle('Medición'), ticks: { callback: tickFormatter(ch.values) } }
         }
       })
     });

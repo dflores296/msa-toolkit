@@ -219,9 +219,10 @@
   var FORMAT_METHOD = [
     { re: /nested|anidad/i,     method: 'anidado' },
     { re: /attribute|atribut/i, method: 'atributos' },
-    { re: /crossed|cruzad/i,    method: 'cruzado' }
+    { re: /crossed|cruzad/i,    method: 'cruzado' },
+    { re: /capab|capacid/i,     method: 'capacidad' }
   ];
-  var METHODS = ['cruzado', 'anidado', 'atributos'];
+  var METHODS = ['cruzado', 'anidado', 'atributos', 'capacidad'];
 
   function methodOfPayload(payload) {
     if (!payload) return null;

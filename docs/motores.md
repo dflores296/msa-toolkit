@@ -10,6 +10,7 @@ herramienta tal cual.
 | Anidado | `assets/js/anova-nested.js` | Gage R&R para pruebas destructivas |
 | Atributos | `assets/js/attribute.js` | Concordancia y kappa para inspección pasa / no pasa |
 | Diseño | `assets/js/design.js` | Identidad de la pieza y enrutado de método |
+| Capacidad | `assets/js/capacidad.js` | Carta de control, estabilidad, Cp, Cpk, Pp, Ppk y PPM con distribución normal |
 | Normalidad | `assets/js/normalidad.js` | Residuos del R&R (gráfica Q-Q, contra ajustados, atípicos) y Anderson-Darling para datos de proceso |
 
 ## Motor cruzado
@@ -146,3 +147,37 @@ suman cero, así que no son independientes, y con 2 réplicas salen en pares
   Anderson-Darling, con las fórmulas de D'Agostino y Stephens evaluadas aparte.
 - Propiedades: ajustado + residuo = medición; con 2 réplicas, pares −d, +d;
   Anderson-Darling no cambia con un cambio de unidades.
+
+## Motor de capacidad (fase 2)
+
+Para mediciones del proceso **en orden de tiempo**: subgrupos del mismo tamaño
+(2 a 25) o individuales (tamaño 1). La pantalla reusa la rejilla de captura con
+un solo operador oculto: cada renglón es un subgrupo y cada columna una
+medición.
+
+- **σ dentro**: R-barra / d2 con subgrupos, MR-barra / 1.128 con individuales,
+  como el manual AIAG de SPC. **σ total**: desviación estándar de todas las
+  mediciones.
+- **Estabilidad**: prueba 1 (un punto fuera de los límites) en las dos cartas
+  y prueba 2 (9 puntos seguidos del mismo lado de la línea central) en la de
+  posición, como las pruebas 1 y 2 de Minitab.
+- **Índices**: Cp, Cpk con σ dentro; Pp, Ppk con σ total; con un solo límite,
+  solo el lado que existe. Intervalo aproximado de Bissell para Cpk y Ppk.
+- **PPM**: observadas (contadas) y esperadas (de la normal) por separado.
+- **Clasificación** (1.33 o más aceptable, 1.00 a 1.33 condicional, menos de
+  1.00 no aceptable) **solo si el proceso es estable y los datos no rechazan la
+  normalidad**. Si no, los índices se publican sin clasificar y el aviso dice
+  por qué. Sin LSL ni USL no hay índices: salen la carta y la distribución.
+
+### Contra qué se valida
+
+Una implementación independiente en Python (NumPy y SciPy 1.18) con las mismas
+fórmulas, sobre dos conjuntos: 25 subgrupos de 5 (con una señal real en el
+subgrupo 16) y 30 individuales. Coinciden σ dentro, σ total, Cp, Cpk, Pp, Ppk,
+PPM esperadas, A² y los límites de la carta. Más propiedades: cambiar de
+unidades no mueve los índices; reordenar los subgrupos no cambia Cp ni Pp pero
+sí la carta; con individuales, el rango móvil sí depende del orden.
+
+El ejemplo que carga el botón (25 subgrupos de 5, especificación 10.00 ± 0.06)
+está generado para ver el método funcionando, no es un dataset publicado, y lo
+dice al cargarlo.

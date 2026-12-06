@@ -68,7 +68,8 @@
        pero no en `atLoad`, que es justo la distincion que este contrato hace. */
     { file: 'interval.js',    provides: 'MSAInterval',  needs: ['MSAMls'],                  atLoad: [] },
     { file: 'paste.js',       provides: 'MSAPaste',     needs: [],                          atLoad: [] },
-    { file: 'normalidad.js',  provides: 'MSANormality', needs: ['MSAStats'],                atLoad: [] }
+    { file: 'normalidad.js',  provides: 'MSANormality', needs: ['MSAStats'],                atLoad: [] },
+    { file: 'capacidad.js',   provides: 'MSACapability', needs: ['MSAStats', 'MSAAnova', 'MSANormality'], atLoad: [] }
   ];
   var PROVIDER = {};
   MODULES.forEach(function (m) { PROVIDER[m.provides] = m.file; });

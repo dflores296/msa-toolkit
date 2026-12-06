@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -33,20 +33,48 @@
       </div>
     </div>
     <div class="vsep"></div>
-    <!-- Selector de metodo. Mismo patron que el interruptor de tema, no un menu
-         aparte: con tres entradas conviene verlas todas, no esconderlas. -->
-    <!-- Dos familias, no tres botones sueltos: variables descompone varianza,
-         atributos mide acuerdo. La division en el selector dice de entrada en
-         que mundo esta parado el estudio, y ahorra explicarlo despues. -->
-    <div class="method-switch" id="methodSwitch" role="group" aria-label="Método del estudio">
-      <span class="method-family">Variables</span>
-      <button type="button" class="method-opt" data-method="cruzado">Cruzado</button>
-      <button type="button" class="method-opt" data-method="anidado">Anidado</button>
-      <span class="method-sep" aria-hidden="true"></span>
-      <!-- La familia de atributos no lleva rotulo: su unico metodo ya se llama
-           asi, y "ATRIBUTOS Atributos" seria decirlo dos veces. La linea
-           separadora basta para que se lean como dos grupos. -->
-      <button type="button" class="method-opt" data-method="atributos">Atributos</button>
+    <!-- Selector de metodo. Con cuatro metodos el riel de botones ya no cabia:
+         un boton dice el metodo activo y abre un panel agrupado por proposito,
+         como el menu de JASP. Cada opcion dice QUE hace; como se levanta el
+         estudio va en la configuracion, y lo que se pierde al cambiar, en la
+         confirmacion. Ver la seccion 11 del estandar de diseno. -->
+    <div class="method-menu" id="methodSwitch">
+      <button type="button" class="method-trigger" id="methodMenuBtn" aria-haspopup="true" aria-expanded="false"
+              aria-controls="methodPanel" aria-label="Método del estudio">
+        <span class="method-trigger-text">
+          <span class="method-family" id="methodMenuFamily">Sistema de medición</span>
+          <span class="method-trigger-name" id="methodMenuName">Gage R&amp;R cruzado</span>
+        </span>
+        <svg class="method-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="method-panel" id="methodPanel" role="menu" aria-label="Método del estudio" hidden>
+        <div class="method-group" data-family="Sistema de medición">
+          <div class="method-family">Sistema de medición</div>
+          <button type="button" class="method-opt" role="menuitemradio" data-method="cruzado">
+            <span class="mo-check" aria-hidden="true"></span>
+            <span class="mo-text"><span class="mo-head"><span class="mo-name">Gage R&amp;R cruzado</span><span class="mo-kind">Variables</span></span>
+            <span class="mo-desc">Estima la repetibilidad y la reproducibilidad cuando los operadores miden las mismas piezas.</span></span>
+          </button>
+          <button type="button" class="method-opt" role="menuitemradio" data-method="anidado">
+            <span class="mo-check" aria-hidden="true"></span>
+            <span class="mo-text"><span class="mo-head"><span class="mo-name">Gage R&amp;R anidado</span><span class="mo-kind">Variables</span></span>
+            <span class="mo-desc">Estima la repetibilidad y la reproducibilidad cuando cada operador mide un grupo distinto de piezas.</span></span>
+          </button>
+          <button type="button" class="method-opt" role="menuitemradio" data-method="atributos">
+            <span class="mo-check" aria-hidden="true"></span>
+            <span class="mo-text"><span class="mo-head"><span class="mo-name">Concordancia por atributos</span><span class="mo-kind">Atributos</span></span>
+            <span class="mo-desc">Cuantifica el acuerdo en clasificaciones pasa / no pasa y, si se da una referencia, el acuerdo con ella.</span></span>
+          </button>
+        </div>
+        <div class="method-group" data-family="Proceso">
+          <div class="method-family">Proceso</div>
+          <button type="button" class="method-opt" role="menuitemradio" data-method="capacidad">
+            <span class="mo-check" aria-hidden="true"></span>
+            <span class="mo-text"><span class="mo-head"><span class="mo-name">Capacidad del proceso</span><span class="mo-kind">Variables</span></span>
+            <span class="mo-desc">Evalúa la estabilidad y la distribución del proceso y calcula los índices de capacidad aplicables.</span></span>
+          </button>
+        </div>
+      </div>
     </div>
     <span class="spacer"></span>
     <!-- Acciones de archivo: botones de texto. Las que deciden (Recalcular e
@@ -96,6 +124,9 @@
       <p class="hint" data-methods="atributos">Define el tamaño del estudio y los nombres. Cada evaluador
         clasifica <strong>las mismas piezas</strong> varias veces. AIAG sugiere alrededor de 50 piezas,
         3 evaluadores y 3 réplicas, con mitad buenas y mitad malas.</p>
+      <p class="hint" data-methods="capacidad">Define cuántos subgrupos y de qué tamaño. Captura los subgrupos
+        en el orden en que se tomaron las piezas: de ese orden salen la carta de control y la estabilidad.
+        Con tamaño 1 son mediciones individuales. Referencia usual: 25 subgrupos de 4 o 5.</p>
 
       <div id="configMsg"></div>
 
@@ -107,9 +138,11 @@
         <strong>operador, pieza (el lote), réplica (la muestra), medición</strong>: el mismo formato que exporta esta página.</p>
       <p class="hint" data-methods="atributos" style="margin-left:0">Importar acepta un CSV con las columnas
         <strong>operador, pieza, réplica, clasificación</strong> y, si lo hay, <strong>estándar</strong>: el mismo formato que exporta esta página.</p>
+      <p class="hint" data-methods="capacidad" style="margin-left:0">Importar acepta un CSV con las columnas
+        <strong>pieza (el subgrupo), réplica, medición</strong>, con los subgrupos en orden de tiempo: el mismo formato que exporta esta página.</p>
 
       <div class="config-row">
-        <label class="field compact"><span>Operadores</span>
+        <label class="field compact" data-methods="cruzado anidado atributos"><span>Operadores</span>
           <input type="number" id="numOperators" min="2" max="20" step="1" value="3"></label>
         <label class="field compact" id="numPartsField"><span id="numPartsLabel">Piezas</span>
           <input type="number" id="numParts" min="2" max="50" step="1" value="10"></label>
@@ -128,7 +161,7 @@
       </div>
 
       <div class="namelist-cols">
-        <div class="namelist-block">
+        <div class="namelist-block" data-methods="cruzado anidado atributos">
           <label class="field"><span>Nombres de los operadores</span></label>
           <div class="namelist" id="operatorNames"></div>
         </div>
@@ -160,6 +193,10 @@
       </div>
 
       <h3 class="subhead" data-methods="cruzado anidado">Especificaciones y opciones de cálculo</h3>
+      <h3 class="subhead" data-methods="capacidad">Especificación</h3>
+      <p class="hint" data-methods="capacidad" style="margin-left:0">Con LSL, USL o los dos se calculan los
+        índices de capacidad; sin ellos solo salen la carta de control y la distribución de los datos.
+        Se acepta punto o coma decimal.</p>
       <p class="hint" data-methods="cruzado anidado" style="margin-left:0">Todo esto es opcional y se puede cambiar después sin recapturar.
         Se acepta punto o coma decimal.</p>
 
@@ -175,14 +212,14 @@
         proceso, indícala; si no, se usa la media del estudio, que depende de las piezas elegidas.
       </div>
 
-      <div class="grid cols-4" data-methods="cruzado anidado">
+      <div class="grid cols-4" data-methods="cruzado anidado capacidad">
         <label class="field" title="Límite inferior de especificación."><span>LSL <span class="opt">(opcional)</span></span>
           <input type="text" id="lsl" inputmode="decimal" placeholder="límite inferior"></label>
         <label class="field" title="Límite superior de especificación."><span>USL <span class="opt">(opcional)</span></span>
           <input type="text" id="usl" inputmode="decimal" placeholder="límite superior"></label>
-        <label class="field" title="Ancho de la tolerancia ya calculado. Si se captura, se usa en lugar de USL − LSL: útil cuando la especificación no es simplemente la resta de los dos límites."><span>Tolerancia directa <span class="opt">(opcional)</span></span>
+        <label class="field" data-methods="cruzado anidado" title="Ancho de la tolerancia ya calculado. Si se captura, se usa en lugar de USL − LSL: útil cuando la especificación no es simplemente la resta de los dos límites."><span>Tolerancia directa <span class="opt">(opcional)</span></span>
           <input type="text" id="tolerance" inputmode="decimal" placeholder="en lugar de USL − LSL"></label>
-        <label class="field" title="Desviación estándar histórica del proceso. Agrega la columna % Proceso: compara el sistema de medición contra la variación real del proceso."><span>Sigma histórica <span class="opt">(opcional)</span></span>
+        <label class="field" data-methods="cruzado anidado" title="Desviación estándar histórica del proceso. Agrega la columna % Proceso: compara el sistema de medición contra la variación real del proceso."><span>Sigma histórica <span class="opt">(opcional)</span></span>
           <input type="text" id="historicalSigma" inputmode="decimal" placeholder="para % Proceso"></label>
       </div>
 
@@ -281,6 +318,7 @@
              confiar en ella. Lo secundario baja a una tira de apoyo. Todo lo
              arma renderMsaSummary. -->
         <div id="msaSummary" data-methods="cruzado anidado" hidden></div>
+        <div id="capSummary" data-methods="capacidad" hidden></div>
 
         <div class="card tabs-card">
           <div class="tabs-bar" role="tablist">
@@ -294,6 +332,7 @@
             <button type="button" class="tab-btn" data-tab="anova" data-methods="cruzado anidado" role="tab" aria-selected="false">ANOVA</button>
             <button type="button" class="tab-btn" data-tab="acuerdo" data-methods="atributos" role="tab" aria-selected="false">Concordancia</button>
             <button type="button" class="tab-btn" data-tab="kappa" data-methods="atributos" role="tab" aria-selected="false">Kappa</button>
+            <button type="button" class="tab-btn" data-tab="indices" data-methods="capacidad" role="tab" aria-selected="false">Índices</button>
             <button type="button" class="tab-btn" data-tab="notas" role="tab" aria-selected="false">Notas</button>
           </div>
 
@@ -357,6 +396,19 @@
                 <div class="holder"><canvas id="chartResidualFit"></canvas></div>
                 <p class="cap">Una nube pareja alrededor de cero es lo esperado. Si se abre en embudo, el error cambia con el tamaño de la medición.</p></div>
 
+              <div class="card chart-box" data-methods="capacidad"><h3 id="capLocTitle">Carta X-barra</h3>
+                <div class="holder"><canvas id="chartCapLocation"></canvas></div>
+                <p class="cap">Puntos fuera de los límites o rachas largas de un lado son señales de inestabilidad.</p></div>
+              <div class="card chart-box" data-methods="capacidad"><h3 id="capDisTitle">Carta R</h3>
+                <div class="holder"><canvas id="chartCapDispersion"></canvas></div>
+                <p class="cap">Puntos sobre el límite superior: la variación dentro del subgrupo cambió en ese momento.</p></div>
+              <div class="card chart-box" data-methods="capacidad"><h3>Histograma contra la especificación</h3>
+                <div class="holder"><canvas id="chartCapHistogram"></canvas></div>
+                <p class="cap">Las curvas son la normal con σ dentro y con σ total. Las líneas verticales son LSL y USL.</p></div>
+              <div class="card chart-box" data-methods="capacidad"><h3>Gráfica de probabilidad normal</h3>
+                <div class="holder"><canvas id="chartCapProbability"></canvas></div>
+                <p class="cap">Puntos sobre la recta: datos con forma normal. Curvas en los extremos indican colas largas o asimetría.</p></div>
+
               <div class="card chart-box" data-methods="atributos"><h3>Dentro del evaluador</h3>
                 <div class="holder"><canvas id="chartWithin"></canvas></div>
                 <p class="cap">Cada evaluador contra sí mismo. La barra vertical es el intervalo de
@@ -370,6 +422,12 @@
                 <p class="cap">Los dos errores no cuestan lo mismo ni se juzgan igual: la fuga se mide
                   contra 2 % y la falsa alarma contra 5 %.</p></div>
             </div>
+          </div>
+
+          <div class="tab-panel" data-panel="indices" data-methods="capacidad" data-print-title="Índices de capacidad" role="tabpanel" hidden>
+            <div class="table-scroll"><table id="capIndexTable"></table></div>
+            <div class="table-scroll" style="margin-top:20px"><table id="capPpmTable"></table></div>
+            <div class="table-scroll" style="margin-top:20px"><table id="capStatsTable"></table></div>
           </div>
 
           <div class="tab-panel" data-panel="notas" data-print-title="Notas de interpretación" role="tabpanel" hidden>
@@ -484,19 +542,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206a"></script>
-<script src="assets/js/design.js?v=20261206a"></script>
-<script src="assets/js/stats.js?v=20261206a"></script>
-<script src="assets/js/anova.js?v=20261206a"></script>
-<script src="assets/js/anova-nested.js?v=20261206a"></script>
-<script src="assets/js/attribute.js?v=20261206a"></script>
-<script src="assets/js/report.js?v=20261206a"></script>
-<script src="assets/js/mls.js?v=20261206a"></script>
-<script src="assets/js/interval.js?v=20261206a"></script>
-<script src="assets/js/normalidad.js?v=20261206a"></script>
-<script src="assets/js/paste.js?v=20261206a"></script>
-<script src="assets/js/charts.js?v=20261206a"></script>
-<script src="assets/js/guide.js?v=20261206a"></script>
-<script src="assets/js/app.js?v=20261206a"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206b"></script>
+<script src="assets/js/design.js?v=20261206b"></script>
+<script src="assets/js/stats.js?v=20261206b"></script>
+<script src="assets/js/anova.js?v=20261206b"></script>
+<script src="assets/js/anova-nested.js?v=20261206b"></script>
+<script src="assets/js/attribute.js?v=20261206b"></script>
+<script src="assets/js/report.js?v=20261206b"></script>
+<script src="assets/js/mls.js?v=20261206b"></script>
+<script src="assets/js/interval.js?v=20261206b"></script>
+<script src="assets/js/normalidad.js?v=20261206b"></script>
+<script src="assets/js/capacidad.js?v=20261206b"></script>
+<script src="assets/js/paste.js?v=20261206b"></script>
+<script src="assets/js/charts.js?v=20261206b"></script>
+<script src="assets/js/guide.js?v=20261206b"></script>
+<script src="assets/js/app.js?v=20261206b"></script>
 </body>
 </html>

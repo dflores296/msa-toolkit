@@ -91,10 +91,12 @@
      Devuelve 'atributos', 'variables' o null (nada de lo que fiarse). */
   function studyKind(result, c) {
     if (result && result.model) {                    // a) manda el resultado
+      if (result.model === 'capability') return 'capacidad';
       return result.model === 'attribute' ? 'atributos' : 'variables';
     }
     var m = c && c.method;                           // b) manda el metodo activo
     if (m === 'atributos') return 'atributos';
+    if (m === 'capacidad') return 'capacidad';
     if (m === 'cruzado' || m === 'anidado') return 'variables';
     return null;                                     // c) neutral
   }
@@ -107,6 +109,10 @@
     var nOp = Number(c.operators) || 0, nPt = Number(c.parts) || 0, nRep = Number(c.replicates) || 0;
     var total = nOp * nPt * nRep;
     if (kind === null) return ['Estudio', nOp + ' × ' + nPt + ' × ' + nRep + ' = ' + total + ' celdas'];
+    if (kind === 'capacidad') {
+      return ['Estudio', nRep === 1 ? nPt + ' mediciones individuales'
+        : nPt + ' subgrupos × ' + nRep + ' mediciones por subgrupo = ' + (nPt * nRep) + ' mediciones'];
+    }
     var attr = kind === 'atributos';
     return ['Estudio',
       nOp + (attr ? ' evaluadores × ' : ' operadores × ') + nPt + ' ' +
@@ -135,6 +141,7 @@
       return effective ? attributeRows(rows, effective) : attributePendingRows(rows, c);
     }
     if (kind === 'variables') return variableRows(rows, effective, c);
+    if (kind === 'capacidad') return capabilityRows(rows, effective, c);
     return neutralRows(rows);
   }
 
@@ -159,6 +166,24 @@
   /* --- Ni resultado ni metodo (F-03.1, caso c) ---------------------------
    * No se presupone familia: sin `result` y sin un `ctx.method` reconocible,
    * cualquier fila especifica seria una invencion. */
+  /* --- Capacidad (fase 2) ------------------------------------------------ */
+  function capabilityRows(rows, r, c) {
+    rows.push(['Especificación', textOr(c.spec)]);
+    if (!r) { rows.push(['Estado', 'Sin calcular']); return rows; }
+    var two = function (v) { return v === null || v === undefined || !isFinite(v) ? NO_EVAL : v.toFixed(2); };
+    var cls = function (t) { return t ? ' (' + String(t.label).split('(')[0].trim() + ')' : ' (sin clasificar)'; };
+    rows.push(['Carta de control', (r.meta.chart === 'I-MR' ? 'I-MR' : 'X-barra y R') + ', ' +
+      (r.stable ? 'sin señales' : 'con señales de inestabilidad')]);
+    rows.push(['Normalidad', isNaN(r.normality.p) ? NO_EVAL
+      : 'Anderson-Darling, ' + (r.normality.p < 0.001 ? 'p < 0.001' : 'p = ' + r.normality.p.toFixed(3))]);
+    if (r.within) {
+      rows.push(['Cpk', two(r.within.k) + cls(r.assessment.cpk)]);
+      rows.push(['Ppk', two(r.overall.k) + cls(r.assessment.ppk)]);
+      if (r.within.p !== null) rows.push(['Cp / Pp', two(r.within.p) + ' / ' + two(r.overall.p)]);
+    }
+    return rows;
+  }
+
   function neutralRows(rows) {
     rows.push(['Estado', 'Sin calcular']);
     return rows;

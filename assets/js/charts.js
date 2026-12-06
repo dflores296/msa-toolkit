@@ -298,9 +298,21 @@
     });
   }
 
+  /* Resolucion del lienzo. Chart.js pinta un mapa de pixeles: con la
+     densidad de la pantalla (1 en muchos monitores) las lineas finas salen
+     borrosas, y al imprimir esa imagen se escala y pierde nitidez. Se pinta
+     al menos al doble, y al triple mientras se prepara la impresion. */
+  function pixelRatio() {
+    var printing = global.document && document.documentElement.classList.contains('printing');
+    return Math.max(printing ? 3 : 2, (global.devicePixelRatio || 1));
+  }
   function resizeAll() {
+    var dpr = pixelRatio();
     Object.keys(registry).forEach(function (k) {
-      if (registry[k]) registry[k].resize();
+      var c = registry[k];
+      if (!c) return;
+      if (c.options.devicePixelRatio !== dpr) { c.options.devicePixelRatio = dpr; c.update('none'); }
+      c.resize();
     });
   }
 
@@ -309,21 +321,28 @@
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
+      devicePixelRatio: pixelRatio(),
+      /* Trazo fino por omision, como el reporte rediseñado. */
+      elements: { line: { borderWidth: 1.4 }, point: { radius: 2, hoverRadius: 4, borderWidth: 0 } },
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
           position: 'bottom',
           // usePointStyle:false para que las lineas de limite se dibujen en la
           // leyenda con su patron de guiones y no como puntos.
-          labels: { boxWidth: 22, boxHeight: 2, font: { size: 11 }, padding: 10, usePointStyle: false, color: TICK(),
+          labels: { boxWidth: 20, boxHeight: 2, font: { size: 10.5 }, padding: 10, usePointStyle: false, color: TICK(),
                     // La banda inferior y la superior son una sola cosa en la leyenda.
                     filter: function (item) { return !/\(superior\)$/.test(item.text); } }
         },
         tooltip: { titleFont: { size: 11 }, bodyFont: { size: 11 } }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 10 }, color: TICK(), maxRotation: 60, minRotation: 0 } },
-        y: { grid: { color: GRID() }, ticks: { font: { size: 10 }, color: TICK() } }
+        /* Pocos rotulos por eje: con uno por subgrupo el eje se volvia una
+           regla de numeros. autoSkip deja ~10 en X; Y lleva 5 o 6. */
+        x: { grid: { display: false }, border: { color: GRID() },
+             ticks: { font: { size: 10 }, color: TICK(), maxRotation: 60, minRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+        y: { grid: { color: GRID(), lineWidth: 0.6 }, border: { display: false },
+             ticks: { font: { size: 10 }, color: TICK(), maxTicksLimit: 6 } }
       }
     };
     return merge(o, extra || {});
@@ -430,7 +449,7 @@
   function limitSeries(label, value, n, color, dashed) {
     return {
       label: label, data: new Array(n).fill(value),
-      borderColor: color, borderWidth: 1.4, borderDash: dashed ? [6, 4] : [],
+      borderColor: color, borderWidth: 1, borderDash: dashed ? [5, 4] : [],
       pointRadius: 0, fill: false, tension: 0
     };
   }
@@ -438,7 +457,7 @@
   function pointSeries(label, values, color) {
     return {
       label: label, data: values, borderColor: color, backgroundColor: color,
-      borderWidth: 1.6, pointRadius: 3, pointHoverRadius: 5, fill: false, tension: 0
+      borderWidth: 1.4, pointRadius: 2, pointHoverRadius: 4, fill: false, tension: 0
     };
   }
 
@@ -449,7 +468,8 @@
     if (!finite.length) return function (v) { return v; };
     var span = Math.max.apply(null, finite) - Math.min.apply(null, finite);
     var mag = Math.max(Math.abs(Math.max.apply(null, finite)), Math.abs(Math.min.apply(null, finite)));
-    var digits = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 6)) + 1) : (mag > 0 ? 3 : 0);
+    /* Decimales justos para un paso de ~1/5 del rango: 10.025, no 10.0250. */
+    var digits = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) : (mag > 0 ? 3 : 0);
     digits = Math.min(8, digits);
     return function (v) { return Number(v).toFixed(digits); };
   }
@@ -702,11 +722,17 @@
     var bad = {};
     (c.signals || []).forEach(function (s) { bad[s.index] = true; });
     var colors = c.values.map(function (v, i) { return bad[i] ? SEM_BAD() : PALETTE[0]; });
-    var radius = c.values.map(function (v, i) { return bad[i] ? 5 : 3; });
+    var radius = c.values.map(function (v, i) { return bad[i] ? 4 : 2; });
     var series = pointSeries(valueLabel, c.values, PALETTE[0]);
     series.pointBackgroundColor = colors; series.pointBorderColor = colors; series.pointRadius = radius;
     series.spanGaps = true;
     var finite = c.values.filter(function (v) { return v !== null; }).concat([c.ucl, c.lcl]);
+    /* Rotulos de los limites con un decimal mas que el eje: 10.021, no 10.0209 ni 0.0604604. */
+    var fmtL = (function () {
+      var span = Math.max.apply(null, finite) - Math.min.apply(null, finite);
+      var d = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) + 1 : 3;
+      return function (v) { return isFinite(v) ? (v === 0 ? '0' : Number(v).toFixed(d)) : '-'; };
+    })();
     make(id, {
       type: 'line',
       data: {
@@ -722,11 +748,11 @@
         plugins: {
           legend: { display: false },
           limitLabels: { items: [
-            { value: c.ucl, text: 'LSC ' + fmt6(c.ucl), color: TICK() },
-            { value: c.center, text: 'LC ' + fmt6(c.center), color: TICK() },
+            { value: c.ucl, text: 'LSC ' + fmtL(c.ucl), color: TICK() },
+            { value: c.center, text: 'LC ' + fmtL(c.center), color: TICK() },
             /* Un LIC de 0 en la carta de dispersion se queda pegado al eje: se
                rotula igual, el fondo lo separa de los puntos. */
-            { value: c.lcl, text: 'LIC ' + fmt6(c.lcl), color: TICK() }
+            { value: c.lcl, text: 'LIC ' + fmtL(c.lcl), color: TICK() }
           ] },
           tooltip: { callbacks: {
           title: function (items) { return c.labels[items[0].dataIndex]; },
@@ -839,7 +865,7 @@
       type: 'scatter',
       data: { datasets: [{
         type: 'scatter', label: 'Mediciones', data: qq.map(function (q) { return { x: q.theoretical, y: q.value }; }),
-        backgroundColor: PALETTE[0], borderColor: PALETTE[0], pointRadius: 3
+        backgroundColor: PALETTE[0], borderColor: PALETTE[0], pointRadius: 2
       }, {
         type: 'line', label: 'Normal de referencia',
         data: [{ x: z0, y: result.mean + result.sigmaOverall * z0 }, { x: z1, y: result.mean + result.sigmaOverall * z1 }],
@@ -880,7 +906,7 @@
     var zMin = Math.min.apply(null, zs), zMax = Math.max.apply(null, zs);
     var qqSets = qqByOp.map(function (pts, i) {
       return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.theoretical, y: q.residual }; }),
-               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 3, pointHoverRadius: 5 };
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4 };
     });
     qqSets.push({ type: 'line', label: 'Normal de referencia',
       data: [{ x: zMin, y: d.line.intercept + d.line.slope * zMin }, { x: zMax, y: d.line.intercept + d.line.slope * zMax }],
@@ -903,7 +929,7 @@
     var fMin = Math.min.apply(null, fits), fMax = Math.max.apply(null, fits);
     var fitSets = fitByOp.map(function (pts, i) {
       return { type: 'scatter', label: ops[i], data: pts.map(function (q) { return { x: q.fitted, y: q.residual }; }),
-               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 3, pointHoverRadius: 5 };
+               backgroundColor: color(ops[i]), borderColor: color(ops[i]), pointRadius: 2, pointHoverRadius: 4 };
     });
     fitSets.push({ type: 'line', label: 'Cero', data: [{ x: fMin, y: 0 }, { x: fMax, y: 0 }],
       borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
@@ -1021,7 +1047,7 @@
       type: 'scatter',
       data: {
         datasets: [
-          { label: 'Rango', data: points, backgroundColor: rgba(PALETTE[0], '.45'), pointRadius: 3 },
+          { label: 'Rango', data: points, backgroundColor: rgba(PALETTE[0], '.45'), pointRadius: 2.5 },
           { label: 'Rango promedio', type: 'line',
             data: groups.map(function (g, i) { return { x: i, y: g.mean }; }),
             borderColor: PALETTE[1], backgroundColor: PALETTE[1], borderWidth: 1.6,

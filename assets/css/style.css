@@ -301,6 +301,17 @@ header.toolbar {
 .mo-kind { font: 500 9.5px var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); }
 .mo-desc { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
 
+/* Capacidad en una columna: la caja de texto sustituye al numero de
+   subgrupos y a "Generar tabla", que salen del propio dato. */
+html[data-method="capacidad"][data-cap-format="column"] #numPartsField,
+html[data-method="capacidad"][data-cap-format="column"] #generateBtn,
+html[data-method="capacidad"][data-cap-format="column"] #partNamesBlock { display: none; }
+html[data-cap-format="grid"] #capColumnBox { display: none; }
+.cap-column { margin: 4px 0 16px; }
+.cap-column textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 var(--mono); resize: vertical; min-height: 140px; }
+.cap-column-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.cap-column-foot .spacer { flex: 1 1 auto; }
+
 /* --- Banco de trabajo: dos columnas. 40% captura / 60% resultados,
    para darle mas aire al panel de resultados. --- */
 .workbench {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -126,8 +126,9 @@
         3 evaluadores y 3 réplicas, con mitad buenas y mitad malas.</p>
       <p class="hint" data-methods="capacidad">Elige el tamaño de subgrupo: cuántas piezas se toman juntas en cada
         muestreo (1 si son mediciones individuales). Captura en el orden en que se tomaron: de ese orden salen la
-        carta de control y la estabilidad. Si tus datos están en una sola columna, pégala en la primera celda de la
-        tabla y se reparte sola en subgrupos. Referencia usual: 25 subgrupos de 4 o 5.</p>
+        carta de control y la estabilidad. Con <strong>Una columna</strong> pegas las mediciones tal como vienen
+        de Excel y se reparten solas: las primeras n son el subgrupo 1, las siguientes el 2, y así. Con
+        <strong>Tabla por subgrupos</strong> capturas cada subgrupo en su renglón. Referencia usual: 25 subgrupos de 4 o 5.</p>
 
       <div id="configMsg"></div>
 
@@ -143,6 +144,14 @@
         <strong>pieza (el subgrupo), réplica, medición</strong>, con los subgrupos en orden de tiempo: el mismo formato que exporta esta página.
         También acepta una sola columna <strong>medición</strong>, que se reparte con el tamaño de subgrupo elegido.</p>
 
+      <div class="config-row" data-methods="capacidad">
+        <label class="field compact" title="Una columna: pegas las mediciones en orden de tiempo y se reparten solas en subgrupos del tamaño elegido, como en JASP. Tabla por subgrupos: capturas cada subgrupo en su renglón."><span>Formato de los datos</span>
+          <select id="capFormat">
+            <option value="column" selected>Una columna</option>
+            <option value="grid">Tabla por subgrupos</option>
+          </select></label>
+      </div>
+
       <div class="config-row">
         <label class="field compact" data-methods="cruzado anidado atributos"><span>Operadores</span>
           <input type="number" id="numOperators" min="2" max="20" step="1" value="3"></label>
@@ -153,6 +162,17 @@
         <span class="spacer"></span>
         <button class="primary" id="generateBtn">Generar tabla</button>
         <button class="danger" id="resetBtn">Reiniciar estudio</button>
+      </div>
+
+      <div class="cap-column" id="capColumnBox" data-methods="capacidad">
+        <label class="field"><span>Mediciones, una por renglón, en el orden en que se tomaron</span>
+          <textarea id="capColumn" rows="8" spellcheck="false"
+                    placeholder="Pega aquí la columna de Excel o escribe una medición por renglón"></textarea></label>
+        <div class="cap-column-foot">
+          <span class="hint" id="capColumnCount" style="margin:0">Sin mediciones todavía.</span>
+          <span class="spacer"></span>
+          <button class="primary" id="capColumnBtn" disabled>Repartir en subgrupos</button>
+        </div>
       </div>
 
       <div class="grid cols-4" data-methods="atributos" style="margin-bottom:14px">
@@ -167,7 +187,7 @@
           <label class="field"><span>Nombres de los operadores</span></label>
           <div class="namelist" id="operatorNames"></div>
         </div>
-        <div class="namelist-block">
+        <div class="namelist-block" id="partNamesBlock">
           <label class="field"><span id="partNamesLabel">Nombres de las piezas</span></label>
           <div class="namelist" id="partNames"></div>
         </div>
@@ -228,6 +248,27 @@
           <input type="text" id="tolerance" inputmode="decimal" placeholder="en lugar de USL − LSL"></label>
         <label class="field" data-methods="cruzado anidado" title="Desviación estándar histórica del proceso. Agrega la columna % Proceso: compara el sistema de medición contra la variación real del proceso."><span>Sigma histórica <span class="opt">(opcional)</span></span>
           <input type="text" id="historicalSigma" inputmode="decimal" placeholder="para % Proceso"></label>
+      </div>
+
+      <div class="grid cols-4" style="margin-top:12px" data-methods="capacidad">
+        <label class="field" title="Valor nominal al que debería apuntar el proceso. Con él se calcula Cpm, que castiga que la media esté lejos del objetivo aunque la dispersión sea chica."><span>Valor objetivo <span class="opt">(opcional)</span></span>
+          <input type="text" id="target" inputmode="decimal" placeholder="para Cpm"></label>
+        <label class="field" title="Límite físico: la medición no puede pasar de ahí (por ejemplo, 0 en una planitud o una rugosidad). Ese lado no tiene índice ni PPM, y Cp y Pp no se calculan, como en JASP."><span>LSL es</span>
+          <select id="lslKind">
+            <option value="spec" selected>Especificación</option>
+            <option value="bound">Límite físico</option>
+          </select></label>
+        <label class="field" title="Límite físico: la medición no puede pasar de ahí. Ese lado no tiene índice ni PPM, y Cp y Pp no se calculan, como en JASP."><span>USL es</span>
+          <select id="uslKind">
+            <option value="spec" selected>Especificación</option>
+            <option value="bound">Límite físico</option>
+          </select></label>
+        <label class="field" title="Nivel de confianza de los intervalos de Cp, Cpk, Pp, Ppk y Cpm. JASP usa 90 % por omisión. Solo cambia los intervalos: la clasificación sale de la estimación puntual."><span>Confianza de los intervalos</span>
+          <select id="capConf">
+            <option value="0.90" selected>90 % (JASP)</option>
+            <option value="0.95">95 %</option>
+            <option value="0.99">99 %</option>
+          </select></label>
       </div>
 
       <div class="grid cols-4" style="margin-top:12px" data-methods="cruzado anidado">
@@ -549,20 +590,20 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206c"></script>
-<script src="assets/js/design.js?v=20261206c"></script>
-<script src="assets/js/stats.js?v=20261206c"></script>
-<script src="assets/js/anova.js?v=20261206c"></script>
-<script src="assets/js/anova-nested.js?v=20261206c"></script>
-<script src="assets/js/attribute.js?v=20261206c"></script>
-<script src="assets/js/report.js?v=20261206c"></script>
-<script src="assets/js/mls.js?v=20261206c"></script>
-<script src="assets/js/interval.js?v=20261206c"></script>
-<script src="assets/js/normalidad.js?v=20261206c"></script>
-<script src="assets/js/capacidad.js?v=20261206c"></script>
-<script src="assets/js/paste.js?v=20261206c"></script>
-<script src="assets/js/charts.js?v=20261206c"></script>
-<script src="assets/js/guide.js?v=20261206c"></script>
-<script src="assets/js/app.js?v=20261206c"></script>
+<script src="assets/vendor/chart.umd.js?v=20261206d"></script>
+<script src="assets/js/design.js?v=20261206d"></script>
+<script src="assets/js/stats.js?v=20261206d"></script>
+<script src="assets/js/anova.js?v=20261206d"></script>
+<script src="assets/js/anova-nested.js?v=20261206d"></script>
+<script src="assets/js/attribute.js?v=20261206d"></script>
+<script src="assets/js/report.js?v=20261206d"></script>
+<script src="assets/js/mls.js?v=20261206d"></script>
+<script src="assets/js/interval.js?v=20261206d"></script>
+<script src="assets/js/normalidad.js?v=20261206d"></script>
+<script src="assets/js/capacidad.js?v=20261206d"></script>
+<script src="assets/js/paste.js?v=20261206d"></script>
+<script src="assets/js/charts.js?v=20261206d"></script>
+<script src="assets/js/guide.js?v=20261206d"></script>
+<script src="assets/js/app.js?v=20261206d"></script>
 </body>
 </html>

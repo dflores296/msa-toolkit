@@ -159,15 +159,35 @@ medición.
   carta X-barra y R, como el manual AIAG de SPC; o s-barra / c4 con carta
   X-barra y s, como JASP. Con individuales, MR-barra / 1.128. **σ total**:
   desviación estándar de todas las mediciones.
-- **Captura en una columna**: una columna pegada en la primera celda (o un CSV
-  con solo la columna medición) se reparte en subgrupos del tamaño elegido, en
-  el orden en que viene. Lo que no completa el último subgrupo queda fuera y
-  se dice qué valores fueron.
+- **Captura en una columna** (formato por omisión): las mediciones se pegan en
+  una caja, una por renglón, y el botón Repartir en subgrupos las reparte con el
+  tamaño elegido, en el orden en que vienen; antes de repartir la caja dice
+  cuántos subgrupos salen. También sirve pegar la columna en la primera celda de
+  la tabla, o importar un CSV con solo la columna medición. Lo que no completa
+  el último subgrupo queda fuera y se dice qué valores fueron. Con **Tabla por
+  subgrupos** se captura cada subgrupo en su renglón.
 - **Estabilidad**: prueba 1 (un punto fuera de los límites) en las dos cartas
   y prueba 2 (9 puntos seguidos del mismo lado de la línea central) en la de
   posición, como las pruebas 1 y 2 de Minitab.
 - **Índices**: Cp, Cpk con σ dentro; Pp, Ppk con σ total; con un solo límite,
-  solo el lado que existe. Intervalo aproximado de Bissell para Cpk y Ppk.
+  solo el lado que existe.
+- **Intervalos de confianza** (90 % por omisión, como JASP; también 95 y 99 %),
+  con las fórmulas de JASP: Cp y Pp con la chi-cuadrada; Cpk y Ppk con la
+  aproximación de Bissell, √(1/(9N) + índice²/(2 gl)). Grados de libertad:
+  N − 1 para el largo plazo; para el corto plazo, 0.9 · k(n − 1) con R-barra,
+  f(n) · k(n − 1) con s-barra (f = 0.95 con n = 5, tabla de Bissell) y N − 1
+  rangos móviles con individuales.
+- **Valor objetivo y Cpm** (opcional): Cpm mide la dispersión alrededor del
+  objetivo, √(Σ(x − T)²/N), en lugar de la media. Si el objetivo no es el
+  centro de la especificación se usa el lado más corto. Intervalo con la
+  chi-cuadrada y gl = N(1 + a²)²/(1 + 2a²), a = (media − T)/σ total.
+- **Límite físico** (JASP «Boundary»): un LSL o USL marcado como físico (la
+  medición no puede pasar de ahí, como el 0 de una planitud) no es
+  especificación: ese lado no tiene índice ni PPM, y Cp, Pp y sus intervalos no
+  se calculan. Con los dos marcados no hay índices ni Cpm.
+- **Gráfica de probabilidad**: los puntos contra la recta normal (media y σ
+  total) con una banda al 95 %: percentil ± 1.96 · σ · √(1/N + z²/(2N)), la
+  de JASP con las varianzas de máxima verosimilitud de la normal.
 - **PPM**: observadas (contadas) y esperadas (de la normal) por separado.
 - **Clasificación** (1.33 o más aceptable, 1.00 a 1.33 condicional, menos de
   1.00 no aceptable) **solo si el proceso es estable y los datos no rechazan la
@@ -181,6 +201,14 @@ con la carta X-barra y s las mismas cifras que publica JASP: σ dentro 1.449,
 Cpk 0.905, Ppk 0.945, PPM esperadas, límites de las dos cartas y
 Anderson-Darling. Con R-barra / d2, σ dentro sale 1.433: la diferencia es del
 método, no un error.
+
+Los intervalos al 90 % de Pp (0.823 a 1.563) y Ppk (0.619 a 1.271) coinciden con
+JASP 0.19. Los de Cp y Cpk no, y es a propósito: JASP 0.19 calculaba los grados
+de libertad del corto plazo con k y n invertidos (0.9 · 5 · (3 − 1) = 9, y daba
+Cp 0.699 a 1.577, Cpk 0.526 a 1.283). JASP lo corrigió el 12-nov-2026 (commit
+af2f957 de jaspQualityControl) a f(n) · k(n − 1) = 0.95 · 12 = 11.4, que es lo
+que usa esta página: Cp 0.749 a 1.531, Cpk 0.562 a 1.247. Los valores y el Cpm
+(0.973, intervalo 0.698 a 1.237 con objetivo 5) se recalcularon con SciPy.
 
 Además, una implementación independiente en Python (NumPy y SciPy 1.18) con las mismas
 fórmulas, sobre dos conjuntos: 25 subgrupos de 5 (con una señal real en el

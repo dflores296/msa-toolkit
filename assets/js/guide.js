@@ -27,6 +27,11 @@
 
   /* Hitos: pasos que se cumplen solos al hacer algo en la pagina. Los demas
      son opcionales o de lectura y avanzan con Siguiente. */
+  /* Capacidad capturada en una columna: la caja sustituye a Generar tabla y
+     a la rejilla. */
+  function columnMode(m) { return m === 'capacidad' && $('capFormat') && $('capFormat').value === 'column'; }
+  function gridMode(m) { return !columnMode(m); }
+
   function tableReady() { return visible($('captureSection')); }
   function captureDone() { return tableReady() && !$('calcBtn').disabled; }
   function resultReady() { return visible($('resultsSection')) && !$('resultsSection').hidden; }
@@ -96,8 +101,9 @@
           'lote. Sugerido: 3, 10 y 3.',
         atributos: 'Evaluadores, piezas y réplicas. AIAG sugiere unas 50 piezas, 3 evaluadores y ' +
           '3 réplicas, con mitad buenas y mitad malas: un lote desbalanceado infla la concordancia.',
-        capacidad: 'Subgrupos y tamaño de subgrupo. Referencia usual: 25 subgrupos de 4 o 5, en el ' +
-          'orden en que se tomaron. Con tamaño 1 son mediciones individuales.'
+        capacidad: 'Elige si pegas las mediciones en una columna o capturas cada subgrupo en su renglón, ' +
+          'y el tamaño de subgrupo. Referencia usual: 25 subgrupos de 4 o 5, en el orden en que se ' +
+          'tomaron. Con tamaño 1 son mediciones individuales.'
       } },
 
     { id: 'categorias', methods: ['atributos'], target: '#categories', need: needCategories,
@@ -106,7 +112,7 @@
       text: 'Las clasificaciones posibles, separadas por coma. Con dos, elige cuál es la de rechazo: ' +
         'sin ella no se calculan efectividad, fuga ni falsa alarma.' },
 
-    { id: 'nombres', area: '.namelist-cols', need: needNames,
+    { id: 'nombres', when: gridMode, area: '.namelist-cols', need: needNames,
       fields: '#operatorNames input, #partNames input',
       title: 'Nombres',
       text: {
@@ -120,7 +126,15 @@
           'cartas de control.'
       } },
 
-    { id: 'tabla', target: '#generateBtn', milestone: tableReady, doneOn: 'table',
+    { id: 'columna', methods: ['capacidad'], when: columnMode, target: '#capColumn', milestone: captureDone,
+      fields: '#capColumn',
+      need: function () { return captureDone() ? '' : 'pega las mediciones y pulsa Repartir en subgrupos'; },
+      title: 'Pegar la columna',
+      text: 'Pega la columna de Excel o escribe una medición por renglón, en el orden en que se tomaron. ' +
+        'Abajo ves cuántos subgrupos salen; Repartir en subgrupos arma la tabla con ellos. Si sobran ' +
+        'mediciones al final, quedan fuera del estudio.' },
+
+    { id: 'tabla', when: gridMode, target: '#generateBtn', milestone: tableReady, doneOn: 'table',
       need: function () { return tableReady() ? '' : 'pulsa Generar tabla'; },
       title: 'Generar la tabla',
       text: 'Pulsa Generar tabla para armar la rejilla de captura con este tamaño y estos nombres. ' +
@@ -131,7 +145,7 @@
       text: 'Opcional. La clasificación correcta de cada pieza. Sin estándar solo se sabe si los ' +
         'evaluadores coinciden, no si aciertan.' },
 
-    { id: 'captura', area: '#captureSection .capture-scroll', milestone: captureDone,
+    { id: 'captura', when: gridMode, area: '#captureSection .capture-scroll', milestone: captureDone,
       fields: '#dataTable input, #dataTable select',
       need: function () {
         if (captureDone()) return '';
@@ -158,7 +172,7 @@
       text: 'Opcional. Con LSL y USL, o con la tolerancia directa, aparece el % Tolerance. Sin ellos ' +
         'solo se juzga contra la variación del estudio.' },
 
-    { id: 'especificacion-capacidad', methods: ['capacidad'], target: '#lsl', fields: '#lsl, #usl, #withinMethod',
+    { id: 'especificacion-capacidad', methods: ['capacidad'], target: '#lsl', fields: '#lsl, #usl, #withinMethod, #target, #lslKind, #uslKind, #capConf',
       title: 'Especificación',
       text: 'Con LSL, USL o los dos se calculan Cp, Cpk, Pp y Ppk. Sin ellos solo salen la carta de ' +
         'control y la distribución de los datos.' },
@@ -204,7 +218,9 @@
 
   function steps() {
     var m = method();
-    return STEPS.filter(function (s) { return !s.methods || s.methods.indexOf(m) >= 0; });
+    return STEPS.filter(function (s) {
+      return (!s.methods || s.methods.indexOf(m) >= 0) && (!s.when || s.when(m));
+    });
   }
   function pick(v) { return (v && typeof v === 'object') ? v[method()] : v; }
   /* Lo que el paso senala: controles (anillo) o una seccion (fondo tenue).

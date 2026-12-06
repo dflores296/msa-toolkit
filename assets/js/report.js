@@ -177,9 +177,13 @@
     rows.push(['Normalidad', isNaN(r.normality.p) ? NO_EVAL
       : 'Anderson-Darling, ' + (r.normality.p < 0.001 ? 'p < 0.001' : 'p = ' + r.normality.p.toFixed(3))]);
     if (r.within) {
-      rows.push(['Cpk', two(r.within.k) + cls(r.assessment.cpk)]);
-      rows.push(['Ppk', two(r.overall.k) + cls(r.assessment.ppk)]);
+      var I = r.intervals || {};
+      var ivl = function (x) { return x ? ', intervalo ' + two(x.lo) + ' a ' + two(x.hi) : ''; };
+      rows.push(['Cpk', two(r.within.k) + cls(r.assessment.cpk) + ivl(I.cpk)]);
+      rows.push(['Ppk', two(r.overall.k) + cls(r.assessment.ppk) + ivl(I.ppk)]);
       if (r.within.p !== null) rows.push(['Cp / Pp', two(r.within.p) + ' / ' + two(r.overall.p)]);
+      if (r.cpm) rows.push(['Cpm', two(r.cpm.value) + ' (objetivo ' + r.spec.target + ')' + ivl(r.cpm.interval)]);
+      if (I.cpk) rows.push(['Confianza de los intervalos', Math.round(100 * r.conf) + ' %']);
     }
     return rows;
   }

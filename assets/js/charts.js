@@ -252,7 +252,9 @@
           position: 'bottom',
           // usePointStyle:false para que las lineas de limite se dibujen en la
           // leyenda con su patron de guiones y no como puntos.
-          labels: { boxWidth: 22, boxHeight: 2, font: { size: 11 }, padding: 10, usePointStyle: false, color: TICK() }
+          labels: { boxWidth: 22, boxHeight: 2, font: { size: 11 }, padding: 10, usePointStyle: false, color: TICK(),
+                    // La banda inferior y la superior son una sola cosa en la leyenda.
+                    filter: function (item) { return !/\(superior\)$/.test(item.text); } }
         },
         tooltip: { titleFont: { size: 11 }, bodyFont: { size: 11 } }
       },
@@ -738,6 +740,18 @@
       })
     });
 
+    /* Banda de confianza al 95 % de la recta normal, como la dibuja JASP:
+       si un punto cae fuera, ese tramo de los datos se aparta de la normal
+       mas de lo que explica el azar de la muestra. */
+    function bandSets(prob) {
+      if (!prob || !prob.length) return [];
+      var line = function (key, label) {
+        return { type: 'line', label: label, data: prob.map(function (q) { return { x: q.theoretical, y: q[key] }; }),
+                 borderColor: TICK(), borderWidth: 1, borderDash: [2, 3], pointRadius: 0, fill: false, tension: 0.3 };
+      };
+      return [line('lo', 'Banda de confianza 95 %'), line('hi', 'Banda de confianza 95 % (superior)')];
+    }
+
     /* Grafica de probabilidad normal de las mediciones */
     var qq = global.MSANormality.qqPoints(ch.values);
     var z0 = qq[0].theoretical, z1 = qq[qq.length - 1].theoretical;
@@ -750,7 +764,7 @@
         type: 'line', label: 'Normal de referencia',
         data: [{ x: z0, y: result.mean + result.sigmaOverall * z0 }, { x: z1, y: result.mean + result.sigmaOverall * z1 }],
         borderColor: TICK(), borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false
-      }] },
+      }].concat(bandSets(result.probability)) },
       options: baseOptions({
         interaction: { mode: 'nearest', intersect: true },
         scales: {

@@ -213,6 +213,28 @@ function values(page, sel) {
     v.slice(0, 4).join(',') === '1.5,1.6,2.5,2.6', v.slice(0, 4).join(','));
 
   check('nadie pregunto nada por el camino', dialogs.length === 0, dialogs.join(' // '));
+
+  // Capacidad en una columna: la caja visible reparte en subgrupos sin tocar la rejilla.
+  await page.click('#methodMenuBtn');
+  await page.click('.method-opt[data-method="capacidad"]');
+  await page.waitForTimeout(400);
+  check('capacidad: el formato por omisión es una columna',
+    await page.inputValue('#capFormat') === 'column' && await page.isVisible('#capColumn') &&
+    !(await page.isVisible('#generateBtn')));
+  await page.fill('#numReplicates', '5');
+  await page.fill('#capColumn', 'Diámetro\n5\n7\n8\n5\n4\n5\n4\n6\n6\n7\n6\n8\n5\n8\n7\n9\n');
+  await page.dispatchEvent('#capColumn', 'input');
+  var cuenta = await page.textContent('#capColumnCount');
+  check('capacidad: la caja dice cuántos subgrupos salen', /16 mediciones → 3 subgrupos de 5 \(sobra 1/.test(cuenta), cuenta);
+  await page.click('#capColumnBtn');
+  await page.waitForTimeout(400);
+  var cap = await values(page, '#dataTable input');
+  check('capacidad: se repartieron 15 mediciones en orden, sin el título ni la sobrante',
+    cap.length === 15 && cap.slice(0, 6).join(',') === '5,7,8,5,4,5' && cap[14] === '7', cap.join(','));
+  await page.selectOption('#capFormat', 'grid');
+  check('capacidad: con tabla por subgrupos vuelve Generar tabla y se esconde la caja',
+    await page.isVisible('#generateBtn') && !(await page.isVisible('#capColumn')));
+
   check('ningún error de página', errors.length === 0, errors.join(' // '));
 
   await browser.close();

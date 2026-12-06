@@ -937,6 +937,22 @@
     loadPayload({ method: 'capacidad', data: rows }, notes);
   }
 
+  /* Cuantos subgrupos salen de lo que hay en la caja, antes de repartir. */
+  function capColumnPreview() {
+    var box = $('capColumn');
+    if (!box) return;
+    var vals = box.value.split(/[\r\n\t;]+/).map(function (v) { return v.trim(); }).filter(function (v) { return v !== ''; });
+    if (vals.length && !isFinite(Number(vals[0].replace(',', '.')))) vals.shift();
+    var n = parseInt($('numReplicates').value, 10) || 1;
+    var k = Math.floor(vals.length / n), extra = vals.length - k * n;
+    var msg = !vals.length ? 'Sin mediciones todavía.'
+      : vals.length + (vals.length === 1 ? ' medición' : ' mediciones') + ' → ' +
+        (n === 1 ? k + ' individuales' : k + (k === 1 ? ' subgrupo' : ' subgrupos') + ' de ' + n) +
+        (extra ? ' (sobra' + (extra === 1 ? ' 1' : 'n ' + extra) + ' al final)' : '');
+    $('capColumnCount').textContent = msg;
+    $('capColumnBtn').disabled = k < 2;
+  }
+
   function collectRows() {
     /* En atributos el valor es una categoria: no se toca. En los metodos de
        variables se admite coma decimal y se normaliza a punto. */
@@ -967,7 +983,8 @@
    * ------------------------------------------------------------------ */
   var STAMP_FIELDS = ['alpha', 'interactionMode', 'svMultiplier', 'fDenominator',
                       'lsl', 'usl', 'tolerance', 'processMean', 'historicalSigma',
-                      'categories', 'rejectCategory', 'confLevel', 'withinMethod'];
+                      'categories', 'rejectCategory', 'confLevel', 'withinMethod',
+                      'target', 'lslKind', 'uslKind', 'capConf', 'capFormat'];
 
   /** Huella de lo que hay AHORA en pantalla. Barata: solo lee valores. */
   function captureStamp() {
@@ -1120,7 +1137,9 @@
          tolerancia contra la cual comparar una dispersion que no existe. */
       opts = { categories: parseCategories(), rejectCategory: $('rejectCategory').value };
     } else if (isCapability()) {
-      opts = { lsl: specs.values.lsl, usl: specs.values.usl, within: $('withinMethod').value };
+      opts = { lsl: specs.values.lsl, usl: specs.values.usl, within: $('withinMethod').value,
+               target: $('target').value.trim().replace(',', '.'), conf: parseFloat($('capConf').value) || 0.90,
+               lslBoundary: $('lslKind').value === 'bound', uslBoundary: $('uslKind').value === 'bound' };
     } else {
       opts = {
         studyVarMultiplier: Number($('svMultiplier').value),
@@ -1580,7 +1599,9 @@
          'Describe lo que pasó en este periodo; no supone estabilidad.',
     cp: 'Cuántas veces cabe la variación de corto plazo (6 σ dentro) en la tolerancia, sin importar el ' +
         'centrado. Solo existe con los dos límites.',
-    pp: 'Lo mismo que Cp, con la variación total (6 σ total).'
+    pp: 'Lo mismo que Cp, con la variación total (6 σ total).',
+    cpm: 'Índice de Taguchi: como Pp, pero mide la dispersión alrededor del valor objetivo y no de la media. ' +
+         'Baja si el proceso está descentrado del objetivo.'
   };
 
   var CHART_NAME = { 'I-MR': 'I-MR', 'Xbar-R': 'X-barra y R', 'Xbar-S': 'X-barra y s' };
@@ -1609,16 +1630,17 @@
       h.push(leadBlock({
         k: 'Cpk' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.within.k), help: CAP_HELP.cpk,
         tag: capTag(r.assessment.cpk, reason), scale: '',
-        foot: ci ? 'IC ' + Math.round(100 * ci.conf) + ' % (Bissell): ' + k2(ci.lo) + ' a ' + k2(ci.hi) : ''
+        foot: ci ? 'Intervalo al ' + Math.round(100 * ci.conf) + ' %: ' + k2(ci.lo) + ' a ' + k2(ci.hi) : ''
       }));
       h.push(leadBlock({
         k: 'Ppk' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.overall.k), help: CAP_HELP.ppk,
         tag: capTag(r.assessment.ppk, reason), scale: '',
-        foot: pi ? 'IC ' + Math.round(100 * pi.conf) + ' % (Bissell): ' + k2(pi.lo) + ' a ' + k2(pi.hi) : ''
+        foot: pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) : ''
       }));
     } else {
-      h.push('<p class="note" style="margin:6px 0 0">Sin LSL ni USL no hay índices: captura al menos un límite ' +
-        'de especificación para calcularlos.</p>');
+      h.push('<p class="note" style="margin:6px 0 0">' + (r.spec.lsl !== null || r.spec.usl !== null
+        ? 'Los límites capturados son físicos, no de especificación: no hay índices que calcular.'
+        : 'Sin LSL ni USL no hay índices: captura al menos un límite de especificación para calcularlos.') + '</p>');
     }
     h.push('</div>');
 
@@ -1628,6 +1650,7 @@
     if (hasSpec && r.within.p !== null) {
       h.push(supportItem('Cp', k2(r.within.p), null, 'σ dentro = ' + num(r.sigmaWithin, 4), CAP_HELP.cp));
       h.push(supportItem('Pp', k2(r.overall.p), null, 'σ total = ' + num(r.sigmaOverall, 4), CAP_HELP.pp));
+      if (r.cpm) h.push(supportItem('Cpm', k2(r.cpm.value), null, 'Contra el objetivo ' + r.spec.target, CAP_HELP.cpm));
     } else {
       h.push(supportItem('σ dentro', num(r.sigmaWithin, 4), null, r.meta.chart === 'I-MR' ? 'Rango móvil / 1.128'
         : r.meta.chart === 'Xbar-S' ? 'Desviación promedio / c4' : 'Rango promedio / d2'));
@@ -1647,16 +1670,22 @@
 
   function renderCapabilityTables(r) {
     var lsl = r.spec.lsl, usl = r.spec.usl;
-    var t1 = '<caption>Tabla 1. Índices de capacidad</caption><thead><tr><th>Índice</th>' +
-      '<th class="num">Corto plazo</th><th class="num">Largo plazo</th></tr></thead><tbody>';
+    var pc = Math.round(100 * (r.conf || 0.9));
+    var iv = function (x) { return x ? k2(x.lo) + ' a ' + k2(x.hi) : '-'; };
+    var t1 = '<caption>Tabla 1. Índices de capacidad, con intervalo al ' + pc + ' %</caption><thead><tr><th>Índice</th>' +
+      '<th class="num">Corto plazo</th><th class="num">Intervalo</th><th class="num">Largo plazo</th><th class="num">Intervalo</th></tr></thead><tbody>';
     if (r.within) {
-      t1 += '<tr><td>Cp / Pp</td><td class="num">' + k2(r.within.p) + '</td><td class="num">' + k2(r.overall.p) + '</td></tr>' +
-            '<tr><td>CPL / PPL</td><td class="num">' + k2(r.within.lower) + '</td><td class="num">' + k2(r.overall.lower) + '</td></tr>' +
-            '<tr><td>CPU / PPU</td><td class="num">' + k2(r.within.upper) + '</td><td class="num">' + k2(r.overall.upper) + '</td></tr>' +
-            '<tr><td><strong>Cpk / Ppk</strong></td><td class="num"><strong>' + k2(r.within.k) + '</strong></td><td class="num"><strong>' +
-            k2(r.overall.k) + '</strong></td></tr>';
+      var I = r.intervals || {};
+      t1 += '<tr><td>Cp / Pp</td><td class="num">' + k2(r.within.p) + '</td><td class="num">' + iv(I.cp) + '</td><td class="num">' +
+              k2(r.overall.p) + '</td><td class="num">' + iv(I.pp) + '</td></tr>' +
+            '<tr><td>CPL / PPL</td><td class="num">' + k2(r.within.lower) + '</td><td class="num">-</td><td class="num">' + k2(r.overall.lower) + '</td><td class="num">-</td></tr>' +
+            '<tr><td>CPU / PPU</td><td class="num">' + k2(r.within.upper) + '</td><td class="num">-</td><td class="num">' + k2(r.overall.upper) + '</td><td class="num">-</td></tr>' +
+            '<tr><td><strong>Cpk / Ppk</strong></td><td class="num"><strong>' + k2(r.within.k) + '</strong></td><td class="num">' + iv(I.cpk) +
+              '</td><td class="num"><strong>' + k2(r.overall.k) + '</strong></td><td class="num">' + iv(I.ppk) + '</td></tr>';
+      if (r.cpm) t1 += '<tr><td>Cpm (objetivo ' + esc(String(r.spec.target)) + ')</td><td class="num">-</td><td class="num">-</td><td class="num">' +
+              k2(r.cpm.value) + '</td><td class="num">' + iv(r.cpm.interval) + '</td></tr>';
     } else {
-      t1 += '<tr><td colspan="3">Sin LSL ni USL no se calculan índices.</td></tr>';
+      t1 += '<tr><td colspan="5">Sin límites de especificación no se calculan índices.</td></tr>';
     }
     t1 += '</tbody>';
     $('capIndexTable').innerHTML = t1;
@@ -1664,7 +1693,7 @@
     var t2 = '<caption>Tabla 2. Partes por millón fuera de especificación</caption><thead><tr><th></th>' +
       '<th class="num">Observadas</th><th class="num">Esperadas, corto plazo</th><th class="num">Esperadas, largo plazo</th></tr></thead><tbody>';
     if (r.within) {
-      [['Debajo de LSL', 'below', lsl !== null], ['Arriba de USL', 'above', usl !== null], ['Total', 'total', true]]
+      [['Debajo de LSL', 'below', lsl !== null && !r.bound.lower], ['Arriba de USL', 'above', usl !== null && !r.bound.upper], ['Total', 'total', true]]
         .forEach(function (row) {
           if (!row[2]) return;
           t2 += '<tr><td>' + row[0] + '</td><td class="num">' + ppmFmt(r.ppmObserved[row[1]]) + '</td><td class="num">' +
@@ -1683,7 +1712,9 @@
       '<tr><td>Media</td><td class="num">' + num(r.mean, 6) + '</td></tr>' +
       '<tr><td>σ dentro</td><td class="num">' + num(r.sigmaWithin, 6) + '</td></tr>' +
       '<tr><td>σ total</td><td class="num">' + num(r.sigmaOverall, 6) + '</td></tr>' +
-      '<tr><td>LSL / USL</td><td class="num">' + (lsl === null ? '-' : lsl) + ' / ' + (usl === null ? '-' : usl) + '</td></tr>' +
+      '<tr><td>LSL / USL</td><td class="num">' + (lsl === null ? '-' : lsl + (r.bound.lower ? ' (físico)' : '')) + ' / ' +
+        (usl === null ? '-' : usl + (r.bound.upper ? ' (físico)' : '')) + '</td></tr>' +
+      (r.spec.target !== null ? '<tr><td>Valor objetivo</td><td class="num">' + r.spec.target + '</td></tr>' : '') +
       '<tr><td>Sesgo / curtosis en exceso</td><td class="num">' + k2(m.skewness) + ' / ' + k2(m.kurtosis) + '</td></tr>' +
       '<tr><td>Anderson-Darling</td><td class="num">A² = ' + (isNaN(r.normality.a2) ? '-' : r.normality.a2.toFixed(3)) +
         (isNaN(r.normality.p) ? '' : r.normality.p < 0.001 ? ', p < 0.001' : ', p = ' + r.normality.p.toFixed(3)) + '</td></tr>' +
@@ -2640,6 +2671,7 @@
       if (p.config.interaction) $('interactionMode').value = p.config.interaction;
       if (p.config.studyVarMultiplier) $('svMultiplier').value = String(p.config.studyVarMultiplier);
       if (p.config.fDenominator) $('fDenominator').value = p.config.fDenominator;
+      if (p.config.target !== undefined) $('target').value = p.config.target;
     }
 
     state.operators = isCapability() ? ['Proceso'] : ops;
@@ -3054,6 +3086,21 @@
     wireNamePaste($('operatorNames'), 'operators');
     wireNamePaste($('partNames'), 'parts');
     $('generateBtn').addEventListener('click', function () { buildDataTable(true); });
+    /* Capacidad en una columna: el formato elegido se refleja en <html> para
+       que el CSS esconda lo que no aplica, y la caja dice cuantos subgrupos
+       van a salir antes de repartir. */
+    var syncCapFormat = function () {
+      document.documentElement.setAttribute('data-cap-format', $('capFormat').value);
+      capColumnPreview();
+    };
+    $('capFormat').addEventListener('change', syncCapFormat);
+    $('capColumn').addEventListener('input', capColumnPreview);
+    $('numReplicates').addEventListener('input', capColumnPreview);
+    $('capColumnBtn').addEventListener('click', function () {
+      try { loadCapabilityColumn($('capColumn').value.split(/[\r\n\t;]+/), 'capturada'); }
+      catch (e) { showMessages($('configMsg'), ['No se pudo repartir la columna: ' + e.message], []); }
+    });
+    syncCapFormat();
     $('calcBtn').addEventListener('click', function () {
       clearTimeout(attentionTimer); $('calcBtn').classList.remove('attention'); calculate();
     });
@@ -3075,7 +3122,8 @@
       if (e.target.files && e.target.files[0]) importFile(e.target.files[0]);
       e.target.value = '';
     });
-    ['alpha', 'interactionMode', 'svMultiplier', 'fDenominator', 'lsl', 'usl', 'tolerance', 'processMean', 'historicalSigma', 'confLevel']
+    ['alpha', 'interactionMode', 'svMultiplier', 'fDenominator', 'lsl', 'usl', 'tolerance', 'processMean', 'historicalSigma', 'confLevel',
+     'withinMethod', 'target', 'lslKind', 'uslKind', 'capConf']
       .forEach(function (id) {
         $(id).addEventListener('change', function () { if (state.result) calculate(); });
       });

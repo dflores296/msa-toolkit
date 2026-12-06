@@ -119,28 +119,78 @@
   /* ------------------------------------------------------------------------
    * Indices de un lado o de los dos, con un sigma dado.
    * ----------------------------------------------------------------------*/
-  function indices(mu, sigma, lsl, usl) {
+  /* Indices con un sigma dado. Un limite marcado como LIMITE FISICO (la
+     medicion no puede pasar de ahi, como el 0 de una planitud) no es una
+     especificacion: su lado no tiene indice y no entra en Cp ni en el
+     minimo de Cpk, como hace JASP con «Boundary». */
+  function indices(mu, sigma, lsl, usl, bound) {
     if (!(sigma > 0)) return null;
-    var lower = lsl === null ? null : (mu - lsl) / (3 * sigma);
-    var upper = usl === null ? null : (usl - mu) / (3 * sigma);
-    var both = lsl !== null && usl !== null;
+    bound = bound || {};
+    var lower = lsl === null || bound.lower ? null : (mu - lsl) / (3 * sigma);
+    var upper = usl === null || bound.upper ? null : (usl - mu) / (3 * sigma);
+    var both = lsl !== null && usl !== null && !bound.lower && !bound.upper;
     var k = lower === null ? upper : upper === null ? lower : Math.min(lower, upper);
     return { p: both ? (usl - lsl) / (6 * sigma) : null, lower: lower, upper: upper, k: k };
   }
 
-  /* Intervalo aproximado de Bissell (1990) para Cpk / Ppk. */
-  function bissell(k, n, conf) {
-    if (k === null || !isFinite(k) || n < 3) return null;
+  /* Intervalos de confianza, con las formulas de JASP (y Minitab):
+       Cp, Pp:   indice * sqrt(chi2(alfa/2, gl) / gl)  a  indice * sqrt(chi2(1-alfa/2, gl) / gl)
+       Cpk, Ppk: indice ± z * sqrt(1 / (9 N) + indice^2 / (2 gl))     (Bissell, 1990)
+     gl = N - 1 para el largo plazo; para el corto plazo depende de como se
+     estimo sigma dentro (withinDf). */
+  function chiInterval(idx, df, conf) {
+    if (idx === null || !isFinite(idx) || !(df > 0)) return null;
+    var a = 1 - conf;
+    return { lo: idx * Math.sqrt(global.MSAStats.chi2Inv(a / 2, df) / df),
+             hi: idx * Math.sqrt(global.MSAStats.chi2Inv(1 - a / 2, df) / df), conf: conf };
+  }
+  function bissell(k, n, df, conf) {
+    if (k === null || !isFinite(k) || !(df > 0) || n < 2) return null;
     var z = global.MSAStats.normalInv(1 - (1 - conf) / 2);
-    var se = Math.sqrt(1 / (9 * n) + k * k / (2 * (n - 1)));
+    var se = Math.sqrt(1 / (9 * n) + k * k / (2 * df));
     return { lo: k - z * se, hi: k + z * se, conf: conf };
   }
 
-  function ppm(mu, sigma, lsl, usl) {
+  /* Grados de libertad de sigma dentro, como JASP: 0.9 k (n - 1) con
+     R-barra; f(n) k (n - 1) con s-barra (Bissell); N - 1 rangos moviles con
+     individuales. */
+  var SBAR_DF = { sizes: [2, 3, 4, 5, 6, 8, 10, 18, 65], factors: [0.88, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1] };
+  function withinDf(kind, k, n, N) {
+    if (kind === 'I-MR') return N - 1;
+    var base = k * (n - 1);
+    if (kind === 'Xbar-R') return 0.9 * base;
+    var f = SBAR_DF.factors[0];
+    for (var i = 0; i < SBAR_DF.sizes.length; i++) if (n >= SBAR_DF.sizes[i]) f = SBAR_DF.factors[i];
+    return f * base;
+  }
+
+  /* Cpm (indice de Taguchi): usa la distancia al valor objetivo en lugar de
+     la desviacion contra la media. Formulas e intervalo de JASP. */
+  function cpmOf(values, target, lsl, usl, bound, conf) {
+    if (target === null) return null;
+    bound = bound || {};
+    var n = values.length, ss = 0, mu = mean(values), s = sd(values);
+    values.forEach(function (x) { ss += (x - target) * (x - target); });
+    var tau = Math.sqrt(ss / n);
+    if (!(tau > 0)) return null;
+    var hasL = lsl !== null && !bound.lower, hasU = usl !== null && !bound.upper, v;
+    if (hasL && hasU) {
+      v = Math.abs(target - (lsl + usl) / 2) < 1e-12 ? (usl - lsl) / (6 * tau)
+        : Math.min(target - lsl, usl - target) / (3 * tau);
+    } else if (hasU) v = (usl - target) / (3 * tau);
+    else if (hasL) v = (target - lsl) / (3 * tau);
+    else return null;
+    var a = (mu - target) / s;
+    var df = n * Math.pow(1 + a * a, 2) / (1 + 2 * a * a);
+    return { value: v, interval: chiInterval(v, df, conf) };
+  }
+
+  function ppm(mu, sigma, lsl, usl, bound) {
     if (!(sigma > 0)) return null;
-    var below = lsl === null ? 0 : 1e6 * global.MSAStats.normalCDF((lsl - mu) / sigma);
-    var above = usl === null ? 0 : 1e6 * (1 - global.MSAStats.normalCDF((usl - mu) / sigma));
-    return { below: below, above: above, total: below + above };
+    bound = bound || {};
+    var below = lsl === null || bound.lower ? null : 1e6 * global.MSAStats.normalCDF((lsl - mu) / sigma);
+    var above = usl === null || bound.upper ? null : 1e6 * (1 - global.MSAStats.normalCDF((usl - mu) / sigma));
+    return { below: below, above: above, total: (below || 0) + (above || 0) };
   }
 
   function classify(k) {
@@ -167,7 +217,7 @@
     lsl = lsl === null || isNaN(lsl) ? null : lsl;
     usl = usl === null || isNaN(usl) ? null : usl;
     target = target === null || isNaN(target) ? null : target;
-    var conf = options.conf || 0.95;
+    var conf = options.conf || 0.90;
     var errors = [];
     if (lsl !== null && usl !== null && usl <= lsl) errors.push('USL tiene que ser mayor que LSL.');
     if (errors.length) { var e2 = new Error(errors[0]); e2.details = errors; throw e2; }
@@ -226,19 +276,39 @@
     var mom = global.MSANormality.moments(all);
     var res = global.MSANormality.resolution(all);
 
-    var hasSpec = lsl !== null || usl !== null;
-    var within = hasSpec ? indices(mu, sigmaWithin, lsl, usl) : null;
-    var overall = hasSpec ? indices(mu, sigmaOverall, lsl, usl) : null;
+    var bound = { lower: !!options.lslBoundary && lsl !== null, upper: !!options.uslBoundary && usl !== null };
+    var hasSpec = (lsl !== null && !bound.lower) || (usl !== null && !bound.upper);
+    var within = hasSpec ? indices(mu, sigmaWithin, lsl, usl, bound) : null;
+    var overall = hasSpec ? indices(mu, sigmaOverall, lsl, usl, bound) : null;
     var obs = null;
     if (hasSpec) {
-      var nb = all.filter(function (x) { return lsl !== null && x < lsl; }).length;
-      var na = all.filter(function (x) { return usl !== null && x > usl; }).length;
-      obs = { below: 1e6 * nb / N, above: 1e6 * na / N, total: 1e6 * (nb + na) / N, countBelow: nb, countAbove: na };
+      var useL = lsl !== null && !bound.lower, useU = usl !== null && !bound.upper;
+      var nb = all.filter(function (x) { return useL && x < lsl; }).length;
+      var na = all.filter(function (x) { return useU && x > usl; }).length;
+      obs = { below: useL ? 1e6 * nb / N : null, above: useU ? 1e6 * na / N : null,
+              total: 1e6 * (nb + na) / N, countBelow: nb, countAbove: na };
     }
+    var dfWithin = withinDf(chartKind, names.length, size, N);
+    var intervals = hasSpec ? {
+      cp: chiInterval(within.p, dfWithin, conf), cpk: bissell(within.k, N, dfWithin, conf),
+      pp: chiInterval(overall.p, N - 1, conf), ppk: bissell(overall.k, N, N - 1, conf)
+    } : null;
+    var cpm = hasSpec ? cpmOf(all, target, lsl, usl, bound, conf) : null;
+    /* Bandas de la grafica de probabilidad, como JASP: percentil estimado
+       ± z(0.975) · sqrt(Var(media) + z^2 Var(sigma)), con las varianzas de
+       maxima verosimilitud de la normal (sigma^2/N y sigma^2/(2N)). */
+    var qq = global.MSANormality.qqPoints(all).map(function (q) {
+      var est = mu + q.theoretical * sigmaOverall;
+      var half = 1.959963984540054 * sigmaOverall * Math.sqrt(1 / N + q.theoretical * q.theoretical / (2 * N));
+      return { theoretical: q.theoretical, value: q.value, fit: est, lo: est - half, hi: est + half };
+    });
     var classifiable = hasSpec && stable && normal !== false;
 
     /* --- Avisos: lo que cambia como se leen los numeros ------------------ */
-    if (!hasSpec) {
+    if (!hasSpec && (lsl !== null || usl !== null)) {
+      warnings.push('Los límites capturados están marcados como límites físicos, así que no hay especificación ' +
+        'contra la cual calcular índices: se muestran la carta de control y la distribución de los datos.');
+    } else if (!hasSpec) {
       warnings.push('Sin LSL ni USL no se calculan índices de capacidad: se muestran la carta de control y la ' +
         'distribución de los datos.');
     }
@@ -264,7 +334,12 @@
         'es gruesa, y eso por sí solo puede hacer que Anderson-Darling rechace la normalidad.');
     }
     if (target !== null && hasSpec && lsl !== null && usl !== null) {
-      notes.push('Valor objetivo: ' + target + '. El centro de la especificación es ' + fmt((lsl + usl) / 2, 4) + '.');
+      notes.push('Valor objetivo: ' + target + '. El centro de la especificación es ' + fmt((lsl + usl) / 2, 4) +
+        '. Cpm mide la distancia de los datos al objetivo, no a su propia media.');
+    }
+    if (bound.lower || bound.upper) {
+      notes.push((bound.lower ? 'LSL' : 'USL') + (bound.lower && bound.upper ? ' y USL son límites físicos' : ' es un límite físico') +
+        ': la medición no puede pasar de ahí, así que ese lado no tiene índice ni PPM, y Cp y Pp no se calculan.');
     }
     notes.push(size === 1
       ? 'σ dentro = rango móvil promedio / 1.128 (mediciones individuales, carta I-MR).'
@@ -278,21 +353,27 @@
     notes.push('Pruebas de estabilidad: 1) un punto fuera de los límites de control, en las dos cartas; ' +
       '2) ' + RUN_LENGTH + ' puntos seguidos del mismo lado de la línea central, en la carta de posición.');
     if (hasSpec) {
-      notes.push('Los intervalos de Cpk y Ppk son la aproximación de Bissell al ' + Math.round(conf * 100) + ' %.');
+      notes.push('Intervalos al ' + Math.round(conf * 100) + ' %: Cp y Pp con la chi-cuadrada; Cpk y Ppk con la ' +
+        'aproximación de Bissell. Grados de libertad: ' + (N - 1) + ' para el largo plazo y ' +
+        (Math.round(dfWithin * 100) / 100) + ' para el corto plazo (' +
+        (chartKind === 'I-MR' ? 'N − 1 rangos móviles' : chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : 'f(n) · k(n − 1), Bissell') + '), como JASP.');
     }
 
     return {
       model: 'capability',
       meta: { subgroups: names.length, size: size, n: N, chart: chartKind },
-      spec: { lsl: lsl, usl: usl, target: target, oneSided: hasSpec && (lsl === null || usl === null) },
+      spec: { lsl: lsl, usl: usl, target: target,
+              oneSided: hasSpec && (lsl === null || usl === null || bound.lower || bound.upper) },
       mean: mu, sigmaWithin: sigmaWithin, sigmaOverall: sigmaOverall,
       stable: stable, normal: normal, normality: normality, moments: mom, resolution: res,
       within: within, overall: overall,
-      cpkInterval: within ? bissell(within.k, N, conf) : null,
-      ppkInterval: overall ? bissell(overall.k, N, conf) : null,
+      intervals: intervals, dfWithin: dfWithin, conf: conf, cpm: cpm, bound: bound,
+      cpkInterval: intervals ? intervals.cpk : null,
+      ppkInterval: intervals ? intervals.ppk : null,
       ppmObserved: obs,
-      ppmWithin: hasSpec ? ppm(mu, sigmaWithin, lsl, usl) : null,
-      ppmOverall: hasSpec ? ppm(mu, sigmaOverall, lsl, usl) : null,
+      ppmWithin: hasSpec ? ppm(mu, sigmaWithin, lsl, usl, bound) : null,
+      ppmOverall: hasSpec ? ppm(mu, sigmaOverall, lsl, usl, bound) : null,
+      probability: qq,
       assessment: {
         cpk: classifiable && within ? classify(within.k) : null,
         ppk: classifiable && overall ? classify(overall.k) : null

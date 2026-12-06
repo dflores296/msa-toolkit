@@ -180,6 +180,61 @@
     near(r.normality.p, 0.182, 5e-4, 'p de AD');
   });
 
+  /* Intervalos al 90 % (nivel por omision de JASP). Pp y Ppk coinciden con
+     la salida de JASP 0.19 (gl = N - 1 = 14). Cp y Cpk usan los gl de la
+     version actual de JASP (commit af2f957, 12-nov-2026): f(5) · k(n - 1) =
+     0.95 · 12 = 11.4. JASP 0.19 daba 0.699-1.577 y 0.526-1.283 porque tenia
+     los papeles de k y n invertidos (0.9 · 5 · (3 - 1) = 9 gl). Referencias
+     recalculadas con scipy.stats.chi2 / norm. */
+  test('capacidad: intervalos de Cp, Cpk, Pp y Ppk como JASP', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10, within: 'sbar', conf: 0.90 });
+    near(r.dfWithin, 11.4, 1e-12, 'gl corto plazo con s-barra');
+    near(r.intervals.cp.lo, 0.74876, 5e-5, 'Cp inferior');
+    near(r.intervals.cp.hi, 1.53136, 5e-5, 'Cp superior');
+    near(r.intervals.cpk.lo, 0.56234, 5e-5, 'Cpk inferior');
+    near(r.intervals.cpk.hi, 1.24687, 5e-5, 'Cpk superior');
+    near(r.intervals.pp.lo, 0.823, 5e-4, 'Pp inferior (JASP)');
+    near(r.intervals.pp.hi, 1.563, 5e-4, 'Pp superior (JASP)');
+    near(r.intervals.ppk.lo, 0.619, 5e-4, 'Ppk inferior (JASP)');
+    near(r.intervals.ppk.hi, 1.271, 5e-4, 'Ppk superior (JASP)');
+    assert(C.compute(jaspRows(), { lsl: 0, usl: 10 }).conf === 0.90, 'confianza por omisión: 90 %');
+  });
+
+  test('capacidad: grados de libertad de sigma dentro según el método', function () {
+    near(C.compute(jaspRows(), { lsl: 0, usl: 10 }).dfWithin, 10.8, 1e-12, 'R-barra: 0.9 · k(n − 1)');
+    var ind = JASP.map(function (v, i) { return { part: String(i + 1), value: v }; });
+    assert(C.compute(ind, { lsl: 0, usl: 10 }).dfWithin === 14, 'individuales: N − 1 rangos móviles');
+  });
+
+  test('capacidad: Cpm con valor objetivo, y su intervalo', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10, within: 'sbar', conf: 0.90, target: 5 });
+    near(r.cpm.value, 0.9731236802019039, 1e-12, 'Cpm');
+    near(r.cpm.interval.lo, 0.698268900252749, 1e-9, 'Cpm inferior');
+    near(r.cpm.interval.hi, 1.2366448438131736, 1e-9, 'Cpm superior');
+    assert(C.compute(jaspRows(), { lsl: 0, usl: 10 }).cpm === null, 'sin objetivo no hay Cpm');
+  });
+
+  test('capacidad: un límite físico no tiene índice, PPM ni Cp', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10, within: 'sbar', lslBoundary: true });
+    assert(r.within.p === null && r.overall.p === null, 'sin Cp ni Pp');
+    assert(r.within.lower === null, 'sin CPL');
+    near(r.within.k, r.within.upper, 1e-12, 'Cpk = CPU');
+    assert(r.intervals.cp === null, 'sin intervalo de Cp');
+    assert(r.intervals.cpk !== null, 'Cpk sí tiene intervalo');
+    assert(r.ppmWithin.below === null && r.ppmObserved.below === null, 'sin PPM debajo del límite físico');
+    var both = C.compute(jaspRows(), { lsl: 0, usl: 10, lslBoundary: true, uslBoundary: true, target: 5 });
+    assert(both.within === null && both.cpm === null, 'dos límites físicos: sin índices');
+  });
+
+  test('capacidad: banda de confianza de la gráfica de probabilidad', function () {
+    var r = C.compute(jaspRows(), { lsl: 0, usl: 10 });
+    assert(r.probability.length === 15, '15 puntos');
+    r.probability.forEach(function (q) {
+      assert(q.lo < q.fit && q.fit < q.hi, 'la recta queda dentro de la banda');
+      near(q.hi - q.fit, 1.959963984540054 * r.sigmaOverall * Math.sqrt(1 / 15 + q.theoretical * q.theoretical / 30), 1e-12, 'ancho');
+    });
+  });
+
   test('capacidad: c4 y las constantes de la carta s coinciden con las tablas', function () {
     near(C.c4(2), 0.7979, 1e-4, 'c4(2)');
     near(C.c4(5), 0.9400, 1e-4, 'c4(5)');

@@ -17,6 +17,12 @@
      verde azulado difieren en tono y en claridad, asi que tambien se separan
      impresos en gris. Del cuarto en adelante, morado, rosa y verde olivo. */
   var OP_COLORS = ['#2563eb', '#d97706', '#0f766e', '#7c3aed', '#be185d', '#4d7c0f'];
+  /* Rotulos de limites con los decimales que pide el rango de la carta. */
+  function limFmt(vals) {
+    var f = vals.filter(isFinite), span = Math.max.apply(null, f) - Math.min.apply(null, f);
+    var d = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) + 2 : 3;
+    return function (v) { return isFinite(v) ? (v === 0 ? '0' : Number(v).toFixed(d)).replace('-', '−') : '-'; };
+  }
   function opColor(i) { return OP_COLORS[i % OP_COLORS.length]; }
   var LIMIT_GRAY = '#57534e', CENTER_GRAY = '#a8a29e';
   var registry = {};
@@ -212,15 +218,43 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = themeVar('--surface', '#ffffff') || '#ffffff';
       ctx.fillStyle = TICK();
+      var placed = [], f = opts.format || function (x) { return x.toFixed(1); };
+      /* Si todas las barras de una categoria dan el mismo valor (una
+         reproducibilidad nula: 0.0 en las tres bases), se escribe una vez,
+         al centro del grupo. */
+      var shown = chart.data.datasets.map(function (ds, di) { return !chart.getDatasetMeta(di).hidden; });
+      var same = (chart.data.labels || []).map(function (_, i) {
+        var ts = chart.data.datasets.filter(function (ds, di) { return shown[di]; })
+          .map(function (ds) { var v = ds.data[i]; return v === null || !isFinite(v) ? null : f(v); });
+        return ts.length > 1 && ts.every(function (t) { return t !== null && t === ts[0]; });
+      });
+      var firstShown = shown.indexOf(true);
       chart.data.datasets.forEach(function (ds, di) {
         var meta = chart.getDatasetMeta(di);
         if (meta.hidden) return;
         meta.data.forEach(function (bar, i) {
           var v = ds.data[i];
           if (v === null || !isFinite(v)) return;
-          var t = (opts.format || function (x) { return x.toFixed(1); })(v);
-          ctx.strokeText(t, bar.x, bar.y - 3);
-          ctx.fillText(t, bar.x, bar.y - 3);
+          if (same[i] && di !== firstShown) return;
+          var t = f(v);
+          if (same[i]) {
+            var xs = [];
+            chart.data.datasets.forEach(function (d2, k) { if (shown[k]) xs.push(chart.getDatasetMeta(k).data[i].x); });
+            bar = { x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: bar.y };
+          }
+          /* Barras vecinas con valores parecidos encimaban sus rotulos (0.0
+             0.0 0.0 en una reproducibilidad nula; 95.9 y 97.9 juntos): el que
+             choca con uno ya puesto sube un renglon. */
+          var w = ctx.measureText(t).width + 2, ty = bar.y - 3, moved = true;
+          while (moved) {
+            moved = false;
+            placed.forEach(function (q) {
+              if (Math.abs(q.x - bar.x) < (q.w + w) / 2 && Math.abs(q.y - ty) < 10) { ty = q.y - 10; moved = true; }
+            });
+          }
+          placed.push({ x: bar.x, y: ty, w: w });
+          ctx.strokeText(t, bar.x, ty);
+          ctx.fillText(t, bar.x, ty);
         });
       });
       ctx.restore();
@@ -717,7 +751,7 @@
       data: { labels: labels1, datasets: ds1 },
       options: baseOptions({
         // Espacio a la derecha para los rotulos "10 %" y "30 %" de los umbrales.
-        layout: { padding: { right: 38, top: 12 } },
+        layout: { padding: { right: 38, top: 24 } },
         scales: {
           y: { beginAtZero: true, ticks: { callback: function (v) { return v + ' %'; } } }
         },
@@ -768,12 +802,6 @@
        "Operador B" cuando todos comparten el prefijo). */
     var opShort = shortPartLabels(ch.operatorGroups.map(function (g) { return g.label; }),
                                   ch.operatorGroups.map(function (g) { return g.label; }));
-    /* Rotulos de limites con los decimales que pide el rango de la carta. */
-    var limFmt = function (vals) {
-      var f = vals.filter(isFinite), span = Math.max.apply(null, f) - Math.min.apply(null, f);
-      var d = span > 0 ? Math.max(0, Math.ceil(-Math.log10(span / 5))) + 2 : 3;
-      return function (v) { return isFinite(v) ? (v === 0 ? '0' : Number(v).toFixed(d)).replace('-', '−') : '-'; };
-    };
     if (ch.rChart.available) {
       var n = ch.labels.length, rc = ch.rChart;
       var rSets = operatorSeries(ch.operatorGroups, rc.values, 'Rango');
@@ -941,8 +969,8 @@
     /* 4b. Rangos por operador y por pieza (Test-Retest Ranges de Minitab):
           los mismos rangos de la carta R, agrupados para ver quien repite peor
           y que pieza cuesta mas medir. */
-    rangeChart('chartRangesByOperator', ch.rangesByOperator, 'Operador', false);
-    rangeChart('chartRangesByPart', ch.rangesByPart, 'Pieza', true);
+    rangeChart('chartRangesByOperator', ch.rangesByOperator, 'Operador', false, ch);
+    rangeChart('chartRangesByPart', ch.rangesByPart, 'Pieza', true, ch);
 
     /* 5. Promedio de medicion por pieza. Solo cruzado: en el anidado cada punto
           seria una pieza de un solo operador, que es lo que ya muestra la carta
@@ -951,15 +979,22 @@
       type: 'line',
       data: {
         labels: shortPartLabels(ch.partMeans.labels, ch.partMeans.labels),
-        datasets: [pointSeries('Promedio por pieza', ch.partMeans.values, PALETTE[0])]
+        datasets: [(function () {
+          var d = pointSeries('Promedio por pieza', ch.partMeans.values, '#44403c');
+          d.backgroundColor = '#1c1917'; d.pointRadius = 3; return d;
+        })()].concat(ch.xbarChart && ch.xbarChart.available
+          ? [limitSeries('Media general', ch.xbarChart.center, ch.partMeans.values.length, CENTER_GRAY, false)] : [])
       },
       options: baseOptions({
+        layout: { padding: { right: 74 } },
         plugins: { legend: { display: false },
+                   limitLabelsOut: { items: ch.xbarChart && ch.xbarChart.available ? [
+                     { value: ch.xbarChart.center, text: 'Media ' + limFmt(ch.partMeans.values)(ch.xbarChart.center), color: CENTER_GRAY }] : [] },
                    tooltip: { callbacks: { title: function (items) {
                      return ch.partMeans.labels[items[0].dataIndex]; } } } },
         scales: {
           x: { title: axisTitle('Pieza'), ticks: { maxRotation: 0, autoSkip: false } },
-          y: { ticks: { callback: tickFormatter(ch.partMeans.values) } }
+          y: { title: axisTitle('Promedio'), ticks: { callback: tickFormatter(ch.partMeans.values) } }
         }
       })
     });
@@ -1321,39 +1356,71 @@
     }
   }
 
-  function rangeChart(id, groups, title, shorten) {
+  /* Rangos por operador y por pieza: los mismos rangos de la carta R, con el
+     color de cada operador, el promedio de cada grupo en linea oscura y R-barra
+     y LSC de la carta R como referencia, rotulados en el margen derecho. */
+  function rangeChart(id, groups, title, shorten, ch) {
     if (!groups || !groups.length) return;   // el anidado no publica rangesByPart
     var labels = groups.map(function (g) { return g.label; });
     if (shorten) labels = shortPartLabels(labels, labels);
-    var points = [], all = [];
-    groups.forEach(function (g, i) {
-      g.values.forEach(function (v) { points.push({ x: i, y: v }); all.push(v); });
+    var byPart = title === 'Pieza';
+    var ops = ch.rangesByOperator.map(function (g) { return g.label; });
+    var all = [], sets = ops.map(function (op, oi) {
+      return { type: 'scatter', label: op, data: [], toggle: byPart, order: 1,
+               backgroundColor: rgba(opColor(oi), '.75'), borderColor: opColor(oi), pointRadius: 2.6, pointHoverRadius: 4 };
     });
+    groups.forEach(function (g, i) {
+      g.values.forEach(function (v, j) {
+        if (v === null || !isFinite(v)) return;
+        all.push(v);
+        // Cada punto en su posicion real del eje: sin desplazamientos para
+        // separarlos, que pondrian el punto donde no hay dato.
+        sets[byPart ? j : i].data.push({ x: i, y: v });
+      });
+    });
+    var rc = ch.rChart && ch.rChart.available ? ch.rChart : null;
+    var fmtR = limFmt(all.concat(rc ? [rc.ucl] : []));
+    var n = labels.length;
+    var lineAt = function (label, v, color, dashed) {
+      return { type: 'line', label: label, data: [{ x: -0.5, y: v }, { x: n - 0.5, y: v }], order: 10,
+               borderColor: color, borderWidth: 1, borderDash: dashed ? [5, 4] : [], pointRadius: 0, fill: false };
+    };
+    sets.push({ type: 'line', label: 'Rango promedio', order: 2,
+      data: groups.map(function (g, i) { return { x: i, y: g.mean }; }),
+      borderColor: '#44403c', backgroundColor: '#1c1917', borderWidth: 1.4, pointRadius: 3, fill: false });
+    if (rc) {
+      sets.push(lineAt('LSC', rc.ucl, LIMIT_GRAY, true));
+      sets.push(lineAt('R̄', rc.center, CENTER_GRAY, false));
+    }
     make(id, {
       type: 'scatter',
-      data: {
-        datasets: [
-          { label: 'Rango', data: points, backgroundColor: rgba(PALETTE[0], '.45'), pointRadius: 2.5 },
-          { label: 'Rango promedio', type: 'line',
-            data: groups.map(function (g, i) { return { x: i, y: g.mean }; }),
-            borderColor: PALETTE[1], backgroundColor: PALETTE[1], borderWidth: 1.6,
-            pointRadius: 4, pointStyle: 'rectRot', fill: false }
-        ]
-      },
+      data: { datasets: sets },
       options: baseOptions({
+        layout: { padding: { top: 10, right: rc ? 74 : 8 } },
+        plugins: {
+          legend: byPart ? { position: 'top', align: 'start',
+                             labels: { filter: function (it) { return it.text !== 'LSC' && it.text !== 'R̄'; } } }
+                         : { display: false },
+          limitLabelsOut: { items: rc ? [
+            { value: rc.ucl, text: 'LSC ' + fmtR(rc.ucl), color: LIMIT_GRAY },
+            { value: rc.center, text: 'R̄ ' + fmtR(rc.center), color: CENTER_GRAY }] : [] }
+        },
+        interaction: { mode: 'nearest', intersect: true },
         scales: {
           // Eje lineal para poder apilar varios puntos sobre la misma categoria.
           // Las marcas se fijan a mano en 0, 1, 2...: con stepSize sobre un eje
           // que empieza en -0.5, Chart.js las pone en -0.5, 0.5, 1.5... y ningun
           // rotulo caia sobre su grupo.
-          x: { type: 'linear', min: -0.5, max: labels.length - 0.5,
+          x: { type: 'linear', min: -0.5, max: n - 0.5,
                title: axisTitle(title),
                afterBuildTicks: function (axis) {
                  axis.ticks = labels.map(function (_, i) { return { value: i }; });
                },
                ticks: { callback: function (v) { return labels[v] || ''; },
                         autoSkip: false, maxRotation: 0, font: { size: 10 }, color: TICK() } },
-          y: { beginAtZero: true, ticks: { callback: tickFormatter(all) } }
+          y: { beginAtZero: true, title: axisTitle('Rango'),
+               suggestedMax: Math.max.apply(null, all.concat(rc ? [rc.ucl] : [])) * 1.08,
+               ticks: { callback: tickFormatter(all) } }
         }
       })
     });

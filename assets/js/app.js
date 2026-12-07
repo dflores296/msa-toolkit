@@ -3206,7 +3206,7 @@
   function preparePrint() {
     if (printRestore) return;                       // ya preparado (Ctrl+P sobre el botón)
     var theme = currentTheme();
-    var revealed = [], unfolded = [];
+    var revealed = [], unfolded = [], msgMark = null;
 
     /* EL RESTAURADOR SE REGISTRA ANTES DE TOCAR LA PANTALLA.
        Antes se armaba al final, así que si la preparacion fallaba a mitad --
@@ -3223,6 +3223,7 @@
       document.documentElement.classList.remove('printing');
       document.documentElement.classList.remove('rr-print');
       $('rrReport').innerHTML = '';
+      if (msgMark) { msgMark.parentNode.insertBefore($('resultMsg'), msgMark); msgMark.parentNode.removeChild(msgMark); }
       MSACharts.resizeAll();
       printRestore = null;
     };
@@ -3246,6 +3247,14 @@
       document.documentElement.classList.add('printing');
       buildPrintHeader();
       buildPrintAnnex();
+      /* En el papel los avisos van al final del reporte, antes del anexo de
+         datos. Se mueve el nodo y se devuelve a su lugar al terminar. */
+      var msgBox = $('resultMsg');
+      if (msgBox && msgBox.textContent.trim()) {
+        msgMark = document.createComment('resultMsg');
+        msgBox.parentNode.insertBefore(msgMark, msgBox);
+        $('printAnnex').parentNode.insertBefore(msgBox, $('printAnnex'));
+      }
       /* R&R: el reporte es un documento propio (rediseño aprobado). */
       if ((state.method === 'cruzado' || state.method === 'anidado') && buildRrReport()) {
         document.documentElement.classList.add('rr-print');
@@ -3491,6 +3500,11 @@
       'repetibilidad incluye cualquier diferencia real entre muestras de un mismo lote.']);
     h += '<div class="rr-method"><p class="rr-mh">Método</p><div class="rr-cols">' +
       mn.map(function (x) { return '<p><strong>' + x[0] + ':</strong> ' + x[1] + '</p>'; }).join('') + '</div></div>';
+    var avisos = (state.result.warnings || []);
+    if (avisos.length) {
+      h += '<div class="rr-avisos"><p class="rr-mh">Avisos</p><ul>' +
+        avisos.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>';
+    }
     h += rrAnnex(nested);
     h += '</section>';
     box.innerHTML = h;

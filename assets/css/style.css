@@ -1315,6 +1315,11 @@ footer.site .legal { font-size: 11.5px; color: var(--ink-faint); max-width: 760p
 
   /* Anexo de datos */
   #printAnnex { break-before: page; }
+  /* Avisos al final del reporte, antes del anexo. */
+  body > #resultMsg { margin: 14px 0 0; }
+  body > #resultMsg .msg { break-inside: avoid; }
+  .rr-avisos { margin-top: 10px; font-size: 8.5pt; color: #57534e; }
+  .rr-avisos ul { margin: 4px 0 0; padding-left: 16px; }
   #printAnnex h2 {
     font-size: 13pt; font-weight: 600; margin: 0 0 10px;
     padding-bottom: 4px; border-bottom: 1px solid #999;

@@ -1355,12 +1355,7 @@
       if (coded) {
         result.warnings = result.warnings.concat([
           'Los datos traen solo ' + coded.levels + ' valores distintos, todos enteros (' +
-          coded.values.join(', ') + '), lo que es COMPATIBLE con un pasa / no pasa capturado ' +
-          'como número. No quiere decir que lo sea: una medición real de escala corta y unidad ' +
-          'entera da el mismo patrón, y los datos no distinguen los dos casos. Si fuera una ' +
-          'codificación, este %GRR no significaría nada y el método sería Atributos ' +
-          '(concordancia); si son mediciones reales, el aviso sobra y conviene revisar la ' +
-          'resolución del instrumento frente a la variación de las piezas.']);
+          coded.values.join(', ') + ').']);
       }
     }
 
@@ -1436,24 +1431,18 @@
   /* Que significa cada tarjeta. Se muestra al pasar el cursor: el numero solo
      no dice contra que se compara ni de donde sale. */
   var VERDICT_HELP = {
-    sv: 'Cuánta de la variación del estudio se debe al sistema de medición, en desviación estándar ' +
-        '(6 sigma del Gage R&R / 6 sigma total). Criterio AIAG sobre la estimación puntual: menos de ' +
-        '10 % aceptable, 10 a 30 % condicional según la aplicación, más de 30 % no aceptable.',
-    contrib: 'Qué fracción de la varianza total aporta el sistema de medición. Es aditivo: todas las ' +
-        'fuentes suman 100 %, por eso sirve para comparar fuentes entre sí. Es la MISMA razón que el ' +
-        '% Study Variation en otra escala: % Contribución = (% Study Variation / 100)² × 100. Bandas: menos ' +
-        'de 1 % aceptable, 1 a 9 % condicional según la aplicación, más de 9 % no aceptable.',
-    tol: 'Qué parte de la tolerancia ocupa el sistema de medición: (multiplicador × sigma del Gage R&R) ' +
-        '/ (USL − LSL). No depende de las piezas que elegiste, pero sí de la tolerancia. Solo se calcula ' +
-        'si diste LSL y USL o la tolerancia directa.',
-    ndc: 'Cuántos grupos distintos de piezas alcanza a separar el sistema de medición. AIAG pide 5 o más. ' +
-        'Si sale bajo con piezas representativas, el problema es el instrumento; si las piezas eran casi ' +
-        'idénticas, el problema es la muestra. «No evaluable» significa que la varianza del sistema de ' +
-        'medición salió cero o indistinguible de cero: el cociente no se puede calcular, y eso NO quiere ' +
-        'decir que separe infinitas categorías.',
-    icc: 'Fracción de la varianza total que aporta el producto y no la medición. Wheeler: 0.80 o más es ' +
-        'un monitor de primera clase, 0.50 a 0.80 de segunda, 0.20 a 0.50 de tercera. Lectura ' +
-        'complementaria al criterio AIAG, no sustituto.'
+    sv: 'σ del Gage R&R entre σ total (6 σ del Gage R&R / 6 σ total). Criterio de referencia AIAG, ' +
+        'sobre el valor puntual: menos de 10 %, Aceptable; 10 a 30 %, Condicional; más de 30 %, No aceptable.',
+    contrib: 'Varianza del Gage R&R entre varianza total; todas las fuentes suman 100 %. ' +
+        '% Contribución = (% Study Variation / 100)² × 100. Referencia de Minitab: menos de 1 %, ' +
+        'Aceptable; 1 a 9 %, Condicional; más de 9 %, No aceptable.',
+    tol: '(multiplicador × σ del Gage R&R) / (USL − LSL). Solo se calcula con LSL y USL o con la ' +
+        'tolerancia directa.',
+    ndc: 'Parte entera de 1.41 × σ de piezas / σ del Gage R&R. Criterio de referencia AIAG: 5 o más. ' +
+        '«No evaluable»: la varianza del Gage R&R salió cero o indistinguible de cero y el cociente no ' +
+        'se calcula.',
+    icc: 'Varianza de piezas entre varianza total. Referencia de Wheeler: 0.80 o más, primera clase; ' +
+        '0.50 a menos de 0.80, segunda; 0.20 a menos de 0.50, tercera; menos de 0.20, cuarta.'
   };
 
   /* Umbrales de %Contribucion: son varianzas, no desviaciones, asi que la
@@ -1690,9 +1679,8 @@
        cuando lo que hay detras es un estudio sin informacion. */
     if (r.inconclusive) {
       box.innerHTML = '<div class="msg warn" style="margin:0">' +
-        '<strong>Estudio no concluyente.</strong> Los datos no contienen información suficiente ' +
-        'para estimar la repetibilidad: las ' + r.design.n + ' mediciones son el mismo valor. ' +
-        'No se emite veredicto.</div>';
+        '<strong>Sin variación.</strong> Las ' + r.design.n + ' mediciones son el mismo valor; ' +
+        'la repetibilidad no se puede estimar y no se clasifica.</div>';
       box.hidden = false;
       return;
     }
@@ -1757,9 +1745,9 @@
     h.push(supportItem('Contribución del Gage R&R', m.pctContribution.toFixed(2) + ' %',
       bandTag(a.contribution), contribBandText(a.contribution), VERDICT_HELP.contrib));
     h.push(supportItem('Categorías distintas (NDC)', r.ndcLabel,
-      ndcTag(a.ndc), 'Mínimo recomendado: 5', VERDICT_HELP.ndc));
+      ndcTag(a.ndc), 'Criterio de referencia AIAG: 5 o más', VERDICT_HELP.ndc));
     h.push(supportItem('ICC (EMP, Wheeler)', r.icc.toFixed(3),
-      a.emp, 'Lectura complementaria al criterio AIAG', VERDICT_HELP.icc));
+      a.emp, 'Referencia de Wheeler: 0.80 o más, primera clase', VERDICT_HELP.icc));
     h.push('</div></div>');
 
     box.innerHTML = h.join('');
@@ -1770,16 +1758,12 @@
    * Capacidad (fase 2): resumen, tablas y notas
    * ------------------------------------------------------------------ */
   var CAP_HELP = {
-    cpk: 'Capacidad con la variación de corto plazo (σ dentro): qué tan bien cabe el proceso en la ' +
-         'especificación, contando el descentrado. Supone un proceso estable y datos normales. ' +
-         'Criterio de referencia: 1.33 o más Aceptable, 1.00 a menos de 1.33 Condicional, menos de 1.00 No aceptable.',
-    ppk: 'Desempeño con la variación total (σ total) de los datos capturados, contando el descentrado. ' +
-         'Describe lo que pasó en este periodo; no supone estabilidad.',
-    cp: 'Cuántas veces cabe la variación de corto plazo (6 σ dentro) en la tolerancia, sin importar el ' +
-        'centrado. Solo existe con los dos límites.',
-    pp: 'Lo mismo que Cp, con la variación total (6 σ total).',
-    cpm: 'Índice de Taguchi: como Pp, pero mide la dispersión alrededor del valor objetivo y no de la media. ' +
-         'Baja si el proceso está descentrado del objetivo.',
+    cpk: 'min[(USL − media), (media − LSL)] / 3 σ dentro. Criterio de referencia: 1.33 o más, ' +
+         'Aceptable; 1.00 a menos de 1.33, Condicional; menos de 1.00, No aceptable.',
+    ppk: 'min[(USL − media), (media − LSL)] / 3 σ total. Mismo criterio de referencia que Cpk.',
+    cp: '(USL − LSL) / 6 σ dentro. Solo con los dos límites.',
+    pp: '(USL − LSL) / 6 σ total. Solo con los dos límites.',
+    cpm: 'Índice de Taguchi: (USL − LSL) / 6 √[σ total² + (media − objetivo)²].',
     ppkPct: 'Ppk con los percentiles 0.135 %, 50 % y 99.865 % de la distribución de mejor ajuste, en lugar de ' +
          'μ ± 3σ de la normal. Se calcula cuando Anderson-Darling rechaza la normal.'
   };
@@ -1875,7 +1859,7 @@
         } : {
           wide: true,
           k: 'Ppk · percentiles', value: '-', help: CAP_HELP.ppkPct,
-          foot: 'Sin modelo defendible: ninguna distribución candidata se ajusta a los datos.'
+          foot: 'Ninguna candidata con p ≥ 0.05 en Anderson-Darling: no se calcula.'
         }));
       }
       h.push('</div>');
@@ -2089,8 +2073,7 @@
       'La variación del estudio es la desviación estándar multiplicada por ' + k + '.',
       r.ndc === null
         ? 'NDC = parte entera de 1.41 × (sigma_pieza / sigma_GageR&R). No evaluable: la varianza ' +
-          'del sistema de medición salió cero o indistinguible de cero, y ese cociente no significa ' +
-          'nada. No es que el sistema separe infinitas categorías.'
+          'del sistema de medición salió cero o indistinguible de cero y el cociente no se calcula.'
         : 'NDC = parte entera de 1.41 × (sigma_pieza / sigma_GageR&R) = ' +
           r.ndcRaw.toFixed(3) + ' -> ' + r.ndcLabel + '.'
     ];
@@ -2109,9 +2092,8 @@
           (d.overTolerance === null
             ? ' (sin tolerancia capturada, ese segundo criterio no se evalúa)'
             : ' y a ' + (100 * d.overTolerance).toFixed(2) + ' % de la tolerancia') +
-          '. La regla de discriminación AIAG pide que no pase del ' + lim + ' % de ninguno de los ' +
-          'dos, y basta con rebasar uno para marcarlo. No es la resolución nominal del instrumento: ' +
-          'es la finura con que se anotaron estas lecturas. Valores distintos en el estudio: ' +
+          '. Criterio de referencia AIAG de discriminación: ' + lim + ' % o menos de cada uno. ' +
+          'Valores distintos en el estudio: ' +
           d.distinctValues + ' de ' + d.measurements + '.');
       } else {
         notes.push('Escalón observado en los datos: ' + d.stepSource + '. En ' + d.zeroRangeCells +
@@ -2169,27 +2151,24 @@
   function ci(a) { return '[' + a.ciLow.toFixed(1) + ', ' + a.ciHigh.toFixed(1) + ']'; }
 
   var ATTR_HELP = {
-    within: 'Qué porcentaje de las piezas clasificó igual el evaluador en TODAS sus réplicas. Es la ' +
-        'repetibilidad del atributo: mide si se contradice a sí mismo, no si acierta. Se reporta el ' +
-        'peor evaluador, no el promedio.',
-    between: 'Qué porcentaje de las piezas recibió la MISMA clasificación de todos los evaluadores en ' +
-        'todas sus réplicas. Es la reproducibilidad. Sin estándar, es lo máximo que el estudio alcanza ' +
-        'a decir.',
-    vsStd: 'Qué porcentaje de las piezas clasificaron todos los evaluadores, en todas sus réplicas, ' +
-        'igual que el estándar. Coincidir no es acertar: este número es el que de verdad importa.',
-    kappa: 'Acuerdo descontando el que se explica por azar. Delata el lote desbalanceado: contestar ' +
-        'siempre «pasa» en un lote 90 % bueno acierta el 90 % sin mirar, y kappa lo baja a cero. ' +
-        'Criterio: más de 0.75 aceptable, menos de 0.40 no aceptable.',
-    effective: 'Porcentaje de piezas que el evaluador clasificó correctamente en todas sus réplicas. ' +
-        'AIAG: 90 % o más aceptable, menos de 80 % no aceptable. Se reporta el peor evaluador.',
-    miss: 'De todas las decisiones tomadas sobre piezas NO conformes, qué porcentaje dejó pasar. ' +
-        'Es el error que llega al cliente, por eso su umbral es el más estricto: 2 %. Se reporta el ' +
-        'peor evaluador. Tú eliges en la configuración cuál categoría es el rechazo: de esa ' +
-        'elección depende cuál de los dos errores es cuál.',
-    falseAlarm: 'De todas las decisiones tomadas sobre piezas conformes, qué porcentaje rechazó. ' +
-        'Cuesta scrap y retrabajo, pero no sale de la planta: umbral 5 %. Se reporta el peor ' +
-        'evaluador. Tú eliges en la configuración cuál categoría es el rechazo: de esa elección ' +
-        'depende cuál de los dos errores es cuál.'
+    within: 'Porcentaje de piezas en que el evaluador dio la misma clasificación en todas sus ' +
+        'réplicas. Se reporta el evaluador con el valor más bajo.',
+    between: 'Porcentaje de piezas en que todos los evaluadores dieron la misma clasificación en ' +
+        'todas las réplicas.',
+    vsStd: 'Porcentaje de piezas en que todos los evaluadores, en todas sus réplicas, coinciden con ' +
+        'el estándar.',
+    kappa: 'Concordancia descontando la que se espera por azar. Criterio de referencia: 0.75 o más, ' +
+        'Aceptable; 0.40 a menos de 0.75, Condicional; menos de 0.40, No aceptable.',
+    effective: 'Porcentaje de piezas en que todas las réplicas del evaluador coinciden con el estándar. ' +
+        'Criterio de referencia AIAG: 90 % o más, Aceptable; 80 a menos de 90 %, Condicional; menos de ' +
+        '80 %, No aceptable. Se reporta el evaluador con el valor más bajo.',
+    miss: 'Decisiones de «conforme» sobre piezas de la categoría de rechazo, entre todas las decisiones ' +
+        'sobre esas piezas. Criterio de referencia: 2 % o menos, Aceptable; más de 2 a 5 %, Condicional; ' +
+        'más de 5 %, No aceptable. Se reporta el evaluador con el valor más alto. La categoría de ' +
+        'rechazo se elige en la configuración.',
+    falseAlarm: 'Decisiones de rechazo sobre piezas conformes, entre todas las decisiones sobre esas ' +
+        'piezas. Criterio de referencia: 5 % o menos, Aceptable; más de 5 a 10 %, Condicional; más de ' +
+        '10 %, No aceptable. Se reporta el evaluador con el valor más alto.'
   };
 
   /* ---------------------------------------------------------------------
@@ -2294,12 +2273,9 @@
 
     h += '<div class="card-head">' +
       '<p class="card-title">Evaluación del sistema de clasificación</p>' +
-      '<p class="card-rule">Este análisis evalúa el sistema de clasificación, no a las personas. ' +
-        'La unidad de evaluación es la pieza. Para contar como concordante, todas las ' +
-        'clasificaciones requeridas deben coincidir. Cada estimación puntual va con su IC ' +
-        (100 * (1 - alpha)).toFixed(0) + '%.</p>' +
-      '<p class="card-rule2">Con una cantidad limitada de piezas, el intervalo de confianza ' +
-        'puede ser amplio.</p>' +
+      '<p class="card-rule">La unidad es la pieza. Una pieza cuenta como concordante si todas ' +
+        'sus clasificaciones coinciden. Cada estimación puntual va con su IC ' +
+        (100 * (1 - alpha)).toFixed(0) + ' %.</p>' +
     '</div>';
 
     /* --- Evaluacion global del sistema ---------------------------------- */
@@ -2402,9 +2378,8 @@
       }
       h += '<div class="blk"><div class="blk-head">' +
         '<span class="blk-k">Riesgos de clasificación</span>' +
-        '<span class="blk-q">¿Cómo se equivoca el sistema? La fuga y la falsa alarma representan ' +
-          'errores distintos, por lo que utilizan denominadores y límites de evaluación ' +
-          'diferentes.</span></div>' +
+        '<span class="blk-q">Fuga y falsa alarma, cada una con su denominador y su criterio ' +
+          'de referencia.</span></div>' +
         '<div class="risk">' + celdas + '</div></div>';
     }
 
@@ -2416,19 +2391,16 @@
       var kOk = a.kappa && a.kappa.level === 'ok';
       h += '<div class="blk"><div class="blk-head">' +
         '<span class="blk-k">Indicador complementario</span>' +
-        '<span class="blk-q">¿La concordancia supera la esperada por azar?</span></div>' +
+        '<span class="blk-q">Concordancia descontando la que se espera por azar.</span></div>' +
         '<div class="comp">' +
           '<span class="comp-k" title="' + esc('Kappa: ' + ATTR_HELP.kappa) + '">Kappa ' +
             esc(m.kappaSource) + ' ' + INFO_ICON + '</span>' +
           '<span class="comp-v">' + esc(kfmt(m.kappa)) + '</span>' +
           (a.kappa ? '<span class="t ' + a.kappa.level + '">' +
-            (kOk ? 'Concordancia adecuada' : 'Por debajo del criterio') + '</span>' : '') +
-          '<span class="comp-ref">Criterio de referencia: mínimo recomendado ' +
-            MSAAttribute.LIMITS.kappa.ok.toFixed(2) + '</span>' +
-        '</div>' +
-        '<p class="comp-s">Mide la concordancia ' + esc(m.kappaSource) + ' después de considerar ' +
-          'la concordancia que podría ocurrir por azar. Complementa los porcentajes de acuerdo y ' +
-          'no sustituye su interpretación.</p></div>';
+            ATTR_BAND_SHORT[a.kappa.level] + '</span>' : '') +
+          '<span class="comp-ref">Criterio de referencia: 0.75 o más, Aceptable; 0.40 a menos de ' +
+            '0.75, Condicional; menos de 0.40, No aceptable</span>' +
+        '</div></div>';
     }
 
     /* --- Concordancia por evaluador --------------------------------------
@@ -2552,21 +2524,16 @@
           '</tr>';
       });
       $('errorRateTable').innerHTML = t4 + '</tbody>';
-      $('agreeNote').innerHTML = 'Nota. Una pieza cuenta como concordante solo si TODAS las ' +
-        'clasificaciones coinciden: dos aciertos y un fallo valen cero, no dos tercios. ' +
-        'Rechazo = "' + esc(r.meta.rejectCategory) + '", conforme = "' + esc(r.meta.acceptCategory) +
-        '". Los umbrales de fuga (2 %) y falsa alarma (5 %) son distintos a propósito: dejar pasar ' +
-        'una pieza mala llega al cliente; rechazar una buena se queda en la planta. ' +
-        'Los intervalos son de Clopper-Pearson al ' + Math.round(100 * (1 - r.meta.alpha)) +
-        ' %. Atención a su anchura: la efectividad se cuenta sobre PIEZAS, que son ' +
-        'independientes, y los dos errores sobre DECISIONES, que no lo son (las réplicas de ' +
-        'un evaluador sobre la misma pieza están correlacionadas), así que esos dos ' +
-        'intervalos salen más estrechos que la incertidumbre real.';
+      $('agreeNote').innerHTML = 'Nota. Una pieza cuenta como concordante solo si todas sus ' +
+        'clasificaciones coinciden. Rechazo = "' + esc(r.meta.rejectCategory) + '", conforme = "' +
+        esc(r.meta.acceptCategory) + '". Intervalos de Clopper-Pearson al ' +
+        Math.round(100 * (1 - r.meta.alpha)) + ' %. La efectividad se cuenta sobre piezas; la fuga ' +
+        'y la falsa alarma, sobre decisiones, y su intervalo trata cada decisión como independiente.';
     } else {
       $('errorRateTable').innerHTML = '';
       $('agreeNote').innerHTML = 'Nota. Una pieza cuenta como concordante solo si TODAS las ' +
-        'clasificaciones coinciden. La efectividad, el error de fuga y la falsa alarma necesitan ' +
-        'estándar y escala binaria; por eso no aparecen aquí.';
+        'clasificaciones coinciden. Sin estándar o sin escala binaria no se calculan efectividad, ' +
+        'fuga ni falsa alarma.';
     }
 
     renderKappaTables(r);
@@ -3401,8 +3368,8 @@
     var h = '<section class="rr-sheet">' + rrHead(title, sub, 1, 3, date);
 
     if (r.inconclusive) {
-      h += '<p class="rr-note">Estudio no concluyente: las mediciones no tienen variación con la cual estimar la ' +
-        'repetibilidad, así que no se clasifica.</p></section>';
+      h += '<p class="rr-note">Sin variación: las mediciones son el mismo valor; la repetibilidad no se ' +
+        'puede estimar y no se clasifica.</p></section>';
       box.innerHTML = h;
       return true;
     }
@@ -3427,7 +3394,7 @@
       rrSmall('% Contribución, Gage R&amp;R', fmtP(m.pctContribution), rrLevelTag(a.contribution), 'Referencia Minitab: 1 a 9 %') +
       rrSmall('ICC (Wheeler)', r.icc === null || r.icc === undefined ? '-' : r.icc.toFixed(3),
         a.emp ? '<span class="rr-b ' + a.emp.level + '">' + esc(String(a.emp.label).replace(/^Monitor de /, '').split(' (')[0].replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>' : '',
-        'Complementario al criterio AIAG') +
+        'Referencia Wheeler: 0.80 o más, primera clase') +
       '</div>';
     h += '<p class="rr-crit"><strong>Criterio de referencia AIAG:</strong> menos de 10 %, Aceptable · 10 a 30 %, Condicional · ' +
       'más de 30 %, No aceptable.</p>';

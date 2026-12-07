@@ -258,18 +258,17 @@
        Lo que se prueba en su lugar es la estructura de la afirmacion: que
        habla de no distinguir entre zonas -nunca de estar en una-, que nombra
        el limite cruzado, y que atribuye el hecho al intervalo. */
-    assert(/^El resultado no distingue completamente entre /.test(c30.label),
+    assert(/^El (IC|intervalo).* cruza /.test(c30.label),
       'el mensaje afirma una limitacion, no una categoría: ' + c30.label);
     [c10, c30, ambos].forEach(function (c) {
-      assert(/no distingue completamente entre/.test(c.label),
+      assert(/ cruza (el|los) límite/.test(c.label),
         'nunca dice que el gage ES algo, sino que no se puede separar: ' + c.label);
-      assert(/porque el .* cruza (el límite|los límites) de/.test(c.label),
-        'y dice por que: ' + c.label);
+      assert(!/aceptable|condicional|distingue/i.test(c.label), 'sin categorías ni lectura: ' + c.label);
     });
-    assert(/entre aceptable y condicional/.test(c10.label), 'cruzar el 10 % afecta a esas dos zonas');
-    assert(/entre condicional y no aceptable/.test(c30.label), 'y cruzar el 30 %, a las otras dos');
-    assert(/entre aceptable, condicional y no aceptable/.test(ambos.label),
-      'cruzar los dos límites deja las tres zonas en juego');
+    assert(/límite de 10 %/.test(c10.label), 'nombra el 10 %');
+    assert(/límite de 30 %/.test(c30.label), 'y el 30 %');
+    assert(/límites de 10 % y 30 %/.test(ambos.label),
+      'y los dos cuando cruza ambos: ' + ambos.label);
   });
 
   test('F-07: el mensaje de cruce nombra el nivel de confianza que se eligio', function () {
@@ -304,7 +303,7 @@
     assert(A(5, 30.01, 0.5, 5, 0.9).tolerance.level === 'bad', '30.01 %: no aceptable');
 
     /* El vocabulario tambien esta fijado: es el que se imprime. */
-    assert(/Condicional según la aplicación/.test(A(20, null, 4, 5, 0.9).studyVar.label),
+    assert(/^Condicional \(10 a 30 %\)/.test(A(20, null, 4, 5, 0.9).studyVar.label),
       'la banda intermedia se llama condicional, no marginal');
     assert(/No aceptable/.test(A(40, null, 16, 5, 0.9).studyVar.label),
       'y la alta, no aceptable');

@@ -193,18 +193,19 @@
     /* El dictamen ya es la tarjeta que flota: se lleva a la vista y nada mas. */
     { id: 'dictamen', view: { cruzado: '#msaSummary', anidado: '#msaSummary', atributos: '#verdicts',
                               capacidad: '#capSummary', distribucion: '#distSummary' },
-      title: 'Leer el dictamen',
+      title: 'Leer el resumen',
       text: {
-        cruzado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
-          '10 % aceptable, más de 30 % no aceptable. El intervalo matiza, no dictamina.',
-        anidado: 'Deciden el % Study Variation y, si diste especificación, el % Tolerance: menos de ' +
-          '10 % aceptable, más de 30 % no aceptable. El intervalo matiza, no dictamina.',
-        atributos: 'Primero, si el sistema acierta contra el estándar; luego, si los evaluadores ' +
-          'coinciden; después fuga y falsa alarma, que se juzgan contra 2 % y 5 %.',
-        capacidad: 'Primero la carta de control: si hay señales, Cp y Cpk no predicen. Después Cpk y ' +
-          'Ppk; la referencia común es 1.33 o más. Si los datos no son normales, salen sin clasificar.',
-        distribucion: 'El mejor ajuste es la candidata de AIC más bajo entre las que Anderson-Darling no ' +
-          'rechaza. Las gráficas de probabilidad muestran dónde se aparta cada una, sobre todo en las colas.'
+        cruzado: '% Study Variation con su intervalo y, si diste especificación, % Tolerance. Criterio ' +
+          'de referencia AIAG: menos de 10 %, Aceptable; 10 a 30 %, Condicional; más de 30 %, No aceptable.',
+        anidado: '% Study Variation con su intervalo y, si diste especificación, % Tolerance. Criterio ' +
+          'de referencia AIAG: menos de 10 %, Aceptable; 10 a 30 %, Condicional; más de 30 %, No aceptable.',
+        atributos: 'Efectividad contra el estándar, concordancia entre evaluadores, fuga y falsa alarma, ' +
+          'cada una con su intervalo y su criterio de referencia.',
+        capacidad: 'Cp, Cpk, Pp y Ppk con su intervalo. Criterio de referencia: 1.33 o más, Aceptable; ' +
+          '1.00 a menos de 1.33, Condicional; menos de 1.00, No aceptable. Con puntos fuera de los ' +
+          'límites de control o p < 0.05 en Anderson-Darling salen sin clasificar.',
+        distribucion: 'Mejor ajuste: AIC más bajo entre las candidatas con p ≥ 0.05 en Anderson-Darling. ' +
+          'Una gráfica de probabilidad por candidata.'
       } },
 
     { id: 'imprimir', target: '#printBtn',

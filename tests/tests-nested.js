@@ -544,7 +544,7 @@
     assert(r.inconclusive === true, 'se marca como no concluyente');
     assert(r.ndcLabel === 'No evaluable', 'NDC no evaluable, se obtuvo "' + r.ndcLabel + '"');
     assert(r.assessment.studyVar === null, 'no se califica sobre cero información');
-    var dice = r.warnings.some(function (w) { return w.indexOf('Estudio no concluyente') === 0; });
+    var dice = r.warnings.some(function (w) { return w.indexOf('Sin variación') === 0; });
     assert(dice, 'reporta el caso degenerado');
   });
 

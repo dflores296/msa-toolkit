@@ -191,7 +191,7 @@
       if (r.cpm) rows.push(['Cpm', two(r.cpm.value) + ' (objetivo ' + r.spec.target + ')' + ivl(r.cpm.interval)]);
       if (r.nonNormal) rows.push(['Ppk por percentiles', r.nonNormal.model
         ? two(r.nonNormal.ppk) + cls(r.nonNormal.assessment) + ', modelo ' + r.nonNormal.name
-        : 'sin modelo defendible']);
+        : 'ninguna candidata con p ≥ 0.05']);
       if (I.cpk) rows.push(['Confianza de los intervalos', Math.round(100 * r.conf) + ' %']);
     }
     return rows;
@@ -262,7 +262,7 @@
       'El intervalo de % Study Variation no aplica a este indicador']);
     rows.push(['Categorías distintas', textOr(r.ndcLabel)]);
     rows.push(['Discriminación', textOr(r.discrimination && r.discrimination.label)]);
-    if (r.inconclusive) rows.push(['Veredicto', 'Estudio no concluyente']);
+    if (r.inconclusive) rows.push(['Estado', 'Sin variación: las mediciones son el mismo valor']);
     return rows;
   }
 
@@ -355,8 +355,8 @@
     if (!r || (ctx && ctx.stale)) return null;
     if (r.model === 'capability') return capabilityVerdict(r);
     if (r.model === 'attribute') return attributeVerdict(r);
-    if (r.inconclusive) return 'Estudio no concluyente: las mediciones no tienen variación con la cual ' +
-      'estimar la repetibilidad, así que no se clasifica.';
+    if (r.inconclusive) return 'Sin variación: las mediciones son el mismo valor; la repetibilidad no ' +
+      'se puede estimar y no se clasifica.';
     var m = r.metrics || {}, a = r.assessment || {};
     if (m.pctStudyVar === null || m.pctStudyVar === undefined) return null;
     var out = 'Gage R&R de ' + two(m.pctStudyVar) + ' % de Study Variation; criterio de referencia AIAG: ' +

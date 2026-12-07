@@ -161,7 +161,7 @@ function guia(page) {
     return r.top < innerHeight && r.bottom > 0;
   });
   check('calcular lleva al dictamen, a la vista y sin marca encima',
-    g.titulo === 'Leer el dictamen' && dictamen && !g.destino && !g.area, JSON.stringify(g));
+    g.titulo === 'Leer el resumen' && dictamen && !g.destino && !g.area, JSON.stringify(g));
 
   console.log('\n===== CAMBIO DE MÉTODO =====\n');
   await page.evaluate(function () {
@@ -307,7 +307,7 @@ function guia(page) {
   await page.click('#calcBtn');
   await page.waitForTimeout(600);
   g = await guia(page);
-  check('recalcular también lleva al dictamen', g.titulo === 'Leer el dictamen', g.titulo);
+  check('recalcular también lleva al dictamen', g.titulo === 'Leer el resumen', g.titulo);
 
   await page.click('#resetBtn');
   check('al reiniciar el estudio el botón vuelve a decir Generar tabla',

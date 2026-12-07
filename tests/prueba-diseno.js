@@ -385,7 +385,7 @@ function screenState(page) {
   await page.waitForTimeout(400);
   var codCalc = await screenState(page);
   check('F-06: contestada la pregunta, el calculo ya no repite el aviso',
-        codCalc.resultMsg.indexOf('COMPATIBLE con un pasa') < 0,
+        codCalc.resultMsg.indexOf('valores distintos, todos enteros') < 0,
         codCalc.resultMsg.slice(0, 400));
 
   /* Aceptar la propuesta lleva a atributos. */
@@ -417,13 +417,10 @@ function screenState(page) {
   await page.waitForTimeout(400);
   var manual = await screenState(page);
   check('F-06: escribir 0/1 a mano también avisa (no paso por la importación, nadie pregunto)',
-        manual.resultMsg.indexOf('COMPATIBLE con un pasa') >= 0,
+        manual.resultMsg.indexOf('valores distintos, todos enteros') >= 0,
         manual.resultMsg.slice(0, 400));
-  check('F-06: y el aviso nombra el método que si corresponde',
-        manual.resultMsg.indexOf('Atributos') >= 0, manual.resultMsg.slice(0, 400));
-  check('F-06: sin afirmar que lo sean: nombra la alternativa legitima',
-        manual.resultMsg.indexOf('medición real de escala corta') >= 0,
-        manual.resultMsg.slice(0, 500));
+  check('F-06: el aviso solo describe los datos, sin recomendar',
+        !/conviene|significar/.test(manual.resultMsg), manual.resultMsg.slice(0, 500));
 
   /* ---------------------------------------------------------------------- *
    * F-06: 10/11/12 SON mediciones reales, y el usuario lo dice
@@ -461,9 +458,9 @@ function screenState(page) {
   check('F-06 10/11/12: pregunta, porque no puede saberlo', confirms.length === 1,
         'dialogos: ' + confirms.length);
   check('F-06 10/11/12: la pregunta dice "compatible", no afirma que sean atributos',
-        confirms.join(' ').indexOf('COMPATIBLE con') >= 0, confirms.join(' // '));
+        confirms.join(' ').indexOf('pasa / no pasa capturado') >= 0, confirms.join(' // '));
   check('F-06 10/11/12: y nombra la alternativa legitima',
-        confirms.join(' ').indexOf('medición real de escala corta') >= 0, confirms.join(' // '));
+        confirms.join(' ').indexOf('medición de escala corta') >= 0, confirms.join(' // '));
   check('F-06 10/11/12: contestar "son mediciones" conserva el método variables',
         dur.metodo === 'cruzado', 'método = ' + dur.metodo);
   check('F-06 10/11/12: y queda constancia de la decisión',
@@ -475,7 +472,7 @@ function screenState(page) {
   var durCalc = await screenState(page);
   check('F-06 10/11/12: al calcular ya NO se repite el aviso de codificación',
         durCalc.resultMsg.indexOf('compatible con un pasa') < 0 &&
-        durCalc.resultMsg.indexOf('COMPATIBLE con un pasa') < 0,
+        durCalc.resultMsg.indexOf('valores distintos, todos enteros') < 0,
         durCalc.resultMsg.slice(0, 400));
   check('F-06 10/11/12: y el estudio se analiza como variables, con su ANOVA',
         durCalc.anova.indexOf('Repetibilidad') >= 0, durCalc.anova.slice(0, 200));
@@ -485,7 +482,7 @@ function screenState(page) {
   await page.waitForTimeout(400);
   var durRe = await screenState(page);
   check('F-06 10/11/12: recalcular tampoco insiste',
-        durRe.resultMsg.indexOf('COMPATIBLE con un pasa') < 0, durRe.resultMsg.slice(0, 300));
+        durRe.resultMsg.indexOf('valores distintos, todos enteros') < 0, durRe.resultMsg.slice(0, 300));
 
   /* Pero si los datos CAMBIAN, la sospecha vuelve: recordar es seguro solo
      porque la firma incluye los valores. */
@@ -499,7 +496,7 @@ function screenState(page) {
   await page.waitForTimeout(400);
   var durOtro = await screenState(page);
   check('F-06 10/11/12: cambiar los datos a 0/1 vuelve a levantar el aviso',
-        durOtro.resultMsg.indexOf('COMPATIBLE con un pasa') >= 0, durOtro.resultMsg.slice(0, 400));
+        durOtro.resultMsg.indexOf('valores distintos, todos enteros') >= 0, durOtro.resultMsg.slice(0, 400));
 
   page.removeAllListeners('dialog');
   page.on('dialog', function (d) { confirms.push(d.message()); d.accept(); });

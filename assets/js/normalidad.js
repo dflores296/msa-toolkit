@@ -157,9 +157,8 @@
          salga en escalones. Se avisa cuando hay menos valores distintos de
          medicion que un tercio de las mediciones. */
       if (values.distinct < n / 3) {
-        notes.push('Solo ' + values.distinct + ' ' + plural(values.distinct, 'valor distinto', 'valores distintos') +
-          ' en ' + n + ' mediciones: la resolución del registro es gruesa y la gráfica Q-Q sale en ' +
-          'escalones. Eso no es un problema de normalidad, es del escalón de lectura.');
+        notes.push(values.distinct + ' ' + plural(values.distinct, 'valor distinto', 'valores distintos') +
+          ' en ' + n + ' mediciones.');
       }
       outliers.forEach(function (o) {
         warnings.push('La medición ' + fmt(o.value, 4).replace(/\.?0+$/, '') + ' de ' + o.operator + ' en ' +
@@ -168,15 +167,13 @@
       });
     }
     if (res && res.replicates === 2) {
-      notes.push('Con 2 réplicas, los residuos de cada celda salen en pares iguales y de signo contrario: ' +
-        'la gráfica Q-Q se ve simétrica por construcción, no porque los datos sean normales.');
+      notes.push('Con 2 réplicas, los residuos de cada celda salen en pares iguales y de signo contrario.');
     }
     if (res && res.model === 'aditivo') {
       notes.push('La interacción se agrupó con la repetibilidad, así que el valor ajustado es el del modelo ' +
         'sin interacción (media del operador + media de la ' + partWord + ' − media global).');
     }
-    notes.push('Los residuos de una celda no son independientes entre sí; por eso esta revisión no da ' +
-      'un dictamen de normalidad.');
+    notes.push('Los residuos de una celda no son independientes entre sí; no se calcula prueba de normalidad.');
 
     return {
       n: n, df: res ? res.df : null, standardError: se,

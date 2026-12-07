@@ -397,8 +397,7 @@
 
     return {
       crosses: cruza,
-      label: 'El resultado no distingue completamente ' + zonas + ', porque el ' +
-             nivel + ' cruza ' + (cruza.length > 1 ? 'los límites de ' : 'el límite de ') +
+      label: 'El ' + nivel + ' cruza ' + (cruza.length > 1 ? 'los límites de ' : 'el límite de ') +
              limites + '.'
     };
   }

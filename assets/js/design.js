@@ -195,13 +195,10 @@
 
   /** La pregunta que F-06 pide hacer, con las cifras del propio archivo. */
   function codedQuestion(coded, target) {
-    return 'El archivo trae ' + coded.n + ' mediciones y solo ' + coded.levels +
+    return 'El archivo trae ' + coded.n + ' mediciones y ' + coded.levels +
       ' valores distintos, todos enteros (' + coded.values.join(', ') + ').\n\n' +
-      'Eso es COMPATIBLE con un pasa / no pasa capturado como número. Analizado como ' +
-      'variables, se descompondría la varianza de una variable categórica y saldría un %GRR ' +
-      'que parece razonable y no significa nada.\n\n' +
-      'Pero el mismo patrón lo da una medición real de escala corta y unidad entera. Los datos ' +
-      'no distinguen los dos casos: solo lo sabe quien hizo el estudio.\n\n' +
+      'Ese patrón lo da tanto un pasa / no pasa capturado como número como una medición de ' +
+      'escala corta y unidad entera.\n\n' +
       (target === 'atributos'
         ? '¿Cambiar al método de atributos (concordancia)?'
         : '¿Son mediciones reales? Pulsa Aceptar para analizarlas como variables.');

@@ -671,16 +671,16 @@
     if (distinct < 2) {
       out.state = 'degenerado';
       out.inconclusive = true;
-      out.label = 'No concluyente';
+      out.label = 'Sin variación';
     } else if (!measured) {
       out.state = 'censurado';
       out.label = 'Repetibilidad no medible';
     } else if (out.exceeds.length) {          // basta con que uno de los dos falle
       out.state = 'gruesa';
-      out.label = 'Posible resolución insuficiente o redondeo';
+      out.label = 'Escalón mayor que el criterio de referencia';
     } else {
       out.state = 'ok';
-      out.label = 'Escalón observado adecuado';
+      out.label = 'Escalón dentro del criterio de referencia';
     }
     return out;
   }
@@ -692,17 +692,17 @@
   function discriminationWarnings(d) {
     var w = [], pc = function (x) { return (100 * x).toFixed(1) + ' %'; };
     if (d.state === 'degenerado') {
-      w.push('Estudio no concluyente: las ' + d.measurements + ' mediciones son el mismo valor.');
+      w.push('Sin variación: las ' + d.measurements + ' mediciones son el mismo valor.');
     } else if (d.state === 'censurado') {
       w.push('Repetibilidad no medible: en las ' + d.cells + ' celdas operador-pieza ninguna réplica ' +
-        'difirió de otra. El %GRR de 0 % es una cota, no un estimado.');
+        'difirió de otra.');
     } else if (d.state === 'gruesa') {
       var partes = [];
       if (d.overStudyVar !== null) partes.push(pc(d.overStudyVar) + ' de la variación del estudio');
       if (d.overTolerance !== null) partes.push(pc(d.overTolerance) + ' de la tolerancia');
-      w.push('Escalón de lectura grueso: el más fino observado entre réplicas es ' + d.step.toPrecision(4) +
-        ', igual a ' + partes.join(' y ') + '. El criterio AIAG de discriminación es no pasar del ' +
-        (100 * d.limit).toFixed(0) + ' %; aquí se rebasa contra ' + d.exceeds.join(' y ') + '.');
+      w.push('Escalón de lectura: el más fino observado entre réplicas es ' + d.step.toPrecision(4) +
+        ', igual a ' + partes.join(' y ') + '. Criterio de referencia AIAG: ' +
+        (100 * d.limit).toFixed(0) + ' % o menos; rebasado contra ' + d.exceeds.join(' y ') + '.');
     }
     return w;
   }
@@ -720,7 +720,7 @@
     function aiag(v) {
       if (v === null) return null;
       if (v < 10) return { level: 'ok',   label: 'Aceptable (menor que 10 %)' };
-      if (v <= 30) return { level: 'warn', label: 'Condicional según la aplicación (10 a 30 %)' };
+      if (v <= 30) return { level: 'warn', label: 'Condicional (10 a 30 %)' };
       return { level: 'bad', label: 'No aceptable (mayor que 30 %)' };
     }
     var empClass = icc >= 0.8 ? { level: 'ok',   label: 'Monitor de primera clase (ICC ≥ 0.80)' }
@@ -732,7 +732,7 @@
       tolerance: aiag(pctPT),
       contribution: pctContrib === null ? null
                   : pctContrib < 1 ? { level: 'ok',   label: 'Aceptable (menor que 1 %)' }
-                  : pctContrib <= 9 ? { level: 'warn', label: 'Condicional según la aplicación (1 a 9 %)' }
+                  : pctContrib <= 9 ? { level: 'warn', label: 'Condicional (1 a 9 %)' }
                   :                   { level: 'bad',  label: 'No aceptable (mayor que 9 %)' },
       ndc: ndc === null ? null
          : ndc >= 5 ? { level: 'ok',  label: 'NDC = ' + ndc + ' (>= 5)' }

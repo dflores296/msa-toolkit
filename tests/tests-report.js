@@ -237,8 +237,8 @@
     var hdr = R.headerRows(global.MSAAnova.compute(rows, { tolerance: 1 }), CTX_CRUZADO);
     assert(valueOf(hdr, 'Categorías distintas') === 'No evaluable',
            'el NDC no se puede calcular y lo dice, no imprime "inf"');
-    assert(valueOf(hdr, 'Discriminación') === 'No concluyente', 'el estado se publica');
-    assert(valueOf(hdr, 'Veredicto') === 'Estudio no concluyente',
+    assert(valueOf(hdr, 'Discriminación') === 'Sin variación', 'el estado se publica');
+    assert(valueOf(hdr, 'Estado') === 'Sin variación: las mediciones son el mismo valor',
            'y el reporte lleva la fila que impide firmarlo por error');
   });
 

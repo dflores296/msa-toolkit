@@ -470,9 +470,9 @@
     assert(routed.method === 'cruzado' && !routed.changed, 'no saca de variables solo');
     assert(routed.proposal === 'atributos' && routed.question, 'pregunta');
     /* 2. La pregunta no afirma que sean atributos. */
-    assert(routed.question.indexOf('COMPATIBLE con') >= 0,
+    assert(routed.question.indexOf('pasa / no pasa capturado') >= 0,
            'la pregunta dice "compatible", no "es": ' + routed.question);
-    assert(routed.question.indexOf('medición real de escala corta') >= 0,
+    assert(routed.question.indexOf('medición de escala corta') >= 0,
            'y nombra la alternativa legitima: ' + routed.question);
     /* 3. Al contestar "son mediciones", queda constancia y una firma con la
           que quien llama puede no volver a preguntar. */

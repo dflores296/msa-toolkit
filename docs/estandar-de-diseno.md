@@ -662,7 +662,11 @@ Aplica a avisos, errores, pies, rotulos y ayudas.
    datos (cuantos puntos, que valor p, que referencia) y que deja de calcularse
    o de clasificarse. No dice al usuario que revisar ni que hacer, no explica
    causas y no emite juicios: «2 puntos fuera de los limites en la carta de
-   rango movil», no «el proceso muestra señales de inestabilidad».
+   rango movil», no «el proceso muestra señales de inestabilidad». Lo mismo
+   en ayudas, notas y reporte: entrada, calculo, resultado y, si hay criterio
+   numerico, el criterio y la etiqueta que le toca (`Cpk = 0.86`, criterio
+   1.33 / 1.00, `No aceptable`). Las lineas de criterio en las graficas se
+   quedan. Fuera: por que importa, que significa, a quien afecta.
    `NDC = 4: menor que el minimo de 5 del criterio AIAG.` Las referencias de
    tamano van entre parentesis: `(referencia AIAG: 3)`. Sin mayusculas de
    enfasis ("LA MISMA", "NO CONFORME").

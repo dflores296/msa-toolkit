@@ -153,7 +153,7 @@
       }
     });
     var d = N.diagnoseResiduals(global.MSAAnova.compute(rows, {}).residuals);
-    assert(d.notes.some(function (w) { return w.indexOf('resolución del registro es gruesa') >= 0; }), d.notes.join(' | '));
+    assert(d.notes.some(function (w) { return w.indexOf('valores distintos en 90 mediciones') >= 0; }), d.notes.join(' | '));
   });
 
   test('diagnóstico: el AIAG no dispara avisos y no publica veredicto', function () {

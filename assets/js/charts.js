@@ -145,6 +145,32 @@
   /* Rotulos de los limites FUERA del area de trazado, en un margen propio a
      la derecha (layout.padding.right), con una marquita que los une a su
      linea: asi no tapan puntos ni se enciman con ellos. */
+  /* Recuadro de texto en la esquina superior izquierda del area de datos:
+     las cifras de la prueba que la grafica ilustra (N, AD, p), como JASP. */
+  var statBox = {
+    id: 'statBox',
+    afterDraw: function (chart, args, opts) {
+      var lines = opts && opts.lines;
+      if (!lines || !lines.length) return;
+      var a = chart.chartArea, ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '10.5px ' + (themeVar('--sans', '') || 'sans-serif');
+      var w = 0;
+      lines.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
+      var x = a.left + 8, y = a.top + 6, lh = 14, pad = 6;
+      ctx.fillStyle = themeVar('--surface', '#ffffff') || '#ffffff';
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(x, y, w + 2 * pad, lines.length * lh + 2 * pad - 2);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = themeVar('--border', '#d6d3d1') || '#d6d3d1'; ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w + 2 * pad, lines.length * lh + 2 * pad - 2);
+      ctx.fillStyle = TICK(); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      lines.forEach(function (l, i) { ctx.fillText(l, x + pad, y + pad + i * lh); });
+      ctx.restore();
+    }
+  };
+  if (global.Chart) global.Chart.register(statBox);
+
   var limitLabelsOut = {
     id: 'limitLabelsOut',
     afterDraw: function (chart, args, opts) {
@@ -1228,6 +1254,10 @@
       }].concat(bandSets(result.probability)) },
       options: baseOptions({
         interaction: { mode: 'nearest', intersect: true },
+        plugins: { statBox: { lines: isNaN(result.normality.p) ? [] : [
+          'N = ' + result.meta.n + '   Media = ' + fmt(result.mean) + '   σ = ' + fmt(result.sigmaOverall),
+          'AD = ' + result.normality.a2.toFixed(3) + '   p = ' +
+            (result.normality.p < 0.001 ? '< 0.001' : result.normality.p.toFixed(3))] } },
         scales: {
           x: { type: 'linear', title: axisTitle('Cuantil normal teórico'), grid: { display: false } },
           y: { title: axisTitle('Medición'), ticks: { callback: tickFormatter(ch.values) } }

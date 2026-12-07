@@ -317,12 +317,12 @@ html[data-method="distribucion"] #dataTable .col-part { display: none; }
 #dataTable.cap-column-table td.col-idx { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; width: 3.5em; }
 #dataTable.cap-column-table tr.group-start td { border-top: 1px solid var(--border-strong); }
 
-/* Capacidad: Cpk y Ppk lado a lado, cada uno en su recuadro (rediseño). */
+/* Capacidad: Cp y Cpk arriba, Pp y Ppk abajo, cada uno en su recuadro. */
 .cap-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cap-leads.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cap-leads .lead-wide { grid-column: 1 / -1; }
 .chart-box p.cap.cap-cond { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); text-align: left; }
 .chart-box p.cap.cap-cond:empty { display: none; }
-.cap-leads.three .lead-t-pre { display: none; }
+.cap-leads .lead-t-pre { display: none; }
 .cap-leads .lead { border: 1px solid var(--border); border-radius: var(--r-field); padding: 14px 16px; }
 .cap-leads .lead + .lead { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--border); }
 .cap-leads .lead-v { margin-top: 8px; }

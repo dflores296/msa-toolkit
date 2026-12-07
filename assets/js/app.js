@@ -1628,7 +1628,7 @@
 
   /** Un indicador principal: cifra, insignia, escala y su linea de lectura. */
   function leadBlock(o) {
-    var h = '<div class="lead">' +
+    var h = '<div class="lead' + (o.wide ? ' lead-wide' : '') + '">' +
       '<div class="lead-head"><span class="lead-k"' +
         (o.help ? ' title="' + esc(o.k + ': ' + o.help) + '"' : '') + '>' + esc(o.k) + '</span>' +
       (o.tag ? '<span class="lead-t t ' + o.tag.level + '"><span class="lead-t-pre">Resultado puntual: </span>' +
@@ -1829,29 +1829,51 @@
       '<div class="card-head"><h3 class="card-title">Capacidad del proceso</h3>' +
       '</div>');
     if (hasSpec) {
-      var ci = r.cpkInterval, pi = r.ppkInterval;
-      h.push('<div class="cap-leads' + (r.nonNormal ? ' three' : '') + '">');
+      var ci = r.cpkInterval, pi = r.ppkInterval, I = r.intervals || {};
+      var uni = r.spec.oneSided ? ', unilateral' : '';
+      var ivText = function (iv) { return iv ? 'Intervalo al ' + Math.round(100 * r.conf) + ' %: ' + k2(iv.lo) + ' a ' + k2(iv.hi) : ''; };
+      /* Cp y Pp con el mismo criterio que Cpk y Ppk, solo cuando estos se
+         clasifican (proceso estable y normal). */
+      var band = function (v, t) {
+        if (!t || v === null || !isFinite(v)) return null;
+        var L = r.limits || { ok: 1.33, warn: 1 };
+        return { level: v >= L.ok ? 'ok' : v >= L.warn ? 'warn' : 'bad' };
+      };
+      var cpLead = function (name, v, iv, sigmaTxt, t, help) {
+        return leadBlock(v === null ? {
+          k: name + ' · ' + (name === 'Cp' ? 'corto' : 'largo') + ' plazo', value: '-', help: help,
+          foot: 'Solo con LSL y USL.'
+        } : {
+          k: name + ' · ' + (name === 'Cp' ? 'corto' : 'largo') + ' plazo', value: k2(v), help: help,
+          tag: capTag(band(v, t), reason), scale: '',
+          foot: [ivText(iv), sigmaTxt].filter(Boolean).join(' · ')
+        });
+      };
+      /* Orden: Cp y Cpk (corto plazo), luego Pp y Ppk (largo plazo). */
+      h.push('<div class="cap-leads">');
+      h.push(cpLead('Cp', r.within.p, I.cp, 'σ dentro = ' + num(r.sigmaWithin, 4), r.assessment.cpk, CAP_HELP.cp));
       h.push(leadBlock({
-        k: 'Cpk · corto plazo' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.within.k), help: CAP_HELP.cpk,
+        k: 'Cpk · corto plazo' + uni, value: k2(r.within.k), help: CAP_HELP.cpk,
         tag: capTag(r.assessment.cpk, reason), scale: '',
-        foot: (ci ? 'Intervalo al ' + Math.round(100 * ci.conf) + ' %: ' + k2(ci.lo) + ' a ' + k2(ci.hi) + ' · ' : '') +
-              'σ dentro = ' + num(r.sigmaWithin, 4)
+        foot: [ivText(ci), 'σ dentro = ' + num(r.sigmaWithin, 4)].filter(Boolean).join(' · ')
       }));
+      h.push(cpLead('Pp', r.overall.p, I.pp, 'σ total = ' + num(r.sigmaOverall, 4), r.assessment.ppk, CAP_HELP.pp));
       h.push(leadBlock({
-        k: 'Ppk · largo plazo' + (r.spec.oneSided ? ', unilateral' : ''), value: k2(r.overall.k), help: CAP_HELP.ppk,
+        k: 'Ppk · largo plazo' + uni, value: k2(r.overall.k), help: CAP_HELP.ppk,
         tag: capTag(r.assessment.ppk, reason), scale: '',
-        foot: (pi ? 'Intervalo al ' + Math.round(100 * pi.conf) + ' %: ' + k2(pi.lo) + ' a ' + k2(pi.hi) + ' · ' : '') +
-              'σ total = ' + num(r.sigmaOverall, 4)
+        foot: [ivText(pi), 'σ total = ' + num(r.sigmaOverall, 4)].filter(Boolean).join(' · ')
       }));
       /* Fase 3: datos no normales. Ppk con los percentiles del modelo de
          mejor ajuste, o el aviso de que no hay modelo defendible. */
       var nn = r.nonNormal;
       if (nn) {
         h.push(leadBlock(nn.model ? {
+          wide: true,
           k: 'Ppk · percentiles, ' + nn.name, value: k2(nn.ppk), help: CAP_HELP.ppkPct,
           tag: capTag(nn.assessment, !r.stable ? 'Sin clasificar' : null), scale: '',
           foot: 'PPM esperadas con el modelo: ' + ppmFmt(nn.ppm.total)
         } : {
+          wide: true,
           k: 'Ppk · percentiles', value: '-', help: CAP_HELP.ppkPct,
           foot: 'Sin modelo defendible: ninguna distribución candidata se ajusta a los datos.'
         }));

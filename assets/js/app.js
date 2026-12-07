@@ -1801,20 +1801,13 @@
     return v ? '<p class="verdict-line"><strong>Dictamen.</strong> ' + esc(v) + '</p>' : '';
   }
 
-  /* Capacidad. Bajo las tarjetas solo va lo que explica sus etiquetas: el
-     criterio y, si no se clasifican, por que. Lo que describe las cartas de
-     control y la distribucion de los datos va bajo esas graficas. */
+  /* Capacidad. Bajo las tarjetas solo va el criterio de sus etiquetas. El
+     motivo de "Sin clasificar" ya lo dicen los avisos; lo que describe las
+     cartas y la distribucion va bajo esas graficas. */
   function capConditionsHtml(r) {
-    var lines = [];
-    if (r.within) {
-      var why = [];
-      if (!r.stable) why.push('la carta ' + CHART_NAME[r.meta.chart] + ' tiene señales de inestabilidad');
-      if (r.normal === false) why.push('Anderson-Darling rechaza la distribución normal');
-      if (why.length) lines.push('<strong>Sin clasificar.</strong> Cp, Cpk, Pp y Ppk de la normal: ' + why.join(' y ') + '.');
-      lines.push('<strong>Criterio de referencia.</strong> 1.33 o más, Aceptable; 1.00 a menos de 1.33, Condicional; ' +
-        'menos de 1.00, No aceptable. La clasificación sale del valor puntual, no del intervalo.');
-    }
-    return lines.length ? '<div class="conditions">' + lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</div>' : '';
+    if (!r.within) return '';
+    return '<div class="conditions"><p><strong>Criterio de referencia.</strong> 1.33 o más, Aceptable; ' +
+      '1.00 a menos de 1.33, Condicional; menos de 1.00, No aceptable.</p></div>';
   }
   function capChartNotes(r) {
     var sig = r.charts.location.signals.length + r.charts.dispersion.signals.length;
@@ -3406,7 +3399,7 @@
         'Complementario al criterio AIAG') +
       '</div>';
     h += '<p class="rr-crit"><strong>Criterio de referencia AIAG:</strong> menos de 10 %, Aceptable · 10 a 30 %, Condicional · ' +
-      'más de 30 %, No aceptable. La clasificación sale del valor puntual.</p>';
+      'más de 30 %, No aceptable.</p>';
 
     /* --- Tabla 1: evaluación (las tres bases en una tabla) */
     var showTol = r.tolerance !== null;

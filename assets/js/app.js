@@ -1788,28 +1788,30 @@
     return v ? '<p class="verdict-line"><strong>Dictamen.</strong> ' + esc(v) + '</p>' : '';
   }
 
-  /* Capacidad: estabilidad, normalidad y criterio, en tres lineas que solo
-     dicen lo que salio de los datos. */
+  /* Capacidad. Bajo las tarjetas solo va lo que explica sus etiquetas: el
+     criterio y, si no se clasifican, por que. Lo que describe las cartas de
+     control y la distribucion de los datos va bajo esas graficas. */
   function capConditionsHtml(r) {
-    var sig = r.charts.location.signals.length + r.charts.dispersion.signals.length;
-    var p = r.normality.p;
-    var lines = [
-      '<strong>Estabilidad.</strong> ' + (r.stable
-        ? 'En la carta ' + CHART_NAME[r.meta.chart] + ' ningún punto queda fuera de los límites de control y no hay ' +
-          'rachas de 9 puntos del mismo lado de la línea central.'
-        : 'La carta ' + CHART_NAME[r.meta.chart] + ' tiene ' + sig + (sig === 1 ? ' señal' : ' señales') +
-          ' (puntos fuera de los límites o rachas de 9 del mismo lado): los índices se muestran sin clasificar.'),
-      '<strong>Normalidad.</strong> ' + (isNaN(p) ? 'No se pudo aplicar la prueba de Anderson-Darling.'
-        : 'Anderson-Darling: A² = ' + r.normality.a2.toFixed(3) + ', ' + (p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3)) +
-          (r.normal === false ? '. La prueba rechaza la distribución normal: los índices de la normal se muestran sin clasificar' +
-            (r.nonNormal && r.nonNormal.model ? '; Ppk por percentiles usa la distribución ' + r.nonNormal.name + '.' : '.')
-                              : '. La prueba no rechaza la distribución normal.'))
-    ];
+    var lines = [];
     if (r.within) {
+      var why = [];
+      if (!r.stable) why.push('la carta ' + CHART_NAME[r.meta.chart] + ' tiene señales de inestabilidad');
+      if (r.normal === false) why.push('Anderson-Darling rechaza la distribución normal');
+      if (why.length) lines.push('<strong>Sin clasificar.</strong> Cp, Cpk, Pp y Ppk de la normal: ' + why.join(' y ') + '.');
       lines.push('<strong>Criterio de referencia.</strong> 1.33 o más, Aceptable; 1.00 a menos de 1.33, Condicional; ' +
         'menos de 1.00, No aceptable. La clasificación sale del valor puntual, no del intervalo.');
     }
-    return '<div class="conditions">' + lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</div>';
+    return lines.length ? '<div class="conditions">' + lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</div>' : '';
+  }
+  function capChartNotes(r) {
+    var sig = r.charts.location.signals.length + r.charts.dispersion.signals.length;
+    var st = $('capStabilityNote'), nm = $('capNormalityNote'), p = r.normality.p;
+    if (st) st.innerHTML = '<strong>Estabilidad.</strong> ' + (r.stable
+      ? 'Ningún punto queda fuera de los límites de control y no hay rachas de 9 puntos del mismo lado de la línea central.'
+      : sig + (sig === 1 ? ' señal' : ' señales') + ': puntos fuera de los límites o rachas de 9 del mismo lado de la línea central.');
+    if (nm) nm.innerHTML = '<strong>Normalidad.</strong> ' + (isNaN(p) ? 'No se pudo aplicar la prueba de Anderson-Darling.'
+      : 'Anderson-Darling: A² = ' + r.normality.a2.toFixed(3) + ', ' + (p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3)) +
+        (r.normal === false ? '. La prueba rechaza la distribución normal al 5 %.' : '. La prueba no rechaza la distribución normal al 5 %.'));
   }
 
   function renderCapabilitySummary(r) {
@@ -1849,9 +1851,9 @@
         }));
       }
       h.push('</div>');
-      h.push(verdictHtml(r));
     }
     h.push(capConditionsHtml(r));
+    capChartNotes(r);
     if (!hasSpec) {
       h.push('<p class="note" style="margin:6px 0 0">' + (r.spec.lsl !== null || r.spec.usl !== null
         ? 'Los límites capturados son físicos, no de especificación: no hay índices que calcular.'
@@ -2314,7 +2316,7 @@
     }
     h += '<div class="blk"><div class="blk-head">' +
       '<span class="blk-k">Evaluación global del sistema</span></div>' +
-      leads.map(function (o, i) { o.n = i + 1; return attrLead(o); }).join('') + verdictHtml(r) + '</div>';
+      leads.map(function (o, i) { o.n = i + 1; return attrLead(o); }).join('') + '</div>';
 
     /* --- Riesgos de clasificacion ---------------------------------------
      *

@@ -230,15 +230,16 @@ var METODOS = [
           'faltan: ' + m.esperados.filter(function (p) {
             return hdr.texto.indexOf(p) < 0; }).join(', '));
 
-    /* Las cifras ya no se repiten en el encabezado: salen en las tarjetas y en
-       el dictamen, que se imprime debajo de ellas. */
+    /* Las cifras ya no se repiten en el encabezado: salen en las tarjetas. Sin
+       dictamen: el reporte describe los datos, no los interpreta. */
     if (m.id === 'atributos') {
       var dict = await page.evaluate(function () {
-        var el = document.querySelector('#resultBody .verdict-line');
-        return el && el.offsetParent !== null ? el.textContent : '';
+        var el = document.getElementById('resultBody');
+        return { txt: el.textContent.toLowerCase(), dictamen: !!el.querySelector('.verdict-line') };
       });
-      check(m.nombre + ': el dictamen se imprime con sus cifras',
-            m.dictamen.every(function (p) { return dict.indexOf(p) >= 0; }), dict);
+      check(m.nombre + ': las tarjetas traen las cifras de decisión y no hay dictamen',
+            !dict.dictamen && m.dictamen.every(function (p) { return dict.txt.indexOf(p.toLowerCase()) >= 0; }),
+            dict.txt.slice(0, 300));
     } else {
       /* R&R: reporte propio (rediseño aprobado). Tarjetas, Tabla 1, 7 gráficas
          como imagen, ANOVA, método y anexo; la pantalla no se imprime. */
@@ -467,11 +468,11 @@ var METODOS = [
   check('IMPORTAR: sin undefined, null ni NaN',
         !/undefined|null|NaN/.test(rImp.hdr.texto), rImp.hdr.texto.slice(0, 300));
   var dictImp = await pgImp.evaluate(function () {
-    var el = document.querySelector('#resultBody .verdict-line'); return el ? el.textContent : '';
+    return document.getElementById('resultBody').textContent.toLowerCase();
   });
-  check('IMPORTAR: el encabezado trae las condiciones y el dictamen las cifras de decisión',
+  check('IMPORTAR: el encabezado trae las condiciones y las tarjetas las cifras de decisión',
         rImp.hdr.texto.indexOf('Categoría de rechazo') >= 0 &&
-        ['Efectividad', 'Fuga', 'Kappa de'].every(function (e) { return dictImp.indexOf(e) >= 0; }),
+        ['efectividad', 'fuga', 'kappa de'].every(function (e) { return dictImp.indexOf(e) >= 0; }),
         rImp.hdr.texto + ' // ' + dictImp);
   check('IMPORTAR: sin campos del mundo de la varianza',
         PROHIBIDO_ATRIBUTOS.every(function (e) { return rImp.hdr.texto.indexOf(e) < 0; }),

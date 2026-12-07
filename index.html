@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MSA Toolkit</title>
 <meta name="description" content="Estudio Gage R&amp;R por ANOVA, cruzado y anidado (pruebas destructivas). Corre completo en el navegador, sin instalar nada.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206zg">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 86 H86 L14 14 Z' fill='none' stroke='%233ba6f1' stroke-width='12' stroke-linejoin='round'/></svg>">
 <script>
 /* Aplicar el tema guardado antes del primer pintado, para evitar parpadeo. */
@@ -449,7 +449,8 @@
 
               <div class="card chart-box" data-methods="capacidad"><h3 id="capLocTitle">Carta X-barra</h3>
                 <div class="holder"><canvas id="chartCapLocation"></canvas></div>
-                <p class="cap">Mediciones o promedios de subgrupo en orden de captura. Líneas: central y límites de control.</p></div>
+                <p class="cap">Mediciones o promedios de subgrupo en orden de captura. Líneas: central y límites de control.</p>
+                <p class="cap cap-cond" id="capStabilityNote"></p></div>
               <div class="card chart-box" data-methods="capacidad"><h3 id="capDisTitle">Carta R</h3>
                 <div class="holder"><canvas id="chartCapDispersion"></canvas></div>
                 <p class="cap">Dispersión de cada subgrupo (rango móvil con individuales). Líneas: promedio y límites de control.</p></div>
@@ -458,7 +459,8 @@
                 <p class="cap">Frecuencia de las mediciones. Curvas: normal con σ dentro y con σ total. Verticales: LSL y USL.</p></div>
               <div class="card chart-box cap-wide" data-methods="capacidad"><h3>Gráfica de probabilidad normal</h3>
                 <div class="holder"><canvas id="chartCapProbability"></canvas></div>
-                <p class="cap">Mediciones ordenadas contra el cuantil normal. Recta: normal con la media y σ total; banda al 95 %.</p></div>
+                <p class="cap">Mediciones ordenadas contra el cuantil normal. Recta: normal con la media y σ total; banda al 95 %.</p>
+                <p class="cap cap-cond" id="capNormalityNote"></p></div>
 
               <div class="card chart-box cap-hero" data-methods="distribucion"><h3>Histograma con el mejor ajuste</h3>
                 <div class="holder"><canvas id="chartDistHist"></canvas></div>
@@ -577,21 +579,21 @@
 
 <!-- Chart.js 4.4.1 servido desde el propio repositorio: la app funciona sin conexion
      y no depende de que un CDN siga disponible. Licencia en assets/vendor/. -->
-<script src="assets/vendor/chart.umd.js?v=20261206zg"></script>
-<script src="assets/js/design.js?v=20261206zg"></script>
-<script src="assets/js/stats.js?v=20261206zg"></script>
-<script src="assets/js/anova.js?v=20261206zg"></script>
-<script src="assets/js/anova-nested.js?v=20261206zg"></script>
-<script src="assets/js/attribute.js?v=20261206zg"></script>
-<script src="assets/js/report.js?v=20261206zg"></script>
-<script src="assets/js/mls.js?v=20261206zg"></script>
-<script src="assets/js/interval.js?v=20261206zg"></script>
-<script src="assets/js/normalidad.js?v=20261206zg"></script>
-<script src="assets/js/capacidad.js?v=20261206zg"></script>
-<script src="assets/js/distribuciones.js?v=20261206zg"></script>
-<script src="assets/js/paste.js?v=20261206zg"></script>
-<script src="assets/js/charts.js?v=20261206zg"></script>
-<script src="assets/js/guide.js?v=20261206zg"></script>
-<script src="assets/js/app.js?v=20261206zg"></script>
+<script src="assets/vendor/chart.umd.js?v=20261207a"></script>
+<script src="assets/js/design.js?v=20261207a"></script>
+<script src="assets/js/stats.js?v=20261207a"></script>
+<script src="assets/js/anova.js?v=20261207a"></script>
+<script src="assets/js/anova-nested.js?v=20261207a"></script>
+<script src="assets/js/attribute.js?v=20261207a"></script>
+<script src="assets/js/report.js?v=20261207a"></script>
+<script src="assets/js/mls.js?v=20261207a"></script>
+<script src="assets/js/interval.js?v=20261207a"></script>
+<script src="assets/js/normalidad.js?v=20261207a"></script>
+<script src="assets/js/capacidad.js?v=20261207a"></script>
+<script src="assets/js/distribuciones.js?v=20261207a"></script>
+<script src="assets/js/paste.js?v=20261207a"></script>
+<script src="assets/js/charts.js?v=20261207a"></script>
+<script src="assets/js/guide.js?v=20261207a"></script>
+<script src="assets/js/app.js?v=20261207a"></script>
 </body>
 </html>

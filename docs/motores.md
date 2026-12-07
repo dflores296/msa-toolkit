@@ -177,8 +177,11 @@ medición.
   con las fórmulas de JASP: Cp y Pp con la chi-cuadrada; Cpk y Ppk con la
   aproximación de Bissell, √(1/(9N) + índice²/(2 gl)). Grados de libertad:
   N − 1 para el largo plazo; para el corto plazo, 0.9 · k(n − 1) con R-barra,
-  f(n) · k(n − 1) con s-barra (f = 0.95 con n = 5, tabla de Bissell) y N − 1
-  rangos móviles con individuales.
+  f(n) · k(n − 1) con s-barra (f = 0.95 con n = 5, tabla de Bissell) y
+  0.9 · (N − 1) con individuales: los N − 1 rangos móviles cuentan como
+  subgrupos de 2 con la regla de R-barra. Verificado contra el reporte de JASP
+  del estudio 012CP200AA (76 individuales, LSL 5.5): Cpk 2.444, IC al 90 %
+  de 2.092 a 2.796.
 - **Valor objetivo y Cpm** (opcional): Cpm mide la dispersión alrededor del
   objetivo, √(Σ(x − T)²/N), en lugar de la media. Si el objetivo no es el
   centro de la especificación se usa el lado más corto. Intervalo con la

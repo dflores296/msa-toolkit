@@ -203,7 +203,31 @@
   test('capacidad: grados de libertad de sigma dentro según el método', function () {
     near(C.compute(jaspRows(), { lsl: 0, usl: 10 }).dfWithin, 10.8, 1e-12, 'R-barra: 0.9 · k(n − 1)');
     var ind = JASP.map(function (v, i) { return { part: String(i + 1), value: v }; });
-    assert(C.compute(ind, { lsl: 0, usl: 10 }).dfWithin === 14, 'individuales: N − 1 rangos móviles');
+    near(C.compute(ind, { lsl: 0, usl: 10 }).dfWithin, 0.9 * 14, 1e-12, 'individuales: 0.9 · (N − 1) rangos móviles');
+  });
+
+  /* Estudio real 012CP200AA (Effort palette test), 76 individuales, LSL 5.5.
+     Referencia: reporte de JASP del 7-dic-2026 que trajo el usuario. */
+  var EFFORT = [12.78, 14.06, 15.07, 13.83, 11.3, 13.69, 13.05, 12.06, 10.84, 11.84, 14.28, 13.12, 13.84, 10.21,
+    14.29, 14.75, 13.04, 13.91, 14.05, 12.27, 11.84, 13.26, 12.94, 12.61, 13.96, 13.36, 14.28, 14.05, 12.01, 12.91,
+    14.4, 12.37, 13.78, 12.96, 13.61, 13.65, 13.51, 12.58, 12.98, 11.33, 11.64, 12.21, 13.67, 14.97, 11.71, 12.71,
+    14.21, 13.33, 12.81, 13.33, 13.74, 12.6, 10.92, 13.44, 14.135, 13.58, 13, 13.5, 11.72, 11.713, 11.86, 11.75,
+    12.35, 13.38, 13.3, 15.35, 10.96, 12.55, 12.01, 12.42, 13.14, 13.28, 12.08, 10.53, 11.58, 13.23];
+  test('capacidad I-MR unilateral: estudio 012CP200AA igual que JASP', function () {
+    var rows = EFFORT.map(function (v, i) { return { part: String(i + 1), value: v }; });
+    var r = C.compute(rows, { lsl: 5.5 });
+    near(r.within.k, 2.444, 5e-4, 'Cpk');
+    near(r.overall.k, 2.247, 5e-4, 'Ppk');
+    near(r.sigmaWithin, 1.015, 5e-4, 'σ dentro');
+    near(r.sigmaOverall, 1.103, 5e-4, 'σ total');
+    near(r.intervals.cpk.lo, 2.092, 5e-4, 'Cpk inferior');
+    near(r.intervals.cpk.hi, 2.796, 5e-4, 'Cpk superior');
+    near(r.intervals.ppk.lo, 1.939, 5e-4, 'Ppk inferior');
+    near(r.intervals.ppk.hi, 2.556, 5e-4, 'Ppk superior');
+    near(r.normality.a2, 0.331, 5e-4, 'AD');
+    near(r.normality.p, 0.509, 5e-4, 'p de AD');
+    var out = r.charts.dispersion.signals.map(function (s) { return s.index; }).sort(function (a, b) { return a - b; });
+    assert(out.join(',') === '14,66', 'señales en los rangos móviles de los puntos 15 y 67 (JASP): ' + out.join(','));
   });
 
   test('capacidad: Cpm con valor objetivo, y su intervalo', function () {

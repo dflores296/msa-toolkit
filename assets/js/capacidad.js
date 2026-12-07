@@ -155,7 +155,10 @@
      individuales. */
   var SBAR_DF = { sizes: [2, 3, 4, 5, 6, 8, 10, 18, 65], factors: [0.88, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1] };
   function withinDf(kind, k, n, N) {
-    if (kind === 'I-MR') return N - 1;
+    /* I-MR: los N - 1 rangos moviles se tratan como N - 1 subgrupos de 2,
+       con la misma regla de R-barra: 0.9 · (N - 1). Es lo que publica JASP
+       (estudio 012CP200AA, 76 individuales: Cpk 2.444, IC 2.092 a 2.796). */
+    if (kind === 'I-MR') return 0.9 * (N - 1);
     var base = k * (n - 1);
     if (kind === 'Xbar-R') return 0.9 * base;
     var f = SBAR_DF.factors[0];
@@ -378,7 +381,7 @@
       notes.push('Intervalos al ' + Math.round(conf * 100) + ' %: Cp y Pp, chi-cuadrada; Cpk y Ppk, aproximación de ' +
         'Bissell. Grados de libertad: ' + (N - 1 === dfw ? (N - 1) + ' en los dos plazos'
           : (N - 1) + ' a largo plazo y ' + dfw + ' a corto plazo (' +
-            (chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : 'f(n) · k(n − 1)') + ')') + ', como JASP.');
+            (chartKind === 'Xbar-R' ? '0.9 · k(n − 1)' : chartKind === 'I-MR' ? '0.9 · (N − 1)' : 'f(n) · k(n − 1)') + ')') + ', como JASP.');
     }
     if (nonNormal && nonNormal.model) {
       notes.push('Ppk por percentiles: con el modelo ' + nonNormal.name + ', mejor ajuste entre las candidatas que ' +

@@ -196,6 +196,14 @@
         setSubgroupSize(L.repDefault);
         capDerive(false);
       }
+    } else if (colStudy()) {
+      /* Al abrir la pagina directo en el metodo: campos visibles con sus
+         valores por defecto y los ocultos alineados con ellos. */
+      if (!$('numMeasurements').value) {
+        $('numMeasurements').value = L.partDefault * L.repDefault;
+        setSubgroupSize(L.repDefault);
+      }
+      capDerive(false);
     }
   }
 
@@ -719,6 +727,11 @@
   }
 
   function buildDataTable(preserve) {
+    /* En una columna, el tamano de subgrupo que se ve en el selector manda:
+       los campos ocultos (piezas y replicas) se recalculan de el antes de
+       armar la tabla. Si no, podian quedar con valores de otro metodo y la
+       tabla salia en subgrupos de 3 con el selector en 1. */
+    if (columnMode()) capDerive(false);
     if (!validateConfig()) return false;
     var previous = preserve ? readValues() : {};
     var SL = sizeLimits();

@@ -112,8 +112,7 @@
         ' réplicas (la tabla cubre 2 a 25): no se dibujan las cartas R y X-barra.');
     }
     if (nPart * nOp * nRep < 40) {
-      warnings.push((nPart * nOp * nRep) + ' mediciones: con menos de 40, el intervalo del %GRR es ' +
-        'amplio (referencia AIAG: 10 × 3 × 3 = 90).');
+      warnings.push((nPart * nOp * nRep) + ' mediciones (referencia AIAG: 10 × 3 × 3 = 90).');
     }
     /* Avisos de suficiencia del diseno. Son INFORMATIVOS: ninguno bloquea el
        calculo ni el veredicto puntual. F-07 retiro el piso de 60 mediciones
@@ -121,14 +120,11 @@
        60 mediciones da un intervalo 2.7 veces mas ancho que un 3x10x2 de las
        mismas 60, y el piso los trataba igual. Cada dimension se avisa por
        separado, que es como se corrige un diseno. */
-    if (nPart < 10) warnings.push(nPart + ' piezas: el componente pieza a pieza se estima con poca precisión (referencia AIAG: 10).');
-    if (nOp < 3) warnings.push(nOp + ' operadores: la reproducibilidad se estima con poca precisión (referencia AIAG: 3).');
-    if (nRep < 3) warnings.push(nRep + ' réplicas: la repetibilidad se estima con poca precisión (referencia AIAG: 3).');
-    /* Este no sale de los datos, y por eso se dice siempre: si las piezas no
-       cubren el rango del proceso, el %GRR sale bajo por la razon equivocada.
-       Los numeros del estudio no pueden detectarlo. */
-    warnings.push('El % Study Variation supone que las piezas cubren el rango de variación del ' +
-      'proceso; los datos del estudio no permiten comprobarlo.');
+    if (nPart < 10) warnings.push(nPart + ' piezas (referencia AIAG: 10).');
+    if (nOp < 3) warnings.push(nOp + ' operadores (referencia AIAG: 3).');
+    if (nRep < 3) warnings.push(nRep + ' réplicas (referencia AIAG: 3).');
+    /* Los avisos describen solo los datos. El supuesto de que las piezas
+       cubren el rango del proceso no sale de los datos: no va aqui. */
 
     return {
       ok: true, errors: [], warnings: warnings,
@@ -396,7 +392,7 @@
     if (negatives.length) {
       result.warnings.push((negatives.length === 1 ? 'Componente de varianza negativo en '
                                                   : 'Componentes de varianza negativos en ') + negatives.join(', ') +
-        ', tomado como 0: el efecto no se distingue del ruido.');
+        ', tomado como 0.');
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
@@ -413,7 +409,7 @@
         tol.label + ' = ' + tol.width.toPrecision(6) + '.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
-          grand.toPrecision(6) + '), que depende de las piezas elegidas; no se capturó media histórica.');
+          grand.toPrecision(6) + '); no se capturó media histórica.');
       }
     }
     return result;
@@ -696,21 +692,17 @@
   function discriminationWarnings(d) {
     var w = [], pc = function (x) { return (100 * x).toFixed(1) + ' %'; };
     if (d.state === 'degenerado') {
-      w.push('Estudio no concluyente: las ' + d.measurements + ' mediciones son el mismo valor, así que ' +
-        'no hay variación que repartir. El estudio no evalúa el instrumento.');
+      w.push('Estudio no concluyente: las ' + d.measurements + ' mediciones son el mismo valor.');
     } else if (d.state === 'censurado') {
       w.push('Repetibilidad no medible: en las ' + d.cells + ' celdas operador-pieza ninguna réplica ' +
-        'difirió de otra. El %GRR de 0 % es una cota, no un estimado: el error de medición es menor ' +
-        'que el escalón con que se anotaron las lecturas, y estos datos no indican cuánto.');
+        'difirió de otra. El %GRR de 0 % es una cota, no un estimado.');
     } else if (d.state === 'gruesa') {
       var partes = [];
       if (d.overStudyVar !== null) partes.push(pc(d.overStudyVar) + ' de la variación del estudio');
       if (d.overTolerance !== null) partes.push(pc(d.overTolerance) + ' de la tolerancia');
       w.push('Escalón de lectura grueso: el más fino observado entre réplicas es ' + d.step.toPrecision(4) +
         ', igual a ' + partes.join(' y ') + '. El criterio AIAG de discriminación es no pasar del ' +
-        (100 * d.limit).toFixed(0) + ' %; aquí se rebasa contra ' + d.exceeds.join(' y ') + '. Los datos ' +
-        'no distinguen entre dos causas: la resolución del instrumento o lecturas registradas con ' +
-        'redondeo; en las dos, el %GRR sale sesgado hacia abajo.');
+        (100 * d.limit).toFixed(0) + ' %; aquí se rebasa contra ' + d.exceeds.join(' y ') + '.');
     }
     return w;
   }

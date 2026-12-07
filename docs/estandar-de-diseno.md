@@ -658,8 +658,11 @@ una pantalla vacia se lee una vez y se ignora siempre.
 
 Aplica a avisos, errores, pies, rotulos y ayudas.
 
-1. **Describir, no aconsejar.** El aviso dice lo que muestran los datos y su
-   consecuencia en el calculo; no dice al usuario que revisar ni que hacer.
+1. **Describir, no aconsejar ni interpretar.** El aviso dice el hecho de los
+   datos (cuantos puntos, que valor p, que referencia) y que deja de calcularse
+   o de clasificarse. No dice al usuario que revisar ni que hacer, no explica
+   causas y no emite juicios: «2 puntos fuera de los limites en la carta de
+   rango movil», no «el proceso muestra señales de inestabilidad».
    `NDC = 4: menor que el minimo de 5 del criterio AIAG.` Las referencias de
    tamano van entre parentesis: `(referencia AIAG: 3)`. Sin mayusculas de
    enfasis ("LA MISMA", "NO CONFORME").

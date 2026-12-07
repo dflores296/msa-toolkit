@@ -206,8 +206,7 @@
     assert(aviso.indexOf('Escalón de lectura grueso') === 0, 'arranca con lo observado');
     assert(aviso.indexOf('el más fino observado entre réplicas') >= 0,
            'atribuye el escalón a lo observado, no al instrumento');
-    assert(aviso.indexOf('no distinguen entre dos causas') >= 0 && aviso.indexOf('redondeo') >= 0,
-           'nombra las dos causas, el redondeo de los datos incluido');
+    assert(!/sesgado|causa/.test(aviso), 'describe lo observado, sin explicar causas: ' + aviso);
     /* Y lo que NO tiene que decir: ningun dictamen sobre el instrumento. */
     ['el instrumento no resuelve', 'instrumento deficiente', 'gage inadecuado'].forEach(function (frase) {
       assert(aviso.indexOf(frase) < 0, 'el aviso no debe afirmar "' + frase + '"');

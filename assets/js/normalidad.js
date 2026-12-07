@@ -151,7 +151,7 @@
     var warnings = [], notes = [];
     if (n && !(se > 0)) {
       warnings.push('Todos los residuos son cero: cada ' + partWord + ' dio la misma lectura en todas sus ' +
-        'réplicas, así que no hay nada que graficar.');
+        'réplicas.');
     } else if (n) {
       /* Resolucion gruesa: pocas lecturas distintas hacen que la grafica Q-Q
          salga en escalones. Se avisa cuando hay menos valores distintos de

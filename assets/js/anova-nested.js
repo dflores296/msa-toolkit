@@ -185,17 +185,16 @@
     }
     var N = o * n * rep;
     if (N < 40) {
-      warnings.push(N + ' mediciones: con menos de 40, el intervalo del %GRR es amplio.');
+      warnings.push(N + ' mediciones (referencia: 40 o más).');
     }
     if (n < 10) {
-      warnings.push(n + ' lotes por operador: la variación entre lotes se estima con poca precisión ' +
-        '(referencia AIAG: 10).');
+      warnings.push(n + ' lotes por operador (referencia AIAG: 10).');
     }
     if (o < 3) {
-      warnings.push(o + ' operadores: la reproducibilidad se estima con poca precisión (referencia AIAG: 3).');
+      warnings.push(o + ' operadores (referencia AIAG: 3).');
     }
     if (rep < 3) {
-      warnings.push(rep + ' muestras por lote: la repetibilidad se estima con poca precisión (referencia AIAG: 3).');
+      warnings.push(rep + ' muestras por lote (referencia AIAG: 3).');
     }
 
     /* Dos listas planas, y la distincion importa (punto 2 de F-02):
@@ -452,8 +451,7 @@
     global.MSAAnova.discriminationWarnings(disc).forEach(function (w) { result.warnings.push(w); });
 
     if (negatives.length) {
-      result.warnings.push('Componente de varianza negativo en ' + negatives.join(' y ') + ', tomado como 0: ' +
-        'el efecto no se distingue del ruido.');
+      result.warnings.push('Componente de varianza negativo en ' + negatives.join(' y ') + ', tomado como 0.');
     }
     if (decompositionError > 1e-9) {
       result.warnings.push('La descomposición de sumas de cuadrados no cierra (error relativo ' +
@@ -470,7 +468,7 @@
         tol.label + ' = ' + tol.width.toPrecision(6) + '.');
       if (tol.centerFromStudy) {
         result.warnings.push('Centro del proceso tomado de la media del estudio (' +
-          grand.toPrecision(6) + '), que depende de las piezas elegidas; no se capturó media histórica.');
+          grand.toPrecision(6) + '); no se capturó media histórica.');
       }
     }
     return result;

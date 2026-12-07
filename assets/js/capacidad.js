@@ -88,8 +88,8 @@
     if (n > 1 && order.length < 2) errors.push('Se necesitan al menos 2 subgrupos.');
     if (errors.length) return { ok: false, errors: errors, warnings: warnings, meta: null };
     if (order.length < MIN_SUBGROUPS) {
-      warnings.push(order.length + (n === 1 ? ' mediciones' : ' subgrupos') + ': los índices tienen ' +
-        'intervalos amplios (referencia usual: al menos ' + MIN_SUBGROUPS + ').');
+      warnings.push(order.length + (n === 1 ? ' mediciones' : ' subgrupos') + ' (referencia usual: al menos ' +
+        MIN_SUBGROUPS + ').');
     }
     return { ok: true, errors: [], warnings: warnings,
              meta: { subgroups: order, values: order.map(function (g) { return groups[g]; }), size: n, n: N } };
@@ -334,11 +334,9 @@
 
     /* --- Avisos: lo que cambia como se leen los numeros ------------------ */
     if (!hasSpec && (lsl !== null || usl !== null)) {
-      warnings.push('Los límites capturados son límites físicos: sin especificación no se calculan índices. ' +
-        'Se muestran la carta de control y la distribución de los datos.');
+      warnings.push('Los límites capturados son físicos: no se calculan índices de capacidad.');
     } else if (!hasSpec) {
-      warnings.push('Sin LSL ni USL no se calculan índices de capacidad: se muestran la carta de control y la ' +
-        'distribución de los datos.');
+      warnings.push('Sin LSL ni USL: no se calculan índices de capacidad.');
     }
     if (!stable) {
       var parts = [];
@@ -348,20 +346,19 @@
         parts.push('una racha de ' + RUN_LENGTH + ' o más puntos del mismo lado de la línea central');
       if (disSignals.length)
         parts.push(plural(disSignals.length, 'punto', 'puntos') + ' fuera de los límites en la carta de ' + dispersion.label.toLowerCase());
-      warnings.push('El proceso muestra señales de inestabilidad: ' + parts.join('; ') + '. Cp y Cpk suponen un ' +
-        'proceso estable y se muestran sin clasificar; Pp y Ppk describen solo los datos capturados.');
+      var p0 = parts.join('; ');
+      warnings.push(p0.charAt(0).toUpperCase() + p0.slice(1) + '.' +
+        (hasSpec ? ' Cp, Cpk, Pp y Ppk se muestran sin clasificar.' : ''));
     }
     if (normal === false) {
-      warnings.push('Las mediciones no siguen una distribución normal (Anderson-Darling: ' + pfmt(normality.p) +
-        '). Los índices de la normal se muestran sin clasificar; las PPM esperadas con la normal pueden diferir en las colas.');
+      warnings.push('Anderson-Darling contra la normal: ' + pfmt(normality.p) + ', menor que 0.05.' +
+        (hasSpec ? ' Cp, Cpk, Pp y Ppk de la normal se muestran sin clasificar.' : ''));
       if (nonNormal && !nonNormal.model) {
-        warnings.push('Ninguna distribución candidata se ajusta a los datos (todas con p < 0.05 en Anderson-Darling): ' +
-          'no hay un modelo defendible y no se calcula Ppk por percentiles.');
+        warnings.push('Ninguna distribución candidata tiene p ≥ 0.05 en Anderson-Darling: no se calcula Ppk por percentiles.');
       }
     }
     if (res.distinct < Math.min(10, N / 3)) {
-      notes.push('Solo ' + res.distinct + ' valores distintos en ' + N + ' mediciones: la resolución del registro ' +
-        'es gruesa, y eso por sí solo puede hacer que Anderson-Darling rechace la normalidad.');
+      notes.push(res.distinct + ' valores distintos en ' + N + ' mediciones.');
     }
     /* Redacción del método como la del rediseño aprobado: corta y en la
        misma forma «Concepto: definición». */
@@ -393,7 +390,7 @@
     }
     if (bound.lower || bound.upper) {
       notes.push((bound.lower ? 'LSL' : 'USL') + (bound.lower && bound.upper ? ' y USL son límites físicos' : ' es un límite físico') +
-        ': la medición no puede pasar de ahí, así que ese lado no tiene índice ni PPM, y Cp y Pp no se calculan.');
+        ': ese lado no tiene índice ni PPM, y Cp y Pp no se calculan.');
     }
 
     return {

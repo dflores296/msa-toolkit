@@ -178,7 +178,8 @@
     var two = function (v) { return v === null || v === undefined || !isFinite(v) ? NO_EVAL : v.toFixed(2); };
     var cls = function (t) { return t ? ' (' + String(t.label).split('(')[0].trim() + ')' : ' (sin clasificar)'; };
     rows.push(['Carta de control', ({ 'I-MR': 'I-MR', 'Xbar-R': 'X-barra y R', 'Xbar-S': 'X-barra y s' })[r.meta.chart] + ', ' +
-      (r.stable ? 'sin señales' : 'con señales de inestabilidad')]);
+      (r.stable ? 'sin señales' : (function (k) { return k + (k === 1 ? ' señal' : ' señales'); })(
+        r.charts.location.signals.length + r.charts.dispersion.signals.length))]);
     rows.push(['Normalidad', isNaN(r.normality.p) ? NO_EVAL
       : 'Anderson-Darling, ' + (r.normality.p < 0.001 ? 'p < 0.001' : 'p = ' + r.normality.p.toFixed(3))]);
     if (r.within) {

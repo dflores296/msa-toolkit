@@ -350,7 +350,7 @@
     assert(r.meta.hasStandard === false, 'no hay estándar');
     assert(r.vsStandard.length === 0 && r.allVsStandard === null, 'no se inventa el contraste');
     assert(r.effectiveness.length === 0, 'sin verdad no hay efectividad');
-    assert(/coinciden entre sí, no si aciertan/i.test(r.warnings.join(' ')), 'lo avisa: ' + r.warnings.join(' '));
+    assert(/concordancia contra el estándar/i.test(r.warnings.join(' ')), 'lo avisa: ' + r.warnings.join(' '));
     /* Lo que si se puede medir sin estandar sigue ahi. */
     near(r.betweenAppraisers.pct, 50, 1e-9, 'entre evaluadores se calcula igual');
   });
@@ -382,7 +382,7 @@
     }
     var r = A.compute(rows, { categories: cats });
     assert(r.effectiveness.length === 0, 'no se calculan cifras binarias');
-    assert(/decisión binaria/i.test(r.warnings.join(' ')), 'y se explica por que');
+    assert(/requieren dos/i.test(r.warnings.join(' ')), 'y lo dice');
     /* Kappa y las concordancias si aplican con tres categorias. */
     near(r.allVsStandard.pct, 100, 1e-9, 'el acuerdo si se mide');
     near(r.kappaAllVsStandard.overall.kappa, 1, 1e-12, 'y kappa también');

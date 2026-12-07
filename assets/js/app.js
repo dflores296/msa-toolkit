@@ -1242,7 +1242,7 @@
     }));
     h.push('</div>');
     h.push('<p class="conditions">Mejor ajuste: AIC más bajo entre las candidatas con p ≥ ' + r.alpha +
-      ' en Anderson-Darling. El AIC compara candidatas entre sí; no prueba que el modelo describa las colas.</p>');
+      ' en Anderson-Darling.</p>');
     h.push('</div>');
     h.push('<div class="card support-card"><div class="card-head"><h3 class="card-title">Datos</h3></div><div class="support">');
     h.push(supportItem('Mediciones', String(r.n), null, 'De ' + g6(r.min) + ' a ' + g6(r.max)));

@@ -366,14 +366,14 @@
     assert(avisa, 'lo que hay es un aviso informativo sobre el diseño');
   });
 
-  test('F-07: se avisa de la representatividad del rango de piezas', function () {
-    /* Es la incertidumbre que el intervalo NO mide y que justificaba el piso.
-       Sigue siendo un motivo legitimo para advertir; no para bloquear. */
+  test('F-07: los avisos solo describen datos: sin aviso fijo de representatividad', function () {
+    /* El supuesto de que las piezas cubren el rango del proceso no sale de los
+       datos (7-dic-2026: los avisos describen, no interpretan). */
     var g = maker(70707);
     var r = MSAAnova.compute(crossed(g, 10, 3, 3, 1, 0.05, 0.14),
                              { alpha: 0.25, interaction: 'auto' });
-    assert(r.warnings.some(function (w) { return /cubren el rango/i.test(w); }),
-      'el aviso de representatividad se emite siempre');
+    assert(!r.warnings.some(function (w) { return /cubren el rango/i.test(w); }),
+      'sin aviso de representatividad');
   });
 
   /* ---------------------------------------------------------------------- *

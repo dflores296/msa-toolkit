@@ -210,11 +210,10 @@
 
     /* Avisos que no bloquean. */
     if (!hasStandard) {
-      warnings.push('Sin estándar, el estudio mide si los evaluadores coinciden entre sí, no si aciertan.');
+      warnings.push('Sin estándar: no se calcula la concordancia contra el estándar.');
     }
     if (parts.length < 20) {
-      warnings.push(parts.length + ' piezas: los intervalos de confianza salen anchos ' +
-                    '(referencia AIAG para atributos: alrededor de 50).');
+      warnings.push(parts.length + ' piezas (referencia AIAG para atributos: alrededor de 50).');
     }
     if (hasStandard) {
       var counts = {};
@@ -222,8 +221,7 @@
       var keys = Object.keys(counts), least = Infinity;
       keys.forEach(function (k) { least = Math.min(least, counts[k]); });
       if (keys.length < 2) {
-        warnings.push('Todas las piezas del estándar son "' + keys[0] + '": un evaluador que conteste ' +
-                      'siempre eso acierta el 100 %, y el estudio no lo distingue de uno que inspecciona.');
+        warnings.push('Todas las piezas del estándar son "' + keys[0] + '".');
       } else if (least / parts.length < 0.2) {
         warnings.push('Lote desbalanceado: la categoría menos frecuente tiene ' + least + ' de ' +
                       parts.length + ' piezas (referencia AIAG: cerca de mitad y mitad, con piezas ' +
@@ -515,7 +513,7 @@
                ? '' : String(o.rejectCategory).trim();
     if (meta.hasStandard && cats.length === 2 && !wanted) {
       warnings.push('Sin categoría de rechazo (pieza no conforme): no se calculan la efectividad, el ' +
-        'error de fuga ni la falsa alarma. El acuerdo y kappa no dependen de esa elección.');
+        'error de fuga ni la falsa alarma.');
     } else if (meta.hasStandard && cats.length === 2 && cats.indexOf(wanted) < 0) {
       warnings.push('La categoría de rechazo indicada ("' + wanted + '") no aparece en el estudio, ' +
         'cuyas categorías son "' + cats.join('" y "') + '": no se calculan la efectividad, el ' +
@@ -556,9 +554,8 @@
         };
       });
     } else if (meta.hasStandard) {
-      warnings.push('La escala tiene ' + cats.length + ' categorías: la efectividad, el error de ' +
-                    'fuga y la falsa alarma solo aplican a una decisión binaria (conforme / no ' +
-                    'conforme) y no se calculan; el acuerdo y kappa sí.');
+      warnings.push('La escala tiene ' + cats.length + ' categorías: no se calculan la efectividad, el error de ' +
+                    'fuga ni la falsa alarma, que requieren dos.');
     }
 
     /* --- Tarjetas de veredicto ------------------------------------------ */

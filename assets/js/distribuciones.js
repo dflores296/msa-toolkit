@@ -452,15 +452,15 @@
     var best = usable.length ? usable[0].id : null;
 
     if (!positive) notes.push('Hay datos de cero o negativos: lognormal, Weibull, gamma, exponencial y Box-Cox solo se ajustan a valores mayores que cero.');
-    if (n < 30) warnings.push(n + ' mediciones: con pocos datos la prueba de Anderson-Darling rechaza poco, y varias distribuciones pueden ajustar a la vez.');
-    if (!best) warnings.push('Ninguna candidata se ajusta a los datos (todas con p < ' + ALPHA + ').');
+    if (n < 30) warnings.push(n + ' mediciones (referencia usual: 100 o más).');
+    if (!best) warnings.push('Ninguna candidata tiene p ≥ ' + ALPHA + ' en Anderson-Darling.');
     var res = global.MSANormality ? global.MSANormality.resolution(x) : null;
     if (res && res.distinct < Math.min(n, 10)) {
-      warnings.push('Solo ' + res.distinct + ' valores distintos en ' + n + ' mediciones: la resolución gruesa puede hacer que Anderson-Darling rechace cualquier distribución continua.');
+      warnings.push(res.distinct + ' valores distintos en ' + n + ' mediciones.');
     }
     notes.push('Parámetros por máxima verosimilitud; en la normal y la lognormal, la desviación estándar es la insesgada, como Minitab.');
     notes.push('Valor p de Anderson-Darling: fórmula de D\'Agostino y Stephens en normal, lognormal y Box-Cox; en Weibull, gamma, exponencial y logística, por simulación con ' + MC_SAMPLES + ' muestras del modelo ajustado.');
-    notes.push('Mejor ajuste: AIC más bajo entre las candidatas con p ≥ ' + ALPHA + '. El AIC compara candidatas entre sí; no prueba que el modelo describa bien las colas.');
+    notes.push('Mejor ajuste: AIC más bajo entre las candidatas con p ≥ ' + ALPHA + '.');
 
     return {
       model: 'distribution', n: n, mean: m, sd: s, min: sorted[0], max: sorted[n - 1],

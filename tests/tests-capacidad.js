@@ -70,7 +70,7 @@
       'una señal, en el subgrupo 16: ' + JSON.stringify(r.charts.location.signals));
     assert(r.stable === false, 'inestable');
     assert(r.assessment.cpk === null && r.assessment.ppk === null, 'inestable: sin clasificación');
-    assert(r.warnings.some(function (w) { return w.indexOf('señales de inestabilidad') >= 0; }), r.warnings.join(' | '));
+    assert(r.warnings.some(function (w) { return w.indexOf('fuera de los límites') >= 0; }), r.warnings.join(' | '));
   });
 
   test('capacidad I-MR: individuales coinciden con NumPy/SciPy y se clasifican', function () {
@@ -147,7 +147,7 @@
     var txt = rows.map(function (x) { return x[0] + ': ' + x[1]; }).join(' | ');
     assert(txt.indexOf('25 subgrupos × 5 mediciones por subgrupo = 125 mediciones') >= 0, txt);
     assert(txt.indexOf('Cpk: 1.20 (sin clasificar)') >= 0, txt);
-    assert(txt.indexOf('con señales de inestabilidad') >= 0, txt);
+    assert(/\d+ señal/.test(txt), txt);
     var pend = global.MSAReport.headerRows(null, { date: 'hoy', method: 'capacidad', operators: 1, parts: 30, replicates: 1 });
     assert(pend.some(function (x) { return x[1] === '30 mediciones individuales'; }), JSON.stringify(pend));
   });
@@ -258,6 +258,6 @@
     var r = C.compute(rows, { usl: 20 });
     assert(r.normal === false, 'AD rechaza: p = ' + r.normality.p);
     assert(r.assessment.cpk === null, 'sin clasificación');
-    assert(r.warnings.some(function (w) { return w.indexOf('no siguen una distribución normal') >= 0; }), r.warnings.join(' | '));
+    assert(r.warnings.some(function (w) { return w.indexOf('Anderson-Darling contra la normal') === 0; }), r.warnings.join(' | '));
   });
 })(typeof window !== 'undefined' ? window : globalThis);
